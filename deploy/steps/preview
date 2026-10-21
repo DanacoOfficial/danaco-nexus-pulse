@@ -5,6 +5,8 @@
 # z innego serwera zrzut robi się przez SSH z konta wywołującego). Błąd tego kroku nie zatrzymuje wydania.
 set -uo pipefail
 ETAP=$1 CEL=$2
+# Program chrome z katalogu programów serwera (sudo przycina PATH do ścieżek systemowych).
+[ -d /danaco-nexus/danaco-programs/bin ] && export PATH="/danaco-nexus/danaco-programs/bin:$PATH"
 STRONA=$(sed -n "s/^SITE_URL_${ETAP}=//p" "${DANACO_RELEASE_DIR:?}/deploy/release.conf")
 [ -n "$STRONA" ] || exit 0
 # Plik roboczy we własnym katalogu tymczasowym (katalog podglądu bywa katalogiem konta wywołującego wydanie).
