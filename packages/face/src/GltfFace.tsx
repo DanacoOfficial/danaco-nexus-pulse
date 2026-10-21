@@ -39,6 +39,8 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
           uSkala: { value: 9.5 },
           uSwiatlo: { value: SWIATLO_KLUCZ.clone() },
           uKontra: { value: SWIATLO_KONTRA.clone() },
+          uMapa: { value: null },
+          uMaMape: { value: 0 },
         },
       }),
     [akcent],
@@ -83,6 +85,14 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     siatki.sort((a, b) => liczba(b) - liczba(a));
     const m = siatki[0];
     if (!m) return { klon, mesh: null, wezly: null };
+    // portret rzutowany na twarz (tekstura z glTF) trafia do shadera skóry
+    const stary = m.material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[];
+    const mapa = Array.isArray(stary) ? (stary[0]?.map ?? null) : (stary.map ?? null);
+    if (mapa) {
+      mapa.colorSpace = THREE.SRGBColorSpace;
+      skora.uniforms.uMapa!.value = mapa;
+      skora.uniforms.uMaMape!.value = 1;
+    }
     m.material = skora;
     m.morphTargetInfluences = m.morphTargetInfluences ?? [];
     // węzły: podzbiór wierzchołków (do ~1100), z fazą i udziałem akcentu
@@ -117,9 +127,9 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     const rozmiar = new THREE.Vector3();
     obrys.getSize(rozmiar);
     const srodekX = (obrys.min.x + obrys.max.x) / 2;
-    const oczyY = obrys.min.y + rozmiar.y * 0.585;
+    const oczyY = obrys.min.y + rozmiar.y * 0.672;
     const oczyZ = obrys.max.z - rozmiar.z * 0.12;
-    const geom = new THREE.SphereGeometry(0.03, 16, 16);
+    const geom = new THREE.SphereGeometry(0.02, 16, 16);
     oczy.current = [-1, 1].map((strona) => {
       const oko = new THREE.Mesh(
         geom,

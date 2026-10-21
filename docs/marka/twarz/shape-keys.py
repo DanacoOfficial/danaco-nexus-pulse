@@ -26,7 +26,42 @@ def argumenty() -> argparse.Namespace:
     p.add_argument("--jaw", type=float, default=0.09, help="opuszczenie żuchwy jako ułamek wysokości głowy")
     p.add_argument("--sciany", type=int, default=0, help="decymacja do tylu ścian (0 = bez; gęste siatki hunyuan3d)")
     p.add_argument("--wygladz", type=int, default=0, help="iteracje wygładzania po decymacji")
+    p.add_argument("--tekstura", default="", help="portret PNG z alfą rzutowany frontalnie jako tekstura (UV planarne)")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
+
+
+def rzutuj_portret(ob: bpy.types.Object, sciezka: str) -> None:
+    """UV planarne z przodu (Blender: przód = -Y; u z X, v z Z) i materiał z portretem. Siatka hunyuan3d powstała z tego
+    samego portretu, więc obrys alfy obrazu odpowiada obrysowi siatki — mapowanie po obwiedniach obu."""
+    me = ob.data
+    img = bpy.data.images.load(os.path.abspath(sciezka))
+    w, h = img.size
+    px = list(img.pixels)
+    xs, ys = [], []
+    for j in range(h):
+        for i in range(w):
+            if px[(j * w + i) * 4 + 3] > 0.5:
+                xs.append(i)
+                ys.append(j)
+    ix0, ix1, iy0, iy1 = min(xs), max(xs), min(ys), max(ys)
+    wsp = [ob.matrix_world @ v.co for v in me.vertices]
+    minx, maxx = min(c.x for c in wsp), max(c.x for c in wsp)
+    minz, maxz = min(c.z for c in wsp), max(c.z for c in wsp)
+    uv = me.uv_layers.new(name="portret")
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            c = wsp[me.loops[li].vertex_index]
+            tx = (c.x - minx) / (maxx - minx)
+            tz = (c.z - minz) / (maxz - minz)
+            uv.data[li].uv = ((ix0 + tx * (ix1 - ix0)) / w, (iy0 + tz * (iy1 - iy0)) / h)
+    mat = bpy.data.materials.new("portret")
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    me.materials.clear()
+    me.materials.append(mat)
 
 
 def uprosc(ob: bpy.types.Object, sciany: int, wygladz: int) -> None:
@@ -63,6 +98,8 @@ def main() -> None:
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.wejscie))
     ob = glowna_siatka()
     uprosc(ob, a.sciany, a.wygladz)
+    if a.tekstura:
+        rzutuj_portret(ob, a.tekstura)
     me = ob.data
     wsp = [ob.matrix_world @ v.co for v in me.vertices]
     # Układ Blendera po imporcie glTF: Z w górę, przód głowy = -Y (ku widzowi).
