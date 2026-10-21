@@ -135,6 +135,8 @@ export function useRozmowa(): StanRozmowy {
 
   const startSluchania = useCallback(async () => {
     if (!glos.current) return;
+    // mówienie w trakcie odpowiedzi przerywa mowę asystenta (barge-in)
+    glos.current.przerwijOdtwarzanie();
     setSlucha(true);
     await glos.current.nagrywaj({
       naFragment: (audio) => wyslij("glos.fragment", { audio, ostatni: false }),
@@ -160,6 +162,7 @@ export function useRozmowa(): StanRozmowy {
   );
 
   const przerwij = useCallback(() => {
+    glos.current?.przerwijOdtwarzanie();
     wyslij("sterowanie.przerwij", {});
     buforOdpowiedzi.current = "";
   }, [wyslij]);

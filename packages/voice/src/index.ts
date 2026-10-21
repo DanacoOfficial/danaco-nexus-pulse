@@ -27,6 +27,8 @@ export class KlientGlosu {
   private poziomWyjscia = 0;
   private timerCiszy: number | null = null;
   private czyMowiono = false;
+  private odtwarzane = new Set<AudioBufferSourceNode>();
+  private kolejka: Promise<void> = Promise.resolve();
 
   /** Bieżący poziom mowy asystenta (0..1) — do sterowania otwarciem ust twarzy 3D. */
   get poziomUst(): number {
@@ -105,24 +107,47 @@ export class KlientGlosu {
     this.strumien = null;
   }
 
-  /** Odtwarza fragment mowy (base64, OGG/Opus) i kieruje go przez analizator do pomiaru amplitudy. */
+  /** Odtwarza fragment mowy (base64, OGG/Opus) po poprzednich fragmentach (kolejka), przez analizator amplitudy. */
   async odtworz(audioBase64: string): Promise<void> {
     const ctx = this.zapewnijContext();
     const binarne = atob(audioBase64);
     const bufor = new Uint8Array(binarne.length);
     for (let i = 0; i < binarne.length; i += 1) bufor[i] = binarne.charCodeAt(i);
     const audioBufor = await ctx.decodeAudioData(bufor.buffer);
-    const zrodlo = ctx.createBufferSource();
-    zrodlo.buffer = audioBufor;
-    zrodlo.connect(this.analizatorWyj!);
-    this.analizatorWyj!.connect(ctx.destination);
-    await new Promise<void>((gotowe) => {
-      zrodlo.onended = () => gotowe();
-      zrodlo.start();
-    });
+    this.kolejka = this.kolejka.then(
+      () =>
+        new Promise<void>((gotowe) => {
+          const zrodlo = ctx.createBufferSource();
+          zrodlo.buffer = audioBufor;
+          zrodlo.connect(this.analizatorWyj!);
+          this.analizatorWyj!.connect(ctx.destination);
+          this.odtwarzane.add(zrodlo);
+          zrodlo.onended = () => {
+            this.odtwarzane.delete(zrodlo);
+            gotowe();
+          };
+          zrodlo.start();
+        }),
+    );
+    await this.kolejka;
+  }
+
+  /** Przerywa mowę asystenta natychmiast (barge-in): zatrzymuje odtwarzane fragmenty i czyści kolejkę. */
+  przerwijOdtwarzanie(): void {
+    for (const z of this.odtwarzane) {
+      try {
+        z.stop();
+      } catch {
+        /* źródło już zakończone */
+      }
+    }
+    this.odtwarzane.clear();
+    this.kolejka = Promise.resolve();
+    this.poziomWyjscia = 0;
   }
 
   zamknij(): void {
+    this.przerwijOdtwarzanie();
     this.zakonczNagrywanie();
     void this.ctx?.close();
     this.ctx = null;

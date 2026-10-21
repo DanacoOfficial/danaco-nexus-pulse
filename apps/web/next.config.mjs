@@ -23,6 +23,11 @@ const nextConfig = {
   ],
   env: {
     NEXUS_ZIKO_PUBLIC_API_URL: process.env.NEXUS_ZIKO_PUBLIC_API_URL ?? "",
+    // twarz z modelu glTF tylko przy włączonej fladze i podanym adresie modelu (artefakt build/face-3d projektu);
+    // pusty adres = twarz proceduralna
+    NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODEL_URL:
+      process.env.DANACO_NEXUS_ZIKO_FEATURE_FACE_3D === "false" ? "" : (process.env.NEXUS_ZIKO_FACE_MODEL_URL ?? ""),
+    NEXT_PUBLIC_NEXUS_ZIKO_INTRO: process.env.DANACO_NEXUS_ZIKO_FEATURE_INTRO_ANIMATION === "false" ? "false" : "true",
   },
 };
 

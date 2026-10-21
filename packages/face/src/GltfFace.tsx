@@ -15,7 +15,8 @@ export interface WlasciwosciGltfFace {
 }
 
 export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.Element {
-  const { scene } = useGLTF(url);
+  // dekoder Draco serwowany z własnego hosta (apps/web/public/draco), bez sieci zewnętrznej
+  const { scene } = useGLTF(url, "/draco/");
   const grupa = useRef<THREE.Group>(null);
   const siatka = useRef<THREE.Mesh | null>(null);
   const wire = useRef<THREE.Mesh | null>(null);
@@ -30,13 +31,18 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     box.getSize(size);
     const center = new THREE.Vector3();
     box.getCenter(center);
-    const skala = 2.5 / size.y;
-    klon.position.sub(center).multiplyScalar(skala);
+    // model sf3d patrzy w -Z: obrót o 180° do kamery; głowa ~2.1 j. wysokości, lekko podniesiona nad pasek dolny
+    const skala = 2.1 / size.y;
+    klon.rotation.y = Math.PI;
+    klon.position.set(center.x * skala, -center.y * skala + 0.2, center.z * skala);
     klon.scale.setScalar(skala);
 
+    // najpierw lista siatek, potem zmiany — dodawanie dzieci w trakcie traverse zapętla przechodzenie drzewa
+    const siatki: THREE.Mesh[] = [];
     klon.traverse((o) => {
-      if (!(o instanceof THREE.Mesh)) return;
-      const mesh = o as THREE.Mesh;
+      if (o instanceof THREE.Mesh && !o.userData.nakladka) siatki.push(o);
+    });
+    for (const mesh of siatki) {
       const stary = mesh.material as THREE.MeshStandardMaterial;
       const mapa = Array.isArray(stary) ? null : stary.map;
       mesh.material = new THREE.MeshPhysicalMaterial({
@@ -68,12 +74,59 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
           depthWrite: false,
         }),
       );
+      w.userData.nakladka = true;
       w.morphTargetInfluences = mesh.morphTargetInfluences;
       w.morphTargetDictionary = mesh.morphTargetDictionary;
       w.scale.setScalar(1.004);
       mesh.add(w);
       wire.current = w;
+    }
+
+    // świecące oczy: dwa punkty światła w pozycji oczu wyznaczonej z obrysu po transformacji (bez geometrii oczu
+    // w modelu sf3d); kolor podąża za stanem rozmowy
+    klon.updateMatrixWorld(true);
+    const obrys = new THREE.Box3().setFromObject(klon);
+    const rozmiar = new THREE.Vector3();
+    obrys.getSize(rozmiar);
+    const srodekX = (obrys.min.x + obrys.max.x) / 2;
+    const oczyY = obrys.min.y + rozmiar.y * 0.615;
+    const oczyZ = obrys.max.z - rozmiar.z * 0.12;
+    const geometriaOka = new THREE.SphereGeometry(0.026, 16, 16);
+    oczy.current = [-1, 1].map((strona) => {
+      // oczy świecą „spod szkła": rysowane bez testu głębi, po skórze (renderOrder), addytywnie
+      const oko = new THREE.Mesh(
+        geometriaOka,
+        new THREE.MeshBasicMaterial({
+          color: new THREE.Color(kolory.lod),
+          transparent: true,
+          opacity: 0.95,
+          depthTest: false,
+          depthWrite: false,
+        }),
+      );
+      oko.renderOrder = 10;
+      oko.position.set(srodekX + strona * rozmiar.x * 0.082, oczyY, oczyZ);
+      const poswiata = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 16, 16),
+        new THREE.MeshBasicMaterial({
+          color: new THREE.Color(kolory.lod),
+          transparent: true,
+          opacity: 0.18,
+          blending: THREE.AdditiveBlending,
+          depthTest: false,
+          depthWrite: false,
+        }),
+      );
+      poswiata.renderOrder = 9;
+      oko.add(poswiata);
+      return oko;
     });
+    const g = grupa.current;
+    if (g) for (const oko of oczy.current) g.add(oko);
+    return () => {
+      if (g) for (const oko of oczy.current) g.remove(oko);
+      oczy.current = [];
+    };
   }, [klon]);
 
   useFrame((state, delta) => {
@@ -108,9 +161,17 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
       wm.color.lerp(kolor, 0.1);
       wm.opacity = 0.08 + 0.1 * s.intensywnosc * (0.6 + 0.4 * Math.sin(czas * s.puls * 2));
     }
-    for (const o of oczy.current) {
-      const em = o.material as THREE.MeshBasicMaterial;
-      em.color.copy(kolor).multiplyScalar(1.2 + 0.6 * Math.sin(czas * s.puls * 2));
+    // oczy: kolor stanu, puls jasności, mrugnięcie co ~4 s (spłaszczenie w osi Y)
+    const mrug = Math.max(0, 1 - Math.abs(((czas % 4.2) - 3.9) / 0.12));
+    for (const oko of oczy.current) {
+      const om = oko.material as THREE.MeshBasicMaterial;
+      om.color.lerp(kolor, 0.1);
+      const pos = oko.children[0] as THREE.Mesh | undefined;
+      if (pos) {
+        (pos.material as THREE.MeshBasicMaterial).color.copy(om.color);
+        (pos.material as THREE.MeshBasicMaterial).opacity = 0.1 + 0.2 * s.intensywnosc * (0.7 + 0.3 * Math.sin(czas * s.puls * 2));
+      }
+      oko.scale.y = 1 - 0.9 * mrug;
     }
   });
 
@@ -120,5 +181,3 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     </group>
   );
 }
-
-useGLTF.preload;

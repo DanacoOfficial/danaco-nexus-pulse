@@ -16,10 +16,12 @@ const ETYKIETY: Record<StanAsystenta, string> = {
 };
 
 const PODPOWIEDZI = ["Nexus, powiedz mi…", "Hej Nexus", "Pytaj o co chcesz."];
+// animacja wejścia sterowana flagą DANACO_NEXUS_ZIKO_FEATURE_INTRO_ANIMATION (wpinana w budowę przez next.config)
+const INTRO = process.env.NEXT_PUBLIC_NEXUS_ZIKO_INTRO !== "false";
 
 export default function Strona(): JSX.Element {
   const r = useRozmowa();
-  const [weszlo, setWeszlo] = useState(false);
+  const [weszlo, setWeszlo] = useState(!INTRO);
   const [tryb, setTryb] = useState<"glos" | "tekst">("glos");
   const [pole, setPole] = useState("");
   const zwoj = useRef<HTMLDivElement>(null);

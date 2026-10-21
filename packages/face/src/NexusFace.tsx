@@ -39,8 +39,7 @@ function TwarzProceduralna({ stan, poziomUstRef }: WlasciwosciTwarzy): JSX.Eleme
       blending: THREE.AdditiveBlending,
       uniforms: uniformyGlowy([kolor.r, kolor.g, kolor.b], s.intensywnosc),
     });
-    // materiał tworzony raz; kolor i czas aktualizowane w useFrame
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // materiał tworzony raz (pusta lista zależności celowo); kolor i czas aktualizowane w useFrame
   }, []);
 
   const wezly = useMemo(() => {
