@@ -47,6 +47,11 @@ id_rsa*
 *.swp
 .DS_Store
 
+# Service worker generowany przez Serwist przy budowie
+/apps/web/public/sw.js
+/apps/web/public/sw.js.map
+/apps/web/public/swe-worker-*.js
+
 # Reguły projektu: zasoby ciężkie 3D/audio idą do build/, nie do repozytorium
 /apps/web/public/face/*.glb
 /apps/web/public/face/*.bin

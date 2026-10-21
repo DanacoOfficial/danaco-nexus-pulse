@@ -1,0 +1,53 @@
+# Witryna Caddy Nexus Ziko — propozycja do danaco-config (services/caddy/nexus/witryny/), wdrażana przez
+# danaco-config-deploy po decyzji Danaco Official. Etap bieżący: ziko.danaco-nexus.pl; produkcja: nexus-ziko.com
+# (+ nexus-ziko.pl przekierowujące). Porty z deploy/release.conf (API 8970, konta 8971; staging: 8980, 8981).
+# Aplikacja Next.js (standalone) nasłuchuje na porcie NEXUS_ZIKO_WEB_PORT (staging 8982, produkcja 8972).
+
+ziko.danaco-nexus.pl {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "microphone=(self), camera=()"
+		-Server
+	}
+	# tor rozmowy (WebSocket) i API czasu rzeczywistego
+	@api path /ws /api/health /api/config /api/kontrakt
+	reverse_proxy @api 127.0.0.1:8980
+	# konta i logowanie
+	@konta path /api/auth/*
+	reverse_proxy @konta 127.0.0.1:8981
+	# aplikacja webowa (Next.js standalone)
+	reverse_proxy 127.0.0.1:8982
+	log {
+		output file /danaco-nexus/danaco-services/logs/caddy/danaco-nexus-ziko-staging.log {
+			roll_size 20mb
+			roll_keep 10
+		}
+	}
+}
+
+nexus-ziko.pl, www.nexus-ziko.pl, www.nexus-ziko.com {
+	redir https://nexus-ziko.com{uri} permanent
+}
+
+nexus-ziko.com {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "microphone=(self), camera=()"
+		-Server
+	}
+	@api path /ws /api/health /api/config /api/kontrakt
+	reverse_proxy @api 127.0.0.1:8970
+	@konta path /api/auth/*
+	reverse_proxy @konta 127.0.0.1:8971
+	reverse_proxy 127.0.0.1:8972
+	log {
+		output file /danaco-nexus/danaco-services/logs/caddy/danaco-nexus-ziko.log {
+			roll_size 20mb
+			roll_keep 10
+		}
+	}
+}

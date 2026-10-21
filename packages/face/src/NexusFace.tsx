@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { StanAsystenta } from "@nexus-ziko/contracts";
 import { stanySwiatla } from "@nexus-ziko/ui";
-import { fragmentShader, uniformyGlowy, vertexShader } from "./shader.js";
+import { fragmentShader, uniformyGlowy, vertexShader } from "./shader";
 
 export interface WlasciwosciTwarzy {
   /** stan rozmowy — steruje kolorem i siłą świecenia */

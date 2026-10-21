@@ -1,3 +1,4 @@
+/// <reference lib="webworker" />
 // Service worker PWA Nexus Ziko (Serwist). Automatyczna aktualizacja: nowa wersja przejmuje od razu (skipWaiting +
 // clientsClaim), a reloadOnOnline (konfiguracja) odświeża po powrocie sieci. Precache generuje Serwist z budowy.
 import { defaultCache } from "@serwist/next/worker";
@@ -11,7 +12,7 @@ declare global {
 declare const self: ServiceWorkerGlobalScope;
 
 const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
+  precacheEntries: self.__SW_MANIFEST ?? [],
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
