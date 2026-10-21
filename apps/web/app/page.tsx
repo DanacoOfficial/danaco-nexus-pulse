@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 // Ekran główny Nexus Ziko: pełnoekranowa twarz 3D jako jedyny bohater, nad nią cienka powłoka interfejsu
 // (marka, stan, przełącznik trybu, mikrofon albo pole tekstowe). Kolor sygnatury świetlnej podąża za stanem rozmowy.
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,7 +20,7 @@ const PODPOWIEDZI = ["Nexus, powiedz mi…", "Hej Nexus", "Pytaj o co chcesz."];
 // animacja wejścia sterowana flagą DANACO_NEXUS_ZIKO_FEATURE_INTRO_ANIMATION (wpinana w budowę przez next.config)
 const INTRO = process.env.NEXT_PUBLIC_NEXUS_ZIKO_INTRO !== "false";
 
-export default function Strona(): JSX.Element {
+export default function Strona(): React.JSX.Element {
   const r = useRozmowa();
   const [weszlo, setWeszlo] = useState(!INTRO);
   const [tryb, setTryb] = useState<"glos" | "tekst">("glos");

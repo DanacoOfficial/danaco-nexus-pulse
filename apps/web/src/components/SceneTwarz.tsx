@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 // Scena 3D twarzy Nexus Ziko: pełnoekranowy Canvas — tło z głębią (cząstki bokeh, obwody, sieć), głowa ze „szklaną"
 // skórą i siecią neuronową, postprocessing (bloom, winieta, ziarno). Amplituda mowy czytana przez ref; model głowy
 // zależny od płci asystenta.
@@ -22,7 +23,7 @@ export function SceneTwarz({
   plec: PlecAsystenta;
   poziomUstRef: { current: number };
   emocja?: (Emocja & { ts: number }) | null;
-}): JSX.Element {
+}): React.JSX.Element {
   const ograniczonyRuch =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // brak modelu damskiego = model męski (do czasu dostarczenia artefaktu glowa-k.glb)

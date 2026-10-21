@@ -1,3 +1,4 @@
+import type * as React from "react";
 // @nexus-ziko/face — twarz z modelu glTF (głowa hunyuan3d z portretem jako teksturą i kluczami kształtu): „szklana"
 // skóra z siecią neuronową, oczy z portretu z powiekami (mruganie) i poświatą tęczówek w kolorze nastroju, mimika
 // (brwi, uśmiech, żuchwa), gesty głowy, oddech i mikro-ruchy — twarz żyje, nie tylko mówi. Metadane oczu z pliku
@@ -27,7 +28,7 @@ interface MetadaneModelu {
 
 const SZEROKOSC = 1.35;
 
-export function GltfFace({ url, stan, poziomUstRef, emocja = null }: WlasciwosciGltfFace): JSX.Element {
+export function GltfFace({ url, stan, poziomUstRef, emocja = null }: WlasciwosciGltfFace): React.JSX.Element {
   // dekoder Draco serwowany z własnego hosta (apps/web/public/draco), bez sieci zewnętrznej
   const { scene } = useGLTF(url, "/draco/");
   const grupa = useRef<THREE.Group>(null);

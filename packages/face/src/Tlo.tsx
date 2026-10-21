@@ -1,3 +1,4 @@
+import type * as React from "react";
 // @nexus-ziko/face — tło sceny: gradient z poświatą stanu, pole cząstek bokeh z głębią, płaszczyzny obwodów
 // biegnących ku głowie i luźna sieć połączeń. Wszystko addytywne, sterowane kolorem stanu i ciepłym akcentem.
 import { useMemo } from "react";
@@ -21,7 +22,7 @@ function losowy(ziarno: number): () => number {
   };
 }
 
-export function Tlo({ stan }: WlasciwosciTla): JSX.Element {
+export function Tlo({ stan }: WlasciwosciTla): React.JSX.Element {
   const uKolor = useMemo(() => new THREE.Color(stanySwiatla[stan].kolor), [stan]);
   const akcent = useMemo(() => new THREE.Color(AKCENT), []);
 

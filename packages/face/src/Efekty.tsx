@@ -1,3 +1,4 @@
+import type * as React from "react";
 // @nexus-ziko/face — postprocessing sceny: głębia ostrości (ostre oczy, tło w bokeh), bloom (iskry sieci, oczy,
 // węzły), winieta i ziarno kinowe. Siła bloomu rośnie ze stanem rozmowy. Wyłączalne właściwością (urządzenia słabe /
 // preferencja ograniczonego ruchu).
@@ -7,7 +8,7 @@ import type { StanAsystenta } from "@nexus-ziko/contracts";
 import { stanySwiatla } from "@nexus-ziko/ui";
 import { PUNKT_SKUPIENIA } from "./paleta";
 
-export function Efekty({ stan, wlaczone = true }: { stan: StanAsystenta; wlaczone?: boolean }): JSX.Element | null {
+export function Efekty({ stan, wlaczone = true }: { stan: StanAsystenta; wlaczone?: boolean }): React.JSX.Element | null {
   if (!wlaczone) return null;
   const s = stanySwiatla[stan];
   return (

@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 // Konto: logowanie i rejestracja. Wywołuje usługę kont pod /api/auth (w produkcji kieruje tam Caddy).
 import { useEffect, useState } from "react";
 
@@ -9,7 +10,7 @@ interface Uzytkownik {
   nazwa: string;
 }
 
-export default function Konto(): JSX.Element {
+export default function Konto(): React.JSX.Element {
   const [tryb, setTryb] = useState<"login" | "rejestracja">("login");
   const [email, setEmail] = useState("");
   const [nazwa, setNazwa] = useState("");

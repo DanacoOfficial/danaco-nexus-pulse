@@ -1,3 +1,4 @@
+import type * as React from "react";
 import "@nexus-ziko/ui/tokens.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
   // bez blokady powiększania (WCAG 1.4.4); scena 3D i tak wypełnia ekran przez position: fixed
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }): JSX.Element {
+export default function RootLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     <html lang="pl" className={`${figtree.variable} ${mono.variable}`}>
       <body>{children}</body>

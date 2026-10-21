@@ -17,6 +17,7 @@ dist/
 /out/
 .next/
 .turbo/
+.cache/
 coverage/
 *.tsbuildinfo
 
