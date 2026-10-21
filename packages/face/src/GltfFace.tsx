@@ -78,7 +78,7 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     // hunyuan3d eksportuje głowę zwróconą ku +Z (do kamery) — bez obrotu; wyśrodkowanie i lekkie podniesienie
     // głowa niżej w kadrze: korpus i ramiona schodzą pod dolną krawędź ekranu
     // środek kadru = ok. 0,2 j. nad środkiem obwiedni (oczy w górnej trzeciej; korpus pod ekranem)
-    klon.position.set(-center.x * skala, -center.y * skala - 0.05, -center.z * skala);
+    klon.position.set(-center.x * skala, -center.y * skala + 0.05, -center.z * skala);
     klon.scale.setScalar(skala);
     const liczba = (o: THREE.Mesh): number => (o.geometry.attributes.position as THREE.BufferAttribute | undefined)?.count ?? 0;
     const siatki: THREE.Mesh[] = [];

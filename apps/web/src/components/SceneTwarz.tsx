@@ -30,7 +30,7 @@ export function SceneTwarz({
       className="nexus-scena"
       style={{ position: "fixed", inset: 0, width: "100vw", height: "100dvh", zIndex: 0 }}
       // zbliżenie filmowe: oczy w górnej trzeciej kadru, korpus schodzi pod dolną krawędź
-      camera={{ position: [0, 0.42, 3.95], fov: 34 }}
+      camera={{ position: [0, 0.34, 2.75], fov: 34 }}
       gl={{ antialias: false, alpha: false, powerPreference: "high-performance", toneMapping: 3, toneMappingExposure: 1.05 }}
       dpr={[1, 1.75]}
     >

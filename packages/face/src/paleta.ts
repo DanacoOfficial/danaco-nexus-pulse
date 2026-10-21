@@ -11,4 +11,4 @@ export const SWIATLO_KLUCZ = new THREE.Vector3(-0.55, 0.5, 0.65).normalize();
 export const SWIATLO_KONTRA = new THREE.Vector3(0.9, 0.15, -0.3).normalize();
 
 /** Punkt skupienia kadru (wysokość oczu w scenie) — kamera i głębia ostrości patrzą tutaj. */
-export const PUNKT_SKUPIENIA = new THREE.Vector3(0, 0.1, 0.55);
+export const PUNKT_SKUPIENIA = new THREE.Vector3(0, 0.25, 0.6);
