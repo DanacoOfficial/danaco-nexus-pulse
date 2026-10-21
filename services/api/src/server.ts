@@ -1,27 +1,57 @@
-// services/api — backend czasu rzeczywistego Nexus Ziko (szkielet F0; tor głosowy i WebSocket w fazie F2).
-// Uruchamia HTTP (zdrowie, konfiguracja klienta) i przygotowuje gniazdo WebSocket toru rozmowy.
+// services/api — backend czasu rzeczywistego Nexus Ziko: HTTP (zdrowie, konfiguracja klienta) + WebSocket (rozmowa).
 import Fastify from "fastify";
-import { env, liczbaEnv, etap, wersja } from "@nexus-ziko/core";
-import type { OdpowiedzZdrowia } from "@nexus-ziko/contracts";
+import { WebSocketServer, type WebSocket } from "ws";
+import { wersja } from "@nexus-ziko/core";
+import type { KomunikatKlienta, OdpowiedzZdrowia } from "@nexus-ziko/contracts";
 import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
+import { config } from "./config.js";
+import { NexusSesja } from "./session.js";
 
 const app = Fastify({ logger: true });
 
 app.get("/api/health", async (): Promise<OdpowiedzZdrowia> => ({
   status: "ok",
   wersja: wersja(),
-  etap: etap(),
+  etap: config.stage,
 }));
 
 app.get("/api/kontrakt", async () => ({ wersjaKontraktu: CONTRACT_VERSION }));
 
-const host = env("NEXUS_ZIKO_API_HOST", "127.0.0.1");
-const port = liczbaEnv("NEXUS_ZIKO_API_PORT", 8970);
+// Publiczna konfiguracja klienta (bez sekretów): adres WebSocket i włączone funkcje.
+app.get("/api/config", async () => ({
+  wsPath: config.http.wsPath,
+  funkcje: {
+    glos: config.funkcje.glos,
+    tekst: config.funkcje.tekst,
+    wyszukiwanie: config.funkcje.wyszukiwanie,
+  },
+  tts: { streaming: config.google.tts.streaming, probkowanie: config.google.tts.probkowanie },
+}));
 
-app
-  .listen({ host, port })
-  .then((adres) => app.log.info(`Nexus Ziko API nasłuchuje na ${adres}`))
-  .catch((err) => {
-    app.log.error(err);
-    process.exit(1);
+async function start(): Promise<void> {
+  await app.listen({ host: config.http.host, port: config.http.port });
+
+  const wss = new WebSocketServer({ server: app.server, path: config.http.wsPath });
+  wss.on("connection", (gniazdo: WebSocket) => {
+    const sesja = new NexusSesja(gniazdo);
+    gniazdo.on("error-log", (e: unknown) => app.log.error({ e }, "błąd sesji"));
+    sesja.rozpocznij();
+    gniazdo.on("message", (surowe) => {
+      let komunikat: KomunikatKlienta;
+      try {
+        komunikat = JSON.parse(surowe.toString()) as KomunikatKlienta;
+      } catch {
+        return;
+      }
+      void sesja.obsluz(komunikat).catch((e) => app.log.error({ e }, "obsługa komunikatu"));
+    });
+    gniazdo.on("close", () => sesja.zamknij());
   });
+
+  app.log.info(`Nexus Ziko API: HTTP ${config.http.host}:${config.http.port}, WebSocket ${config.http.wsPath}`);
+}
+
+start().catch((err) => {
+  app.log.error(err);
+  process.exit(1);
+});

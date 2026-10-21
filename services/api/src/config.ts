@@ -1,0 +1,65 @@
+// services/api — konfiguracja usługi z zmiennych środowiskowych (zero kodu sztywnego). Sekrety z plików *_FILE.
+import { readFileSync } from "node:fs";
+import { env, liczbaEnv, flaga } from "@nexus-ziko/core";
+
+function sekretOpcjonalny(nazwaFile: string): string {
+  const sciezka = process.env[nazwaFile];
+  if (!sciezka) return "";
+  try {
+    return readFileSync(sciezka, "utf8").trim();
+  } catch {
+    return "";
+  }
+}
+
+export const config = {
+  stage: env("NEXUS_ZIKO_STAGE", "staging"),
+  http: {
+    host: env("NEXUS_ZIKO_API_HOST", "127.0.0.1"),
+    port: liczbaEnv("NEXUS_ZIKO_API_PORT", 8970),
+    wsPath: env("NEXUS_ZIKO_WS_PATH", "/ws"),
+    publicUrl: env("NEXUS_ZIKO_PUBLIC_URL", "http://127.0.0.1:8970"),
+  },
+  funkcje: {
+    glos: flaga("DANACO_NEXUS_ZIKO_FEATURE_VOICE", true),
+    tekst: flaga("DANACO_NEXUS_ZIKO_FEATURE_TEXT", true),
+    wyszukiwanie: flaga("DANACO_NEXUS_ZIKO_FEATURE_WEB_SEARCH", true),
+    pamiec: flaga("DANACO_NEXUS_ZIKO_FEATURE_MEMORY", false),
+  },
+  model: {
+    gatewayUrl: env("NEXUS_ZIKO_MODEL_GATEWAY_URL", ""),
+    token: () => sekretOpcjonalny("NEXUS_ZIKO_MODEL_GATEWAY_TOKEN_FILE"),
+    nazwa: env("NEXUS_ZIKO_MODEL_NAME", ""),
+    maxTokens: liczbaEnv("NEXUS_ZIKO_MODEL_MAX_TOKENS", 2048),
+    systemPrompt: env(
+      "NEXUS_ZIKO_MODEL_SYSTEM_PROMPT",
+      "Jesteś Nexus Ziko — głosowy asystent AI o męskim głosie. Odpowiadasz po polsku, rzeczowo i krótko, " +
+        "jak w rozmowie na głos. Pomagasz w każdej sprawie; gdy trzeba aktualnych faktów, korzystasz z wyszukiwania " +
+        "w internecie. Nie udzielasz porad groźnych dla życia, zdrowia ani prawa.",
+    ),
+  },
+  google: {
+    keyFile: env("NEXUS_ZIKO_GOOGLE_KEY_FILE", ""),
+    key: () => sekretOpcjonalny("NEXUS_ZIKO_GOOGLE_KEY_FILE"),
+    stt: {
+      model: env("NEXUS_ZIKO_STT_MODEL", "latest_long"),
+      jezyk: env("NEXUS_ZIKO_STT_LANGUAGE", "pl-PL"),
+    },
+    tts: {
+      model: env("NEXUS_ZIKO_TTS_MODEL", "pl-PL-Chirp3-HD"),
+      glos: env("NEXUS_ZIKO_TTS_VOICE", "pl-PL-Chirp3-HD-Charon"),
+      probkowanie: liczbaEnv("NEXUS_ZIKO_TTS_SAMPLE_RATE", 24000),
+      streaming: flaga("NEXUS_ZIKO_TTS_STREAMING", true),
+    },
+    search: {
+      engineId: env("NEXUS_ZIKO_SEARCH_ENGINE_ID", ""),
+      maxWynikow: liczbaEnv("NEXUS_ZIKO_SEARCH_MAX_RESULTS", 5),
+    },
+  },
+  limity: {
+    maxWiadomosciNaSesje: liczbaEnv("NEXUS_ZIKO_MAX_MESSAGES_PER_SESSION", 200),
+    maxDlugoscTekstu: liczbaEnv("NEXUS_ZIKO_MAX_TEXT_LENGTH", 4000),
+  },
+} as const;
+
+export type Config = typeof config;

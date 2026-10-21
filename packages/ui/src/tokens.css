@@ -1,0 +1,61 @@
+/* @nexus-ziko/ui — zmienne CSS identyfikacji wizualnej (odwzorowanie tokens.ts). Importowane globalnie w apps/web.
+   Kierunek: kinowa czerń jako tło, dominanta cyan + jeden akcent amber, twarz jako jedyny bohater, powściągliwość. */
+:root {
+  --nexus-void: #05070d;
+  --nexus-abyss: #0a1120;
+  --nexus-cyan: #36e6ff;
+  --nexus-blue: #1e6cff;
+  --nexus-amber: #ff7a1a;
+  --nexus-ember: #ff3b2f;
+  --nexus-ice: #e6f4ff;
+  --nexus-mist: #8fa6c4;
+  --nexus-ok: #38e8a0;
+
+  --nexus-font-display: "Space Grotesk", "Orbitron", system-ui, sans-serif;
+  --nexus-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --nexus-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --nexus-space-xs: 4px;
+  --nexus-space-sm: 8px;
+  --nexus-space-md: 16px;
+  --nexus-space-lg: 24px;
+  --nexus-space-xl: 40px;
+  --nexus-space-xxl: 64px;
+
+  --nexus-radius-sm: 6px;
+  --nexus-radius-md: 12px;
+  --nexus-radius-lg: 20px;
+  --nexus-radius-pelny: 9999px;
+
+  --nexus-time-fast: 150ms;
+  --nexus-time-mid: 300ms;
+  --nexus-time-slow: 600ms;
+
+  /* kolor i siła sygnatury świetlnej bieżącego stanu rozmowy — ustawiane dynamicznie przez aplikację */
+  --nexus-state-color: var(--nexus-cyan);
+  --nexus-state-intensity: 0.35;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--nexus-void);
+  color: var(--nexus-ice);
+  font-family: var(--nexus-font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

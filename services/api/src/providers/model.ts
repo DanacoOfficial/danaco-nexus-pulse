@@ -1,0 +1,103 @@
+// services/api — klient bramy modelu Danaco. Rozumowanie asystenta (strumień tokenów).
+// Protokół i adres bramy sterowane zmiennymi; gdy brama nieskonfigurowana, działa tryb zapasowy (bez wyłączania usługi).
+import { config } from "../config.js";
+
+export interface Wiadomosc {
+  rola: "system" | "uzytkownik" | "asystent";
+  tresc: string;
+}
+
+const PROTOKOL = process.env.NEXUS_ZIKO_MODEL_PROTOCOL ?? "anthropic-messages";
+
+function naGatewayFormat(wiadomosci: Wiadomosc[]): unknown {
+  const mapaRol: Record<Wiadomosc["rola"], string> = {
+    system: "system",
+    uzytkownik: "user",
+    asystent: "assistant",
+  };
+  const konwersacja = wiadomosci
+    .filter((w) => w.rola !== "system")
+    .map((w) => ({ role: mapaRol[w.rola], content: w.tresc }));
+  const system = wiadomosci.find((w) => w.rola === "system")?.tresc ?? config.model.systemPrompt;
+  if (PROTOKOL === "openai-chat") {
+    return {
+      model: config.model.nazwa || undefined,
+      stream: true,
+      max_tokens: config.model.maxTokens,
+      messages: [{ role: "system", content: system }, ...konwersacja],
+    };
+  }
+  // anthropic-messages (domyślny)
+  return {
+    model: config.model.nazwa || undefined,
+    stream: true,
+    max_tokens: config.model.maxTokens,
+    system,
+    messages: konwersacja,
+  };
+}
+
+function wyciagnijDelta(zdarzenie: unknown): string {
+  // Obsługuje kształty anthropic (content_block_delta.delta.text) i openai (choices[].delta.content).
+  const z = zdarzenie as Record<string, unknown>;
+  const delta = z?.delta as Record<string, unknown> | undefined;
+  if (delta && typeof delta.text === "string") return delta.text;
+  const choices = z?.choices as Array<Record<string, unknown>> | undefined;
+  const d = choices?.[0]?.delta as Record<string, unknown> | undefined;
+  if (d && typeof d.content === "string") return d.content;
+  return "";
+}
+
+/** Strumień fragmentów odpowiedzi modelu. Gdy brama nieskonfigurowana — tryb zapasowy. */
+export async function* strumienOdpowiedzi(
+  wiadomosci: Wiadomosc[],
+  sygnal: AbortSignal,
+): AsyncGenerator<string> {
+  const url = config.model.gatewayUrl;
+  const token = config.model.token();
+  if (!url) {
+    yield* trybZapasowy(wiadomosci);
+    return;
+  }
+  const naglowki: Record<string, string> = { "content-type": "application/json" };
+  if (token) naglowki.authorization = `Bearer ${token}`;
+
+  const odpowiedz = await fetch(url, {
+    method: "POST",
+    headers: naglowki,
+    body: JSON.stringify(naGatewayFormat(wiadomosci)),
+    signal: sygnal,
+  });
+  if (!odpowiedz.ok || !odpowiedz.body) {
+    throw new Error(`brama modelu: HTTP ${odpowiedz.status}`);
+  }
+  const czytnik = odpowiedz.body.getReader();
+  const dekoder = new TextDecoder();
+  let bufor = "";
+  for (;;) {
+    const { done, value } = await czytnik.read();
+    if (done) break;
+    bufor += dekoder.decode(value, { stream: true });
+    const linie = bufor.split("\n");
+    bufor = linie.pop() ?? "";
+    for (const linia of linie) {
+      const t = linia.trim();
+      if (!t.startsWith("data:")) continue;
+      const ladunek = t.slice(5).trim();
+      if (ladunek === "[DONE]") return;
+      try {
+        yield wyciagnijDelta(JSON.parse(ladunek));
+      } catch {
+        // pomijamy niepełne/kontrolne zdarzenia SSE
+      }
+    }
+  }
+}
+
+/** Tryb zapasowy bez bramy: krótka, uczciwa odpowiedź (usługa działa w dev i przy awarii bramy). */
+async function* trybZapasowy(wiadomosci: Wiadomosc[]): AsyncGenerator<string> {
+  const ostatnie = [...wiadomosci].reverse().find((w) => w.rola === "uzytkownik")?.tresc ?? "";
+  yield "Jestem Nexus Ziko. ";
+  yield "Brama modelu nie jest teraz skonfigurowana, więc odpowiadam w trybie ograniczonym. ";
+  if (ostatnie) yield `Zanotowałem Twoje pytanie: „${ostatnie.slice(0, 160)}".`;
+}

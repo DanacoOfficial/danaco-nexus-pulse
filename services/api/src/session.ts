@@ -1,0 +1,194 @@
+// services/api — sesja rozmowy nad jednym połączeniem WebSocket: maszyna stanów, orkiestracja toru głosowego i
+// tekstowego, obsługa przerwania mowy (barge-in). Jeden obiekt na połączenie.
+import { randomUUID } from "node:crypto";
+import type { WebSocket } from "ws";
+import type {
+  KomunikatKlienta,
+  KomunikatSerwera,
+  StanAsystenta,
+  ZrodloInternetowe,
+} from "@nexus-ziko/contracts";
+import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
+import { config } from "./config.js";
+import { strumienOdpowiedzi, type Wiadomosc } from "./providers/model.js";
+import { rozpoznaj } from "./providers/stt.js";
+import { syntezuj, naJednostkiMowy } from "./providers/tts.js";
+import { szukajWSieci } from "./providers/search.js";
+
+const CUE_WYSZUKIWANIA =
+  /\b(teraz|dzisiaj|aktualn|najnowsz|cena|kurs|pogoda|wynik|kiedy|ile kosztuje|co słychać|na żywo|wiadomości|godziny otwarcia|\d{4})\b/i;
+
+function potrzebaWyszukiwania(tekst: string): boolean {
+  if (!config.funkcje.wyszukiwanie) return false;
+  return CUE_WYSZUKIWANIA.test(tekst) || /https?:\/\//.test(tekst);
+}
+
+export class NexusSesja {
+  private readonly id = randomUUID();
+  private seq = 0;
+  private stan: StanAsystenta = "bezczynny";
+  private readonly historia: Wiadomosc[] = [{ rola: "system", tresc: config.model.systemPrompt }];
+  private fragmentyAudio: string[] = [];
+  private kodowanieAudio = "WEBM_OPUS";
+  private probkowanieAudio = 48000;
+  private biezacaTura: AbortController | null = null;
+  private liczbaWiadomosci = 0;
+
+  constructor(private readonly gniazdo: WebSocket) {}
+
+  rozpocznij(): void {
+    this.wyslij("sesja.gotowa", { sesjaId: this.id, wersjaKontraktu: CONTRACT_VERSION });
+    this.ustawStan("bezczynny");
+  }
+
+  async obsluz(komunikat: KomunikatKlienta): Promise<void> {
+    switch (komunikat.typ) {
+      case "sesja.start":
+        this.historia.length = 1;
+        this.ustawStan("bezczynny");
+        return;
+      case "glos.fragment":
+        this.ustawStan("nasluch");
+        this.fragmentyAudio.push(komunikat.dane.audio);
+        return;
+      case "glos.koniec":
+        return this.zakonczGlos();
+      case "tekst.wiadomosc":
+        return this.turaUzytkownika(komunikat.dane.tresc.slice(0, config.limity.maxDlugoscTekstu));
+      case "sterowanie.przerwij":
+        this.przerwij();
+        return;
+      case "sesja.ack":
+        return;
+    }
+  }
+
+  zamknij(): void {
+    this.przerwij();
+  }
+
+  // --- tor głosowy ---
+
+  private async zakonczGlos(): Promise<void> {
+    const audio = this.fragmentyAudio.join("");
+    this.fragmentyAudio = [];
+    if (!audio) return;
+    try {
+      const wynik = await rozpoznaj(audio, this.kodowanieAudio, this.probkowanieAudio, this.sygnalNowejTury());
+      if (!wynik.tekst) {
+        this.ustawStan("bezczynny");
+        return;
+      }
+      this.wyslij("transkrypcja", { tekst: wynik.tekst, czesciowa: false });
+      await this.turaUzytkownika(wynik.tekst);
+    } catch (blad) {
+      this.blad("glos_niedostepny", "Nie udało się rozpoznać mowy.", blad);
+    }
+  }
+
+  // --- tura rozmowy (wspólna dla głosu i tekstu) ---
+
+  private async turaUzytkownika(tresc: string): Promise<void> {
+    if (!tresc.trim()) return;
+    if (this.liczbaWiadomosci >= config.limity.maxWiadomosciNaSesje) {
+      this.blad("limit_przekroczony", "Osiągnięto limit wiadomości w tej sesji.");
+      return;
+    }
+    this.liczbaWiadomosci += 1;
+    this.historia.push({ rola: "uzytkownik", tresc });
+    const sygnal = this.sygnalNowejTury();
+
+    try {
+      let zrodla: ZrodloInternetowe[] = [];
+      if (potrzebaWyszukiwania(tresc)) {
+        this.ustawStan("myslenie");
+        zrodla = await szukajWSieci(tresc, sygnal);
+        if (zrodla.length > 0) {
+          const kontekst = zrodla
+            .map((z, i) => `[${i + 1}] ${z.tytul} — ${z.url}\n${z.fragment ?? ""}`)
+            .join("\n\n");
+          this.historia.push({
+            rola: "system",
+            tresc: `Wyniki wyszukiwania w internecie (użyj, jeśli pomocne, i podaj źródło):\n${kontekst}`,
+          });
+        }
+      }
+
+      this.ustawStan("myslenie");
+      let pelna = "";
+      let buforZdania = "";
+      for await (const fragment of strumienOdpowiedzi(this.historia, sygnal)) {
+        if (sygnal.aborted) return;
+        if (!fragment) continue;
+        pelna += fragment;
+        buforZdania += fragment;
+        this.wyslij("odpowiedz.fragment", { tekst: fragment });
+        const zdania = naJednostkiMowy(buforZdania);
+        if (zdania.length > 1) {
+          const gotowe = zdania.slice(0, -1);
+          buforZdania = zdania[zdania.length - 1] ?? "";
+          for (const zdanie of gotowe) await this.mow(zdanie, sygnal);
+        }
+      }
+      if (buforZdania.trim()) await this.mow(buforZdania, sygnal);
+
+      this.historia.push({ rola: "asystent", tresc: pelna });
+      this.wyslij("odpowiedz.koniec", zrodla.length > 0 ? { zrodla } : {});
+      this.ustawStan("bezczynny");
+    } catch (blad) {
+      if (!sygnal.aborted) this.blad("model_niedostepny", "Asystent jest chwilowo niedostępny.", blad);
+    }
+  }
+
+  private async mow(tekst: string, sygnal: AbortSignal): Promise<void> {
+    if (sygnal.aborted || !config.funkcje.glos) return;
+    try {
+      const fragment = await syntezuj(tekst, sygnal);
+      if (sygnal.aborted || !fragment) return;
+      this.ustawStan("mowa");
+      this.wyslij("glos.fragment", { audio: fragment.audioBase64, probkowanie: fragment.probkowanie });
+    } catch {
+      // brak głosu nie przerywa rozmowy — tekst i tak dociera do klienta
+    }
+  }
+
+  // --- sterowanie ---
+
+  private przerwij(): void {
+    this.biezacaTura?.abort();
+    this.biezacaTura = null;
+    this.fragmentyAudio = [];
+    this.ustawStan("bezczynny");
+  }
+
+  private sygnalNowejTury(): AbortSignal {
+    this.biezacaTura?.abort();
+    this.biezacaTura = new AbortController();
+    return this.biezacaTura.signal;
+  }
+
+  private ustawStan(stan: StanAsystenta): void {
+    if (this.stan === stan) return;
+    this.stan = stan;
+    this.wyslij("stan", { stan });
+  }
+
+  private blad(kod: Parameters<typeof this.wyslijBlad>[0], opis: string, przyczyna?: unknown): void {
+    if (przyczyna) this.gniazdo.emit("error-log", przyczyna);
+    this.wyslijBlad(kod, opis);
+    this.ustawStan("bezczynny");
+  }
+
+  private wyslijBlad(kod: Extract<KomunikatSerwera, { typ: "blad" }>["dane"]["kod"], opis: string): void {
+    this.wyslij("blad", { kod, opis });
+  }
+
+  private wyslij<T extends KomunikatSerwera["typ"]>(
+    typ: T,
+    dane: Extract<KomunikatSerwera, { typ: T }>["dane"],
+  ): void {
+    if (this.gniazdo.readyState !== this.gniazdo.OPEN) return;
+    const koperta = { typ, id: randomUUID(), seq: ++this.seq, ts: Date.now(), dane };
+    this.gniazdo.send(JSON.stringify(koperta));
+  }
+}
