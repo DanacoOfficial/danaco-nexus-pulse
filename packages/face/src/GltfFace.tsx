@@ -1,29 +1,41 @@
-// @nexus-ziko/face — twarz z modelu glTF (męska głowa hunyuan3d + klucze kształtu z Blendera): „szklana" skóra z siecią
-// neuronową (shader własny z fresnelem, oświetleniem klucz/kontra i impulsami), węzły sieci na wierzchołkach, świecące
-// oczy ze stanem, usta (jawOpen) z amplitudy mowy, bezczynny ruch głowy. Kolory z sygnatury stanów @nexus-ziko/ui.
+// @nexus-ziko/face — twarz z modelu glTF (głowa hunyuan3d z portretem jako teksturą i kluczami kształtu): „szklana"
+// skóra z siecią neuronową, oczy z portretu z powiekami (mruganie) i poświatą tęczówek w kolorze nastroju, mimika
+// (brwi, uśmiech, żuchwa), gesty głowy, oddech i mikro-ruchy — twarz żyje, nie tylko mówi. Metadane oczu z pliku
+// `<model>.json` obok modelu (UV źrenic i nosa z portretu).
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import type { StanAsystenta } from "@nexus-ziko/contracts";
-import { stanySwiatla, kolory } from "@nexus-ziko/ui";
+import type { Emocja, StanAsystenta } from "@nexus-ziko/contracts";
+import { stanySwiatla } from "@nexus-ziko/ui";
 import { AKCENT, SWIATLO_KLUCZ, SWIATLO_KONTRA } from "./paleta";
 import { skoraFragment, skoraVertex, wezlyFragment, wezlyVertex } from "./skora";
+import { celeMimiki, gestyDlaNastroju, gestyDlaStanu, mikroRuch, Mruganie, obrotGestu, type Gest } from "./ekspresja";
 
 export interface WlasciwosciGltfFace {
   url: string;
   stan: StanAsystenta;
   poziomUstRef: { current: number };
+  /** ostatni nastrój z serwera (z czasem odbioru w ms) */
+  emocja?: (Emocja & { ts: number }) | null;
+}
+
+interface MetadaneModelu {
+  oczy_uv?: [[number, number], [number, number]];
+  nos_uv?: [number, number];
 }
 
 const SZEROKOSC = 1.35;
 
-export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.Element {
+export function GltfFace({ url, stan, poziomUstRef, emocja = null }: WlasciwosciGltfFace): JSX.Element {
   // dekoder Draco serwowany z własnego hosta (apps/web/public/draco), bez sieci zewnętrznej
   const { scene } = useGLTF(url, "/draco/");
   const grupa = useRef<THREE.Group>(null);
   const siatka = useRef<THREE.Mesh | null>(null);
-  const oczy = useRef<THREE.Mesh[]>([]);
+  const gesty = useRef<Gest[]>([]);
+  const mruganie = useRef(new Mruganie());
+  const poprzedniStan = useRef<StanAsystenta>(stan);
+  const poprzedniaEmocja = useRef<number>(0);
   const akcent = useMemo(() => new THREE.Color(AKCENT), []);
 
   const skora = useMemo(
@@ -41,6 +53,12 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
           uKontra: { value: SWIATLO_KONTRA.clone() },
           uMapa: { value: null },
           uMaMape: { value: 0 },
+          uOkoL: { value: new THREE.Vector2(0, 0) },
+          uOkoP: { value: new THREE.Vector2(0, 0) },
+          uOkoR: { value: 0 },
+          uMrug: { value: 0 },
+          uOczyKolor: { value: new THREE.Color(stanySwiatla.bezczynny.kolor) },
+          uOczySila: { value: 0.3 },
         },
       }),
     [akcent],
@@ -64,8 +82,8 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     [akcent],
   );
 
-  // model: klon sceny, wyśrodkowanie, obrót do kamery (hunyuan3d/sf3d patrzą w -Z), skala do wysokości WYSOKOSC;
-  // główna siatka dostaje materiał skóry, a jej wierzchołki (co n-ty) stają się węzłami sieci
+  // model: klon sceny, wyśrodkowanie, skala z szerokości głowy; główna siatka dostaje materiał skóry,
+  // a jej wierzchołki (co n-ty) stają się węzłami sieci
   const { klon, mesh, wezly } = useMemo(() => {
     const klon = scene.clone(true);
     const box = new THREE.Box3().setFromObject(klon);
@@ -73,11 +91,7 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     box.getSize(size);
     const center = new THREE.Vector3();
     box.getCenter(center);
-    // skala z szerokości głowy (stała między modelami; wysokość zależy od tego, ile szyi i ramion ma siatka)
     const skala = SZEROKOSC / size.x;
-    // hunyuan3d eksportuje głowę zwróconą ku +Z (do kamery) — bez obrotu; wyśrodkowanie i lekkie podniesienie
-    // głowa niżej w kadrze: korpus i ramiona schodzą pod dolną krawędź ekranu
-    // środek kadru = ok. 0,2 j. nad środkiem obwiedni (oczy w górnej trzeciej; korpus pod ekranem)
     klon.position.set(-center.x * skala, -center.y * skala + 0.05, -center.z * skala);
     klon.scale.setScalar(skala);
     const liczba = (o: THREE.Mesh): number => (o.geometry.attributes.position as THREE.BufferAttribute | undefined)?.count ?? 0;
@@ -88,7 +102,6 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     siatki.sort((a, b) => liczba(b) - liczba(a));
     const m = siatki[0];
     if (!m) return { klon, mesh: null, wezly: null };
-    // portret rzutowany na twarz (tekstura z glTF) trafia do shadera skóry
     const stary = m.material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[];
     const mapa = Array.isArray(stary) ? (stary[0]?.map ?? null) : (stary.map ?? null);
     if (mapa) {
@@ -100,7 +113,6 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     }
     m.material = skora;
     m.morphTargetInfluences = m.morphTargetInfluences ?? [];
-    // węzły: podzbiór wierzchołków (do ~1100), z fazą i udziałem akcentu
     const poz = m.geometry.attributes.position as THREE.BufferAttribute;
     const krok = Math.max(1, Math.floor(poz.count / 420));
     const n = Math.floor(poz.count / krok);
@@ -124,81 +136,99 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     return { klon, mesh: m, wezly };
   }, [scene, skora, wezlyMat]);
 
+  // metadane oczu (UV) obok modelu — bez nich brak powiek i poświaty tęczówek (twarz nadal działa)
   useEffect(() => {
     siatka.current = mesh;
-    // oczy: punkty światła w pozycji oczu z obrysu po transformacji; kolor podąża za stanem, bloom daje poświatę
-    klon.updateMatrixWorld(true);
-    const obrys = new THREE.Box3().setFromObject(klon);
-    const rozmiar = new THREE.Vector3();
-    obrys.getSize(rozmiar);
-    const srodekX = (obrys.min.x + obrys.max.x) / 2;
-    const oczyY = obrys.min.y + rozmiar.y * 0.635;
-    const oczyZ = obrys.max.z - rozmiar.z * 0.12;
-    // oczy pochodzą z portretu (prawdziwe tęczówki); tu tylko ledwie widoczny błysk sterowany stanem — bez „kropek"
-    const geom = new THREE.SphereGeometry(0.004, 12, 12);
-    oczy.current = [-1, 1].map((strona) => {
-      const oko = new THREE.Mesh(
-        geom,
-        new THREE.MeshBasicMaterial({
-          color: new THREE.Color(kolory.lod),
-          toneMapped: false,
-          transparent: true,
-          opacity: 0.5,
-          depthTest: false,
-          depthWrite: false,
-        }),
-      );
-      oko.renderOrder = 10;
-      oko.position.set(srodekX + strona * rozmiar.x * 0.082, oczyY, oczyZ);
-      return oko;
-    });
-    const g = grupa.current;
-    if (g) for (const oko of oczy.current) g.add(oko);
+    let aktywne = true;
+    const adres = url.replace(/\.glb$/i, ".json");
+    void fetch(adres)
+      .then((o) => (o.ok ? (o.json() as Promise<MetadaneModelu>) : null))
+      .then((d) => {
+        if (!aktywne || !d?.oczy_uv) return;
+        const [l, p] = d.oczy_uv;
+        (skora.uniforms.uOkoL!.value as THREE.Vector2).set(l[0], l[1]);
+        (skora.uniforms.uOkoP!.value as THREE.Vector2).set(p[0], p[1]);
+        const rozstaw = Math.hypot(p[0] - l[0], p[1] - l[1]);
+        skora.uniforms.uOkoR!.value = rozstaw * 0.2;
+      })
+      .catch(() => undefined);
     return () => {
-      if (g) for (const oko of oczy.current) g.remove(oko);
-      oczy.current = [];
+      aktywne = false;
     };
-  }, [klon, mesh]);
+  }, [url, mesh, skora]);
 
   useFrame((state, delta) => {
     const czas = state.clock.elapsedTime;
     const s = stanySwiatla[stan];
-    const kolor = new THREE.Color(s.kolor);
-    if (grupa.current) {
-      const amp = stan === "mowa" ? 0.09 : stan === "nasluch" ? 0.06 : 0.03;
-      grupa.current.rotation.y = Math.sin(czas * 0.45) * amp + state.pointer.x * 0.12;
-      grupa.current.rotation.x = Math.sin(czas * 0.3) * amp * 0.5 - state.pointer.y * 0.06;
+    const kolorStanu = new THREE.Color(s.kolor);
+
+    // zdarzenia → gesty
+    if (poprzedniStan.current !== stan) {
+      poprzedniStan.current = stan;
+      gesty.current.push(...gestyDlaStanu(stan, czas));
     }
+    if (emocja && emocja.ts !== poprzedniaEmocja.current) {
+      poprzedniaEmocja.current = emocja.ts;
+      gesty.current.push(...gestyDlaNastroju(emocja, czas));
+    }
+    gesty.current = gesty.current.filter((g) => czas <= g.start + g.czas);
+
+    const wiek = emocja ? (Date.now() - emocja.ts) / 1000 : 999;
+    const cele = celeMimiki(stan, emocja, wiek);
+
+    // głowa: poza nastroju + gesty + mikro-ruchy + kursor + oddech
+    if (grupa.current) {
+      let rx = cele.glowa[0];
+      let ry = cele.glowa[1];
+      let rz = cele.glowa[2];
+      for (const g of gesty.current) {
+        const [x, y, z] = obrotGestu(g, czas);
+        rx += x;
+        ry += y;
+        rz += z;
+      }
+      const [mx, my, mz] = mikroRuch(czas, stan === "mowa" ? 0.045 : stan === "nasluch" ? 0.03 : 0.022);
+      const cel = new THREE.Euler(rx + mx - state.pointer.y * 0.05, ry + my + state.pointer.x * 0.1, rz + mz);
+      const t = Math.min(1, delta * 6);
+      grupa.current.rotation.x = THREE.MathUtils.lerp(grupa.current.rotation.x, cel.x, t);
+      grupa.current.rotation.y = THREE.MathUtils.lerp(grupa.current.rotation.y, cel.y, t);
+      grupa.current.rotation.z = THREE.MathUtils.lerp(grupa.current.rotation.z, cel.z, t);
+      const oddech = 1 + 0.004 * Math.sin(czas * 1.15);
+      grupa.current.scale.set(1, oddech, 1);
+      grupa.current.position.y = 0.006 * Math.sin(czas * 1.15);
+    }
+
+    // skóra, sieć i oczy: kolor stanu zmieszany z kolorem nastroju
+    const kolorOczu = cele.oczyKolor ? new THREE.Color(cele.oczyKolor) : kolorStanu;
+    const kolorSieci = cele.oczyKolor ? kolorStanu.clone().lerp(kolorOczu, 0.6) : kolorStanu;
     skora.uniforms.uCzas!.value = czas;
-    (skora.uniforms.uKolor!.value as THREE.Color).lerp(kolor, 0.08);
+    (skora.uniforms.uKolor!.value as THREE.Color).lerp(kolorSieci, 0.08);
     skora.uniforms.uIntensywnosc!.value = THREE.MathUtils.lerp(skora.uniforms.uIntensywnosc!.value as number, s.intensywnosc, 0.08);
-    wezlyMat.uniforms.uCzas!.value = czas * (0.8 + 0.5 * s.intensywnosc);
-    (wezlyMat.uniforms.uKolor!.value as THREE.Color).lerp(kolor, 0.08);
+    (skora.uniforms.uOczyKolor!.value as THREE.Color).lerp(kolorOczu, 0.1);
+    const pulsOczu = 1 + 0.25 * Math.sin(czas * cele.puls);
+    skora.uniforms.uOczySila!.value = THREE.MathUtils.lerp(skora.uniforms.uOczySila!.value as number, cele.oczySila * pulsOczu, 0.15);
+    skora.uniforms.uMrug!.value = mruganie.current.wartosc(czas, cele.mrugCo);
+    wezlyMat.uniforms.uCzas!.value = czas * (0.8 + 0.5 * s.intensywnosc + 0.3 * (cele.puls - 1.2));
+    (wezlyMat.uniforms.uKolor!.value as THREE.Color).lerp(kolorSieci, 0.08);
+
+    // mimika z kluczy kształtu: żuchwa z amplitudy mowy + nastrój; brwi i uśmiech z celów (płynnie)
     const m = siatka.current;
     if (m) {
       const dict = m.morphTargetDictionary;
       const inf = m.morphTargetInfluences;
       if (dict && inf) {
+        const t = Math.min(1, delta * 10);
         const jaw = dict.jawOpen;
         if (jaw !== undefined) {
-          inf[jaw] = THREE.MathUtils.lerp(inf[jaw] ?? 0, Math.min(1, poziomUstRef.current * 1.6), Math.min(1, delta * 18));
+          const mowa = stan === "mowa" ? Math.min(1, poziomUstRef.current * 1.6) : 0;
+          inf[jaw] = THREE.MathUtils.lerp(inf[jaw] ?? 0, Math.max(mowa, cele.zuchwa), Math.min(1, delta * 18));
         }
-        // tekstura portretu jest nieruchoma: w bezczynności geometria ust i brwi zostaje na namalowanych rysach
-        // (ruch dawał „podwójne wargi"); mimika tylko podczas myślenia i mowy, delikatna
         const brow = dict.browUp;
-        if (brow !== undefined) inf[brow] = stan === "myslenie" ? 0.12 + 0.08 * Math.sin(czas * 2) : 0;
+        if (brow !== undefined) inf[brow] = THREE.MathUtils.lerp(inf[brow] ?? 0, cele.brwi, t);
         const smile = dict.mouthSmile;
-        if (smile !== undefined) inf[smile] = stan === "mowa" ? 0.08 : 0;
+        if (smile !== undefined) inf[smile] = THREE.MathUtils.lerp(inf[smile] ?? 0, cele.usmiech, t);
         if (wezly) wezly.morphTargetInfluences = inf;
       }
-    }
-    // oczy: kolor stanu, puls jasności (bloom), mrugnięcie co ~4 s (spłaszczenie w osi Y)
-    const mrug = Math.max(0, 1 - Math.abs(((czas % 4.2) - 3.9) / 0.12));
-    const puls = 0.9 + 0.8 * s.intensywnosc * (0.7 + 0.3 * Math.sin(czas * s.puls * 2));
-    for (const oko of oczy.current) {
-      const om = oko.material as THREE.MeshBasicMaterial;
-      om.color.copy(kolor).multiplyScalar(puls);
-      oko.scale.y = 1 - 0.9 * mrug;
     }
   });
 

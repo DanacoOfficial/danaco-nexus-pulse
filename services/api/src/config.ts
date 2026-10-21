@@ -19,6 +19,11 @@ export const config = {
     port: liczbaEnv("NEXUS_ZIKO_API_PORT", 9070),
     wsPath: env("NEXUS_ZIKO_WS_PATH", "/ws"),
     publicUrl: env("NEXUS_ZIKO_PUBLIC_URL", "http://127.0.0.1:9070"),
+    // źródła dopuszczone do żądań między hostami (dev, aplikacja na innym porcie); produkcja za Caddy: puste
+    corsOrigins: env("NEXUS_ZIKO_CORS_ORIGINS", "")
+      .split(",")
+      .map((o) => o.trim())
+      .filter(Boolean),
   },
   funkcje: {
     glos: flaga("DANACO_NEXUS_ZIKO_FEATURE_VOICE", true),

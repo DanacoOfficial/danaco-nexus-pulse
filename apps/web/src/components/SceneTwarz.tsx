@@ -4,7 +4,7 @@
 // zależny od płci asystenta.
 import { Canvas } from "@react-three/fiber";
 import { Efekty, NexusFace, Tlo } from "@nexus-ziko/face";
-import type { PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts";
+import type { Emocja, PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts";
 
 // Adresy modeli głowy (glTF z kluczami kształtu) dla płci; pusty = twarz proceduralna. Zmienne budowy, nie kod sztywny.
 const MODELE: Record<PlecAsystenta, string> = {
@@ -16,10 +16,12 @@ export function SceneTwarz({
   stan,
   plec,
   poziomUstRef,
+  emocja = null,
 }: {
   stan: StanAsystenta;
   plec: PlecAsystenta;
   poziomUstRef: { current: number };
+  emocja?: (Emocja & { ts: number }) | null;
 }): JSX.Element {
   const ograniczonyRuch =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,6 +42,7 @@ export function SceneTwarz({
         key={modelUrl}
         stan={stan}
         poziomUstRef={poziomUstRef}
+        emocja={emocja}
         zrodlo={modelUrl ? "gltf" : "procedural"}
         {...(modelUrl ? { modelUrl } : {})}
       />

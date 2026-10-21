@@ -16,6 +16,7 @@ import { strumienOdpowiedzi, type Wiadomosc } from "./providers/model.js";
 import { rozpoznaj } from "./providers/stt.js";
 import { syntezuj, naJednostkiMowy } from "./providers/tts.js";
 import { szukajWSieci } from "./providers/search.js";
+import { rozpoznajNastroj } from "./providers/nastroj.js";
 
 const CUE_WYSZUKIWANIA =
   /\b(teraz|dzisiaj|aktualn|najnowsz|cena|kurs|pogoda|wynik|kiedy|ile kosztuje|co słychać|na żywo|wiadomości|godziny otwarcia|\d{4})\b/i;
@@ -110,6 +111,8 @@ export class NexusSesja {
     this.liczbaWiadomosci += 1;
     this.historia.push({ rola: "uzytkownik", tresc });
     const sygnal = this.sygnalNowejTury();
+    // reakcja twarzy na to, co powiedział użytkownik (zanim przyjdzie odpowiedź)
+    this.wyslij("emocja", rozpoznajNastroj(tresc, "uzytkownik"));
 
     try {
       let zrodla: ZrodloInternetowe[] = [];
@@ -130,6 +133,7 @@ export class NexusSesja {
       this.ustawStan("myslenie");
       let pelna = "";
       let buforZdania = "";
+      let tonWyslany = false;
       for await (const fragment of strumienOdpowiedzi(this.historia, sygnal)) {
         if (sygnal.aborted) return;
         if (!fragment) continue;
@@ -140,8 +144,19 @@ export class NexusSesja {
         if (zdania.length > 1) {
           const gotowe = zdania.slice(0, -1);
           buforZdania = zdania[zdania.length - 1] ?? "";
+          if (!tonWyslany) {
+            // ton odpowiedzi z pierwszych zdań — twarz zmienia wyraz, zanim skończy mówić; neutralny ton nie
+            // kasuje reakcji na pytanie użytkownika (klient wygasza nastrój sam)
+            const ton = rozpoznajNastroj(gotowe.join(" "), "asystent");
+            if (ton.intensywnosc > 0) this.wyslij("emocja", ton);
+            tonWyslany = true;
+          }
           for (const zdanie of gotowe) await this.mow(zdanie, sygnal);
         }
+      }
+      if (!tonWyslany) {
+        const ton = rozpoznajNastroj(pelna, "asystent");
+        if (ton.intensywnosc > 0) this.wyslij("emocja", ton);
       }
       if (buforZdania.trim()) await this.mow(buforZdania, sygnal);
 

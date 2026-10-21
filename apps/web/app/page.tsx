@@ -60,7 +60,7 @@ export default function Strona(): JSX.Element {
 
   return (
     <>
-      <SceneTwarz stan={r.stan} plec={r.plec} poziomUstRef={r.poziomUstRef} />
+      <SceneTwarz stan={r.stan} plec={r.plec} poziomUstRef={r.poziomUstRef} emocja={r.emocja} />
       <div className="nexus-aura" />
       {!weszlo && <AnimacjaWejscia onKoniec={() => setWeszlo(true)} />}
 

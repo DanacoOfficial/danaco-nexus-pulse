@@ -9,6 +9,16 @@ import { NexusSesja } from "./session.js";
 
 const app = Fastify({ logger: true });
 
+// CORS tylko dla źródeł z NEXUS_ZIKO_CORS_ORIGINS (dev: aplikacja na innym porcie); w produkcji ten sam host przez Caddy.
+app.addHook("onRequest", async (req, reply) => {
+  const origin = req.headers.origin;
+  if (origin && config.http.corsOrigins.includes(origin)) {
+    reply.header("access-control-allow-origin", origin);
+    reply.header("access-control-allow-headers", "content-type");
+    if (req.method === "OPTIONS") return reply.code(204).send();
+  }
+});
+
 app.get("/api/health", async (): Promise<OdpowiedzZdrowia> => ({
   status: "ok",
   wersja: wersja(),

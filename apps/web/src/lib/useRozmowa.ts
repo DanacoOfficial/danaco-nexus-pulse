@@ -3,6 +3,7 @@
 // odtwarzanie mowy i pomiar amplitudy do synchronizacji ust twarzy 3D.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
+  Emocja,
   KomunikatKlienta,
   KomunikatSerwera,
   PlecAsystenta,
@@ -26,6 +27,8 @@ interface StanRozmowy {
   wiadomosci: WiadomoscRozmowy[];
   funkcje: { glos: boolean; tekst: boolean; wyszukiwanie: boolean };
   poziomUstRef: { current: number };
+  /** ostatni nastrój rozmowy z serwera (mimika, gesty, kolor oczu) z czasem odbioru */
+  emocja: (Emocja & { ts: number }) | null;
   /** płeć asystenta (twarz, głos, formy); zapamiętywana w przeglądarce */
   plec: PlecAsystenta;
   ustawPlec: (plec: PlecAsystenta) => void;
@@ -61,6 +64,7 @@ export function useRozmowa(): StanRozmowy {
   const [wiadomosci, setWiadomosci] = useState<WiadomoscRozmowy[]>([]);
   const [funkcje, setFunkcje] = useState({ glos: true, tekst: true, wyszukiwanie: true });
   const [plec, setPlecStan] = useState<PlecAsystenta>(DOMYSLNA_PLEC);
+  const [emocja, setEmocja] = useState<(Emocja & { ts: number }) | null>(null);
   const plecRef = useRef<PlecAsystenta>(DOMYSLNA_PLEC);
 
   const ws = useRef<WebSocket | null>(null);
@@ -127,16 +131,27 @@ export function useRozmowa(): StanRozmowy {
             setTranskrypcja("");
           }
           break;
-        case "odpowiedz.fragment":
+        case "odpowiedz.fragment": {
+          // wartość bufora przechwycona teraz — funkcja aktualizująca wykonuje się później (React grupuje aktualizacje),
+          // kiedy bufor może być już wyczyszczony przez odpowiedz.koniec
           buforOdpowiedzi.current += m.dane.tekst;
-          setWiadomosci((w) => scalOdpowiedz(w, buforOdpowiedzi.current));
+          const tresc = buforOdpowiedzi.current;
+          setWiadomosci((w) => scalOdpowiedz(w, tresc));
           break;
-        case "odpowiedz.koniec":
-          setWiadomosci((w) => scalOdpowiedz(w, buforOdpowiedzi.current, m.dane.zrodla));
+        }
+        case "odpowiedz.koniec": {
+          const tresc = buforOdpowiedzi.current;
+          const zrodla = m.dane.zrodla;
+          setWiadomosci((w) => scalOdpowiedz(w, tresc, zrodla));
           buforOdpowiedzi.current = "";
           break;
+        }
         case "glos.fragment":
           void glos.current?.odtworz(m.dane.audio);
+          break;
+        case "emocja":
+          // nastrój neutralny nie kasuje świeżej (< 8 s) wyraźnej reakcji — twarz wygasza ją sama
+          setEmocja((p) => (m.dane.intensywnosc === 0 && p && Date.now() - p.ts < 8000 ? p : { ...m.dane, ts: Date.now() }));
           break;
         case "blad":
           buforOdpowiedzi.current = "";
@@ -212,6 +227,7 @@ export function useRozmowa(): StanRozmowy {
       wiadomosci,
       funkcje,
       poziomUstRef,
+      emocja,
       plec,
       ustawPlec,
       startSluchania,
@@ -219,7 +235,7 @@ export function useRozmowa(): StanRozmowy {
       wyslijTekst,
       przerwij,
     }),
-    [polaczony, stan, slucha, transkrypcja, wiadomosci, funkcje, plec, ustawPlec, startSluchania, zatrzymajSluchanie, wyslijTekst, przerwij],
+    [polaczony, stan, slucha, transkrypcja, wiadomosci, funkcje, emocja, plec, ustawPlec, startSluchania, zatrzymajSluchanie, wyslijTekst, przerwij],
   );
 }
 

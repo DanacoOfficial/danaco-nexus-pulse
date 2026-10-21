@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import type { StanAsystenta } from "@nexus-ziko/contracts";
+import type { Emocja, StanAsystenta } from "@nexus-ziko/contracts";
 import { stanySwiatla } from "@nexus-ziko/ui";
 import { fragmentShader, uniformyGlowy, vertexShader } from "./shader";
 import { GltfFace } from "./GltfFace";
@@ -16,6 +16,8 @@ export interface WlasciwosciTwarzy {
   /** źródło modelu: proceduralny (domyślny) albo wczytany glTF */
   zrodlo?: "procedural" | "gltf";
   modelUrl?: string;
+  /** ostatni nastrój rozmowy (mimika, gesty, kolor oczu) z czasem odbioru */
+  emocja?: (Emocja & { ts: number }) | null;
 }
 
 function kolorStanu(stan: StanAsystenta): THREE.Color {
@@ -119,7 +121,7 @@ export function NexusFace(props: WlasciwosciTwarzy): JSX.Element {
   if (props.zrodlo === "gltf" && props.modelUrl) {
     return (
       <Suspense fallback={<TwarzProceduralna {...props} />}>
-        <GltfFace url={props.modelUrl} stan={props.stan} poziomUstRef={props.poziomUstRef} />
+        <GltfFace url={props.modelUrl} stan={props.stan} poziomUstRef={props.poziomUstRef} emocja={props.emocja ?? null} />
       </Suspense>
     );
   }

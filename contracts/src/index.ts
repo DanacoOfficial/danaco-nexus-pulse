@@ -13,6 +13,18 @@ export type StanAsystenta = "bezczynny" | "nasluch" | "myslenie" | "mowa";
 /** Płeć asystenta: twarz, głos i formy gramatyczne odpowiedzi (m = męska, k = żeńska). */
 export type PlecAsystenta = "m" | "k";
 
+/** Nastrój rozmowy — steruje mimiką, gestami i kolorem oczu twarzy (alarm = czerwone oczy). */
+export type Nastroj = "neutralny" | "radosc" | "zaskoczenie" | "namysl" | "powaga" | "alarm" | "smutek";
+
+/** Komunikat o nastroju: reakcja na wypowiedź użytkownika albo ton odpowiedzi asystenta. */
+export interface Emocja {
+  nastroj: Nastroj;
+  /** siła 0..1 */
+  intensywnosc: number;
+  /** skąd: reakcja na pytanie użytkownika albo ton odpowiedzi */
+  zrodlo: "uzytkownik" | "asystent";
+}
+
 /** Koperta każdego komunikatu WebSocket. */
 export interface Koperta<T extends string, D> {
   /** typ komunikatu */
@@ -54,6 +66,7 @@ export type KomunikatSerwera =
   | Koperta<"odpowiedz.koniec", { zrodla?: ZrodloInternetowe[] }>
   | Koperta<"glos.fragment", { audio: string; probkowanie: number }> // TTS na żywo
   | Koperta<"glos.timepoints", { visemes: Viseme[] }> // synchronizacja ust
+  | Koperta<"emocja", Emocja> // nastrój do mimiki i koloru oczu
   | Koperta<"blad", BladKomunikat>;
 
 /** Znacznik czasu wizemy do synchronizacji ust twarzy 3D. */

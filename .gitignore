@@ -54,5 +54,6 @@ id_rsa*
 
 # Reguły projektu: zasoby ciężkie 3D/audio idą do build/, nie do repozytorium
 /apps/web/public/face/*.glb
+/apps/web/public/face/*.json
 /apps/web/public/face/*.bin
 /apps/web/public/face/textures/

@@ -56,6 +56,12 @@ export const skoraFragment = /* glsl */ `
   uniform vec3 uKontra;     // kierunek kontry (view space)
   uniform sampler2D uMapa;  // portret rzutowany na twarz (skóra, oczy, usta)
   uniform float uMaMape;    // 1 = model ma teksturę portretu
+  uniform vec2 uOkoL;       // oczy w UV portretu (z metadanych modelu) — powieki i poświata tęczówek
+  uniform vec2 uOkoP;
+  uniform float uOkoR;      // promień strefy oka w UV (0 = brak metadanych: bez powiek i poświaty)
+  uniform float uMrug;      // 0 otwarte … 1 zamknięte
+  uniform vec3 uOczyKolor;  // kolor świecenia oczu (nastrój; alarm = czerwień)
+  uniform float uOczySila;
   varying vec3 vN;
   varying vec3 vV;
   varying vec3 vW;
@@ -99,8 +105,18 @@ export const skoraFragment = /* glsl */ `
     // skóra: portret (gdy jest) oświetlony kluczem chłodnym i kontrą ciepłą, lekko „zeszklony" chłodem; bez portretu —
     // ciemne szkło grafitowo-niebieskie
     vec3 szklo = mix(vec3(0.02, 0.04, 0.065), vec3(0.085, 0.15, 0.2), dif * 0.8 + 0.12);
+    // strefy oczu (elipsy wokół źrenic z portretu): powieka = skóra znad oka zsuwająca się w dół przy mrugnięciu
+    float dL = length((vUv - uOkoL) * vec2(1.0, 1.7));
+    float dP = length((vUv - uOkoP) * vec2(1.0, 1.7));
+    float strefaL = 1.0 - smoothstep(uOkoR * 0.85, uOkoR * 1.3, dL);
+    float strefaP = 1.0 - smoothstep(uOkoR * 0.85, uOkoR * 1.3, dP);
+    float strefa = max(strefaL, strefaP) * step(0.0001, uOkoR);
+    vec2 uvSkory = vUv + vec2(0.0, uMrug * uOkoR * 2.1) * strefa;
     // poza kadrem portretu (czubek głowy dopowiedziany przez siatkę) — ciemne przejście zamiast rozciągniętej krawędzi
-    vec3 portret = texture2D(uMapa, clamp(vUv, 0.0, 1.0)).rgb;
+    vec3 portret = texture2D(uMapa, clamp(uvSkory, 0.0, 1.0)).rgb;
+    // tęczówki: poświata w kolorze nastroju (bloom), gaśnie przy zamkniętych powiekach
+    float teczowka = max(1.0 - smoothstep(uOkoR * 0.16, uOkoR * 0.48, dL), 1.0 - smoothstep(uOkoR * 0.16, uOkoR * 0.48, dP));
+    teczowka *= (1.0 - uMrug) * step(0.0001, uOkoR);
     float pozaKadrem = smoothstep(0.985, 1.03, vUv.y);
     portret = mix(portret, portret * 0.25, pozaKadrem);
     // światło dzielone: cień głęboki, klucz chłodny z lewej, ciepłe owinięcie z prawej (jak we wzorcach)
@@ -117,6 +133,7 @@ export const skoraFragment = /* glsl */ `
     float srodek = mix(1.0, 0.35 + 0.65 * (1.0 - ndv), uMaMape);
     vec3 glow = (kolorSieci * (siec * 1.1 + wezel * 1.3) * srodek + uKolor * (fresnel * 0.55 + skan)) * (0.6 + 0.6 * uIntensywnosc);
     vec3 kolor = baza + wnetrze + cieplo + glow + vec3(0.9, 0.97, 1.0) * spec * 0.18;
+    kolor += uOczyKolor * uOczySila * teczowka * (1.6 + 0.5 * sin(uCzas * 3.0));
     gl_FragColor = vec4(kolor, 1.0);
   }
 `;
