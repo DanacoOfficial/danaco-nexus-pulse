@@ -1,7 +1,7 @@
 # Witryna Caddy Nexus Ziko — propozycja do danaco-config (services/caddy/nexus/witryny/), wdrażana przez
 # danaco-config-deploy po decyzji Danaco Official. Etap bieżący: ziko.danaco-nexus.pl; produkcja: nexus-ziko.com
-# (+ nexus-ziko.pl przekierowujące). Porty z deploy/release.conf (API 8970, konta 8971; staging: 8980, 8981).
-# Aplikacja Next.js (standalone) nasłuchuje na porcie NEXUS_ZIKO_WEB_PORT (staging 8982, produkcja 8972).
+# (+ nexus-ziko.pl przekierowujące). Porty z deploy/release.conf (API 9070, konta 9071; staging: 9080, 9081).
+# Aplikacja Next.js (standalone) nasłuchuje na porcie NEXUS_ZIKO_WEB_PORT (staging 9082, produkcja 9072).
 
 ziko.danaco-nexus.pl {
 	encode zstd gzip
@@ -13,12 +13,12 @@ ziko.danaco-nexus.pl {
 	}
 	# tor rozmowy (WebSocket) i API czasu rzeczywistego
 	@api path /ws /api/health /api/config /api/kontrakt
-	reverse_proxy @api 127.0.0.1:8980
+	reverse_proxy @api 127.0.0.1:9080
 	# konta i logowanie
 	@konta path /api/auth/*
-	reverse_proxy @konta 127.0.0.1:8981
+	reverse_proxy @konta 127.0.0.1:9081
 	# aplikacja webowa (Next.js standalone)
-	reverse_proxy 127.0.0.1:8982
+	reverse_proxy 127.0.0.1:9082
 	log {
 		output file /danaco-nexus/danaco-services/logs/caddy/danaco-nexus-ziko-staging.log {
 			roll_size 20mb
@@ -40,10 +40,10 @@ nexus-ziko.com {
 		-Server
 	}
 	@api path /ws /api/health /api/config /api/kontrakt
-	reverse_proxy @api 127.0.0.1:8970
+	reverse_proxy @api 127.0.0.1:9070
 	@konta path /api/auth/*
-	reverse_proxy @konta 127.0.0.1:8971
-	reverse_proxy 127.0.0.1:8972
+	reverse_proxy @konta 127.0.0.1:9071
+	reverse_proxy 127.0.0.1:9072
 	log {
 		output file /danaco-nexus/danaco-services/logs/caddy/danaco-nexus-ziko.log {
 			roll_size 20mb

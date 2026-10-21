@@ -14,6 +14,7 @@ export function SceneTwarz({
   return (
     <Canvas
       className="nexus-scena"
+      style={{ position: "fixed", inset: 0, width: "100vw", height: "100dvh", zIndex: 0 }}
       camera={{ position: [0, 0, 4], fov: 42 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       dpr={[1, 2]}

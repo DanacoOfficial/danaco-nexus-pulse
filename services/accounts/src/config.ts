@@ -16,7 +16,7 @@ export const config = {
   stage: env("NEXUS_ZIKO_STAGE", "staging"),
   http: {
     host: env("NEXUS_ZIKO_ACCOUNTS_HOST", "127.0.0.1"),
-    port: liczbaEnv("NEXUS_ZIKO_ACCOUNTS_PORT", 8971),
+    port: liczbaEnv("NEXUS_ZIKO_ACCOUNTS_PORT", 9071),
   },
   db: {
     host: env("NEXUS_ZIKO_DB_HOST", "127.0.0.1"),

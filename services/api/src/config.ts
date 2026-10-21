@@ -16,9 +16,9 @@ export const config = {
   stage: env("NEXUS_ZIKO_STAGE", "staging"),
   http: {
     host: env("NEXUS_ZIKO_API_HOST", "127.0.0.1"),
-    port: liczbaEnv("NEXUS_ZIKO_API_PORT", 8970),
+    port: liczbaEnv("NEXUS_ZIKO_API_PORT", 9070),
     wsPath: env("NEXUS_ZIKO_WS_PATH", "/ws"),
-    publicUrl: env("NEXUS_ZIKO_PUBLIC_URL", "http://127.0.0.1:8970"),
+    publicUrl: env("NEXUS_ZIKO_PUBLIC_URL", "http://127.0.0.1:9070"),
   },
   funkcje: {
     glos: flaga("DANACO_NEXUS_ZIKO_FEATURE_VOICE", true),
