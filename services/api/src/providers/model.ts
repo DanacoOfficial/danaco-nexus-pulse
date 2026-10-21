@@ -90,9 +90,7 @@ export async function* strumienOdpowiedzi(
     });
   }
   if (!odpowiedz || !odpowiedz.ok || !odpowiedz.body) {
-    const blad = new Error(`brama modelu: HTTP ${odpowiedz?.status ?? 0}`) as Error & { kod?: number };
-    blad.kod = odpowiedz?.status;
-    throw blad;
+    throw Object.assign(new Error(`brama modelu: HTTP ${odpowiedz?.status ?? 0}`), { kod: odpowiedz?.status ?? 0 });
   }
   const czytnik = odpowiedz.body.getReader();
   const dekoder = new TextDecoder();

@@ -85,6 +85,7 @@ export type KodBledu =
   | "limit_przekroczony"
   | "glos_niedostepny"
   | "model_niedostepny"
+  | "model_przeciazony"
   | "wewnetrzny";
 
 export interface BladKomunikat {
