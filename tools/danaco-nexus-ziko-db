@@ -19,7 +19,7 @@ done
 PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
 export LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
 BAZA_DIR="$PROJEKT_DIR/environments/$ETAP/databases/postgresql"
-PGDATA="$BAZA_DIR/data" SOCK="$BAZA_DIR/sock"
+PGDATA="$BAZA_DIR/data" SOCK="/run/danaco-nexus-ziko-$ETAP"
 KONTO_DB=danaco-nexus-ziko-db GRUPA=danaco-nexus-ziko
 ROLA=${NEXUS_ZIKO_DB_USER:-danaco_nexus_ziko} NAZWA=${NEXUS_ZIKO_DB_NAME:-nexus_ziko}
 MIGRACJE_DIR=$(cd "$(dirname "$0")/.." && pwd)/databases/postgresql/migrations

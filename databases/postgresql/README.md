@@ -2,7 +2,7 @@
 
 ## Cel
 Definicje bazy PostgreSQL 18 dla Nexus Ziko (schemat, migracje, dane startowe). Klaster jest własnością projektu:
-dane w `environments/<etap>/databases/postgresql/data`, gniazdo `…/sock` (bez TCP), jednostka
+dane w `environments/<etap>/databases/postgresql/data`, gniazdo `/run/danaco-nexus-ziko-<etap>` (bez TCP; `RuntimeDirectory` jednostki, ścieżka w projekcie przekracza limit długości nazwy gniazda), jednostka
 `danaco-nexus-ziko-postgres[-staging].service`; `init` i `migrate` wykonuje `tools/danaco-nexus-ziko-db`
 z kroku `deploy/steps/activate` (zastosowane migracje w tabeli `migracje`).
 
