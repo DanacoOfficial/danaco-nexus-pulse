@@ -74,14 +74,25 @@ export async function* strumienOdpowiedzi(
     naglowki["anthropic-version"] = process.env.NEXUS_ZIKO_MODEL_API_VERSION ?? "2023-06-01";
   }
 
-  const odpowiedz = await fetch(url, {
-    method: "POST",
-    headers: naglowki,
-    body: JSON.stringify(naGatewayFormat(wiadomosci)),
-    signal: sygnal,
-  });
-  if (!odpowiedz.ok || !odpowiedz.body) {
-    throw new Error(`brama modelu: HTTP ${odpowiedz.status}`);
+  // Odmowa limitu (429) i przeciążenie (529) ponawiane z odstępem (Retry-After albo wykładniczo), do
+  // NEXUS_ZIKO_MODEL_RETRIES prób; brama Danaco nie przełącza kont, więc to jedyne złagodzenie chwilowego limitu.
+  const prob = Math.max(1, Number(process.env.NEXUS_ZIKO_MODEL_RETRIES ?? "3") + 1);
+  const cialo = JSON.stringify(naGatewayFormat(wiadomosci));
+  let odpowiedz: Response | undefined;
+  for (let proba = 1; proba <= prob; proba++) {
+    odpowiedz = await fetch(url, { method: "POST", headers: naglowki, body: cialo, signal: sygnal });
+    if ((odpowiedz.status !== 429 && odpowiedz.status !== 529) || proba === prob) break;
+    const poczekaj = Math.min(8000, Number(odpowiedz.headers.get("retry-after") ?? "0") * 1000 || 1000 * 2 ** (proba - 1));
+    await odpowiedz.body?.cancel();
+    await new Promise<void>((gotowe, przerwij) => {
+      const t = setTimeout(gotowe, poczekaj);
+      sygnal.addEventListener("abort", () => (clearTimeout(t), przerwij(sygnal.reason)), { once: true });
+    });
+  }
+  if (!odpowiedz || !odpowiedz.ok || !odpowiedz.body) {
+    const blad = new Error(`brama modelu: HTTP ${odpowiedz?.status ?? 0}`) as Error & { kod?: number };
+    blad.kod = odpowiedz?.status;
+    throw blad;
   }
   const czytnik = odpowiedz.body.getReader();
   const dekoder = new TextDecoder();

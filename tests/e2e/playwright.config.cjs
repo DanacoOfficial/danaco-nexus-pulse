@@ -1,0 +1,23 @@
+// Konfiguracja testów e2e Nexus Ziko (Playwright). Adres badanego etapu w NEXUS_ZIKO_E2E_URL (domyślnie staging).
+// Uruchomienie na serwerze: NODE_PATH=/danaco-nexus/danaco-programs/kod/node/lib/node_modules playwright test -c tests/e2e/playwright.config.cjs
+const { defineConfig, devices } = require("@playwright/test");
+
+module.exports = defineConfig({
+  testDir: __dirname,
+  testMatch: /.*\.spec\.cjs/,
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
+  workers: 2,
+  retries: 1,
+  reporter: [["list"], ["json", { outputFile: process.env.NEXUS_ZIKO_E2E_RAPORT || "/tmp/nexus-ziko-e2e.json" }]],
+  use: {
+    baseURL: process.env.NEXUS_ZIKO_E2E_URL || "https://ziko.danaco-nexus.pl",
+    locale: "pl-PL",
+    viewport: { width: 1280, height: 800 },
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "telefon", use: { ...devices["Pixel 7"] } },
+  ],
+});

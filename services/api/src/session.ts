@@ -164,7 +164,14 @@ export class NexusSesja {
       this.wyslij("odpowiedz.koniec", zrodla.length > 0 ? { zrodla } : {});
       this.ustawStan("bezczynny");
     } catch (blad) {
-      if (!sygnal.aborted) this.blad("model_niedostepny", "Asystent jest chwilowo niedostępny.", blad);
+      if (!sygnal.aborted) {
+        const kod = (blad as { kod?: number }).kod;
+        if (kod === 429 || kod === 529) {
+          this.blad("model_przeciazony", "Asystent ma teraz dużo rozmów. Spróbuj ponownie za chwilę.", blad);
+        } else {
+          this.blad("model_niedostepny", "Asystent jest chwilowo niedostępny.", blad);
+        }
+      }
     }
   }
 
