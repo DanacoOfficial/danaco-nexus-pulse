@@ -10,6 +10,9 @@ ZRODLO=$1 WYJSCIE=$2
 if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/glowa.glb" ]; then
   export NEXUS_ZIKO_FACE_MODEL_URL="${NEXUS_ZIKO_FACE_MODEL_URL:-/face/glowa.glb}"
 fi
+if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/glowa-k.glb" ]; then
+  export NEXUS_ZIKO_FACE_MODEL_URL_F="${NEXUS_ZIKO_FACE_MODEL_URL_F:-/face/glowa-k.glb}"
+fi
 
 # Budowa aplikacji i usług w katalogu źródła (zależności nie trafiają do wydania).
 ( cd "$ZRODLO" && corepack enable >/dev/null 2>&1 || true

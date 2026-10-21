@@ -60,7 +60,7 @@ export default function Strona(): JSX.Element {
 
   return (
     <>
-      <SceneTwarz stan={r.stan} poziomUstRef={r.poziomUstRef} />
+      <SceneTwarz stan={r.stan} plec={r.plec} poziomUstRef={r.poziomUstRef} />
       <div className="nexus-aura" />
       {!weszlo && <AnimacjaWejscia onKoniec={() => setWeszlo(true)} />}
 
@@ -71,6 +71,14 @@ export default function Strona(): JSX.Element {
             nexus <b>ziko</b>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--nexus-space-lg)" }}>
+            <div className="nexus-przelacznik nexus-przelacznik--maly" role="radiogroup" aria-label="Płeć asystenta">
+              <button data-aktywny={r.plec === "m"} onClick={() => r.ustawPlec("m")} role="radio" aria-checked={r.plec === "m"}>
+                On
+              </button>
+              <button data-aktywny={r.plec === "k"} onClick={() => r.ustawPlec("k")} role="radio" aria-checked={r.plec === "k"}>
+                Ona
+              </button>
+            </div>
             <span className="nexus-stan-znacznik">
               <i className="nexus-stan-kropka" />
               {r.polaczony ? ETYKIETY[r.stan] : "Łączę…"}

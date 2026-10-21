@@ -10,6 +10,9 @@ export type TrybRozmowy = "glos" | "tekst";
 /** Stan asystenta — steruje też sygnaturą świetlną twarzy 3D. */
 export type StanAsystenta = "bezczynny" | "nasluch" | "myslenie" | "mowa";
 
+/** Płeć asystenta: twarz, głos i formy gramatyczne odpowiedzi (m = męska, k = żeńska). */
+export type PlecAsystenta = "m" | "k";
+
 /** Koperta każdego komunikatu WebSocket. */
 export interface Koperta<T extends string, D> {
   /** typ komunikatu */
@@ -27,7 +30,8 @@ export interface Koperta<T extends string, D> {
 // --- Klient → serwer ---
 
 export type KomunikatKlienta =
-  | Koperta<"sesja.start", { tryb: TrybRozmowy; jezyk: string; wznowienieId?: string }>
+  | Koperta<"sesja.start", { tryb: TrybRozmowy; jezyk: string; plec?: PlecAsystenta; wznowienieId?: string }>
+  | Koperta<"sesja.plec", { plec: PlecAsystenta }> // zmiana płci asystenta w trakcie sesji (głos, formy)
   | Koperta<"glos.fragment", { audio: string; ostatni: boolean }> // audio: base64 PCM/Opus
   | Koperta<"glos.koniec", Record<string, never>>
   | Koperta<"tekst.wiadomosc", { tresc: string }>

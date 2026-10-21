@@ -1,4 +1,4 @@
-// services/api — synteza mowy (TTS) przez Google Cloud Text-to-Speech, głos męski Chirp 3 HD.
+// services/api — synteza mowy (TTS) przez Google Cloud Text-to-Speech, głosy Chirp 3 HD (męski i żeński, z konfiguracji).
 // Dla niskiej latencji odpowiedź modelu jest dzielona na zdania i syntezowana przyrostowo (pseudo-strumień);
 // każdy fragment wraca jako audio base64 gotowe do odtworzenia w kliencie.
 import { config } from "../config.js";
@@ -20,7 +20,11 @@ export function naJednostkiMowy(tekst: string): string[] {
 }
 
 /** Syntezuje pojedynczą jednostkę mowy. Pusty wynik, gdy klucz nieobecny (usługa działa, głos wyłączony miękko). */
-export async function syntezuj(tekst: string, sygnal: AbortSignal): Promise<FragmentMowy | null> {
+export async function syntezuj(
+  tekst: string,
+  sygnal: AbortSignal,
+  glos: string = config.google.tts.glos,
+): Promise<FragmentMowy | null> {
   const klucz = config.google.key();
   if (!klucz || !tekst.trim()) return null;
 
@@ -28,7 +32,7 @@ export async function syntezuj(tekst: string, sygnal: AbortSignal): Promise<Frag
   url.searchParams.set("key", klucz);
   const cialo = {
     input: { text: tekst },
-    voice: { languageCode: config.google.stt.jezyk, name: config.google.tts.glos },
+    voice: { languageCode: config.google.stt.jezyk, name: glos },
     audioConfig: {
       audioEncoding: "OGG_OPUS",
       sampleRateHertz: config.google.tts.probkowanie,

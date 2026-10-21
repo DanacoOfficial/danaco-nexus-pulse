@@ -36,7 +36,7 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
           uKolor: { value: new THREE.Color(stanySwiatla.bezczynny.kolor) },
           uAkcent: { value: akcent },
           uIntensywnosc: { value: 0.3 },
-          uSkala: { value: 9.5 },
+          uSkala: { value: 13.0 },
           uSwiatlo: { value: SWIATLO_KLUCZ.clone() },
           uKontra: { value: SWIATLO_KONTRA.clone() },
           uMapa: { value: null },
@@ -56,7 +56,7 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
         blending: THREE.AdditiveBlending,
         uniforms: {
           uCzas: { value: 0 },
-          uRozmiar: { value: 0.028 },
+          uRozmiar: { value: 0.016 },
           uKolor: { value: new THREE.Color(stanySwiatla.bezczynny.kolor) },
           uAkcent: { value: akcent },
         },
@@ -75,7 +75,8 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     box.getCenter(center);
     const skala = WYSOKOSC / size.y;
     // hunyuan3d eksportuje głowę zwróconą ku +Z (do kamery) — bez obrotu; wyśrodkowanie i lekkie podniesienie
-    klon.position.set(-center.x * skala, -center.y * skala + 0.15, -center.z * skala);
+    // głowa niżej w kadrze: korpus i ramiona schodzą pod dolną krawędź ekranu
+    klon.position.set(-center.x * skala, -center.y * skala - 0.1, -center.z * skala);
     klon.scale.setScalar(skala);
     const liczba = (o: THREE.Mesh): number => (o.geometry.attributes.position as THREE.BufferAttribute | undefined)?.count ?? 0;
     const siatki: THREE.Mesh[] = [];
@@ -129,11 +130,19 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     const srodekX = (obrys.min.x + obrys.max.x) / 2;
     const oczyY = obrys.min.y + rozmiar.y * 0.635;
     const oczyZ = obrys.max.z - rozmiar.z * 0.12;
-    const geom = new THREE.SphereGeometry(0.02, 16, 16);
+    // oczy pochodzą z portretu (prawdziwe tęczówki); tu tylko delikatny błysk w źrenicy sterowany stanem — bez „kropek"
+    const geom = new THREE.SphereGeometry(0.006, 12, 12);
     oczy.current = [-1, 1].map((strona) => {
       const oko = new THREE.Mesh(
         geom,
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(kolory.lod), toneMapped: false, depthTest: false, depthWrite: false }),
+        new THREE.MeshBasicMaterial({
+          color: new THREE.Color(kolory.lod),
+          toneMapped: false,
+          transparent: true,
+          opacity: 0.85,
+          depthTest: false,
+          depthWrite: false,
+        }),
       );
       oko.renderOrder = 10;
       oko.position.set(srodekX + strona * rozmiar.x * 0.082, oczyY, oczyZ);
@@ -179,7 +188,7 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     }
     // oczy: kolor stanu, puls jasności (bloom), mrugnięcie co ~4 s (spłaszczenie w osi Y)
     const mrug = Math.max(0, 1 - Math.abs(((czas % 4.2) - 3.9) / 0.12));
-    const puls = 1.6 + 0.9 * s.intensywnosc * (0.7 + 0.3 * Math.sin(czas * s.puls * 2));
+    const puls = 0.9 + 0.8 * s.intensywnosc * (0.7 + 0.3 * Math.sin(czas * s.puls * 2));
     for (const oko of oczy.current) {
       const om = oko.material as THREE.MeshBasicMaterial;
       om.color.copy(kolor).multiplyScalar(puls);

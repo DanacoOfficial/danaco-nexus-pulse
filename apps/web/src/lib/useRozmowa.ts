@@ -2,7 +2,13 @@
 // Hook rozmowy Nexus Ziko: połączenie WebSocket, maszyna stanów po stronie klienta, tryb głosowy i tekstowy,
 // odtwarzanie mowy i pomiar amplitudy do synchronizacji ust twarzy 3D.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { KomunikatKlienta, KomunikatSerwera, StanAsystenta, ZrodloInternetowe } from "@nexus-ziko/contracts";
+import type {
+  KomunikatKlienta,
+  KomunikatSerwera,
+  PlecAsystenta,
+  StanAsystenta,
+  ZrodloInternetowe,
+} from "@nexus-ziko/contracts";
 import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
 import { KlientGlosu } from "@nexus-ziko/voice";
 
@@ -20,6 +26,9 @@ interface StanRozmowy {
   wiadomosci: WiadomoscRozmowy[];
   funkcje: { glos: boolean; tekst: boolean; wyszukiwanie: boolean };
   poziomUstRef: { current: number };
+  /** płeć asystenta (twarz, głos, formy); zapamiętywana w przeglądarce */
+  plec: PlecAsystenta;
+  ustawPlec: (plec: PlecAsystenta) => void;
   startSluchania: () => Promise<void>;
   zatrzymajSluchanie: () => void;
   wyslijTekst: (tresc: string) => void;
@@ -27,6 +36,14 @@ interface StanRozmowy {
 }
 
 const API_BASE = process.env.NEXUS_ZIKO_PUBLIC_API_URL ?? "";
+const DOMYSLNA_PLEC: PlecAsystenta = process.env.NEXT_PUBLIC_NEXUS_ZIKO_DEFAULT_GENDER === "k" ? "k" : "m";
+const KLUCZ_PLCI = "nexus-ziko-plec";
+
+function zapamietanaPlec(): PlecAsystenta {
+  if (typeof localStorage === "undefined") return DOMYSLNA_PLEC;
+  const z = localStorage.getItem(KLUCZ_PLCI);
+  return z === "k" || z === "m" ? z : DOMYSLNA_PLEC;
+}
 
 function adresWs(wsPath: string): string {
   if (API_BASE) {
@@ -43,6 +60,8 @@ export function useRozmowa(): StanRozmowy {
   const [transkrypcja, setTranskrypcja] = useState("");
   const [wiadomosci, setWiadomosci] = useState<WiadomoscRozmowy[]>([]);
   const [funkcje, setFunkcje] = useState({ glos: true, tekst: true, wyszukiwanie: true });
+  const [plec, setPlecStan] = useState<PlecAsystenta>(DOMYSLNA_PLEC);
+  const plecRef = useRef<PlecAsystenta>(DOMYSLNA_PLEC);
 
   const ws = useRef<WebSocket | null>(null);
   const seq = useRef(0);
@@ -66,6 +85,8 @@ export function useRozmowa(): StanRozmowy {
     glos.current = new KlientGlosu();
     const anim = requestAnimationFrame(petlaUst);
     let zamkniete = false;
+    plecRef.current = zapamietanaPlec();
+    setPlecStan(plecRef.current);
 
     async function polacz(): Promise<void> {
       try {
@@ -76,7 +97,7 @@ export function useRozmowa(): StanRozmowy {
         ws.current = g;
         g.onopen = () => {
           setPolaczony(true);
-          wyslij("sesja.start", { tryb: "glos", jezyk: "pl-PL" });
+          wyslij("sesja.start", { tryb: "glos", jezyk: "pl-PL", plec: plecRef.current });
         };
         g.onclose = () => {
           setPolaczony(false);
@@ -167,6 +188,21 @@ export function useRozmowa(): StanRozmowy {
     buforOdpowiedzi.current = "";
   }, [wyslij]);
 
+  const ustawPlec = useCallback(
+    (nowa: PlecAsystenta) => {
+      plecRef.current = nowa;
+      setPlecStan(nowa);
+      try {
+        localStorage.setItem(KLUCZ_PLCI, nowa);
+      } catch {
+        /* brak localStorage nie przerywa zmiany */
+      }
+      glos.current?.przerwijOdtwarzanie();
+      wyslij("sesja.plec", { plec: nowa });
+    },
+    [wyslij],
+  );
+
   return useMemo(
     () => ({
       polaczony,
@@ -176,12 +212,14 @@ export function useRozmowa(): StanRozmowy {
       wiadomosci,
       funkcje,
       poziomUstRef,
+      plec,
+      ustawPlec,
       startSluchania,
       zatrzymajSluchanie,
       wyslijTekst,
       przerwij,
     }),
-    [polaczony, stan, slucha, transkrypcja, wiadomosci, funkcje, startSluchania, zatrzymajSluchanie, wyslijTekst, przerwij],
+    [polaczony, stan, slucha, transkrypcja, wiadomosci, funkcje, plec, ustawPlec, startSluchania, zatrzymajSluchanie, wyslijTekst, przerwij],
   );
 }
 

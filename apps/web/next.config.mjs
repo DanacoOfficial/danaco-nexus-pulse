@@ -27,6 +27,9 @@ const nextConfig = {
     // pusty adres = twarz proceduralna
     NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODEL_URL:
       process.env.DANACO_NEXUS_ZIKO_FEATURE_FACE_3D === "false" ? "" : (process.env.NEXUS_ZIKO_FACE_MODEL_URL ?? ""),
+    NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODEL_URL_F:
+      process.env.DANACO_NEXUS_ZIKO_FEATURE_FACE_3D === "false" ? "" : (process.env.NEXUS_ZIKO_FACE_MODEL_URL_F ?? ""),
+    NEXT_PUBLIC_NEXUS_ZIKO_DEFAULT_GENDER: process.env.NEXUS_ZIKO_DEFAULT_GENDER === "k" ? "k" : "m",
     NEXT_PUBLIC_NEXUS_ZIKO_INTRO: process.env.DANACO_NEXUS_ZIKO_FEATURE_INTRO_ANIMATION === "false" ? "false" : "true",
   },
 };

@@ -107,6 +107,74 @@ export function Tlo({ stan }: WlasciwosciTla): JSX.Element {
     [uKolor],
   );
 
+  // druty wokół głowy: sieć 3D po bokach i z tyłu (nie przed twarzą) z bursztynowymi węzłami — jak we wzorcach
+  const druty = useMemo(() => {
+    const r = losowy(23);
+    const punkty: THREE.Vector3[] = [];
+    while (punkty.length < 260) {
+      const p = new THREE.Vector3((r() - 0.5) * 5.2, (r() - 0.5) * 3.6 + 0.3, -0.2 - r() * 2.4);
+      const bok = Math.abs(p.x) > 0.95 || p.z < -1.2;
+      const d = Math.hypot(p.x, (p.y - 0.3) * 0.8, p.z - 0.2);
+      if (bok && d > 1.15) punkty.push(p);
+    }
+    const linie: number[] = [];
+    for (let i = 0; i < punkty.length; i += 1) {
+      let polaczen = 0;
+      for (let j = i + 1; j < punkty.length && polaczen < 3; j += 1) {
+        if (punkty[i]!.distanceTo(punkty[j]!) < 0.75 && r() < 0.7) {
+          linie.push(...punkty[i]!.toArray(), ...punkty[j]!.toArray());
+          polaczen += 1;
+        }
+      }
+    }
+    const gl = new THREE.BufferGeometry();
+    gl.setAttribute("position", new THREE.Float32BufferAttribute(linie, 3));
+    const n = punkty.length;
+    const poz = new Float32Array(n * 3);
+    const rozm = new Float32Array(n);
+    const faza = new Float32Array(n);
+    const akc = new Float32Array(n);
+    punkty.forEach((p, i) => {
+      poz[i * 3] = p.x;
+      poz[i * 3 + 1] = p.y;
+      poz[i * 3 + 2] = p.z;
+      rozm[i] = 0.05 + r() * 0.09;
+      faza[i] = r();
+      akc[i] = r() < 0.8 ? 1 : 0;
+    });
+    const gp = new THREE.BufferGeometry();
+    gp.setAttribute("position", new THREE.BufferAttribute(poz, 3));
+    gp.setAttribute("aRozmiar", new THREE.BufferAttribute(rozm, 1));
+    gp.setAttribute("aFaza", new THREE.BufferAttribute(faza, 1));
+    gp.setAttribute("aAkcent", new THREE.BufferAttribute(akc, 1));
+    return { linie: gl, wezly: gp };
+  }, []);
+
+  const drutyMat = useMemo(
+    () =>
+      new THREE.LineBasicMaterial({
+        color: new THREE.Color(AKCENT),
+        transparent: true,
+        opacity: 0.16,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    [],
+  );
+
+  const drutyWezlyMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: czastkiVertex,
+        fragmentShader: czastkiFragment,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uCzas: { value: 0 }, uKolor: { value: uKolor.clone() }, uAkcent: { value: akcent } },
+      }),
+    [akcent, uKolor],
+  );
+
   const obwodyL = useMemo(() => obwody(-1, akcent), [akcent]);
   const obwodyP = useMemo(() => obwody(1, akcent), [akcent]);
 
@@ -114,6 +182,8 @@ export function Tlo({ stan }: WlasciwosciTla): JSX.Element {
     const t = state.clock.elapsedTime;
     const s = stanySwiatla[stan];
     czastkiMat.uniforms.uCzas!.value = t;
+    drutyWezlyMat.uniforms.uCzas!.value = t * 1.3;
+    (drutyWezlyMat.uniforms.uKolor!.value as THREE.Color).lerp(uKolor, 0.05);
     (czastkiMat.uniforms.uKolor!.value as THREE.Color).lerp(uKolor, 0.05);
     (tloMat.uniforms.uKolor!.value as THREE.Color).lerp(uKolor, 0.05);
     tloMat.uniforms.uIntensywnosc!.value = THREE.MathUtils.lerp(tloMat.uniforms.uIntensywnosc!.value as number, s.intensywnosc, 0.05);
@@ -137,6 +207,8 @@ export function Tlo({ stan }: WlasciwosciTla): JSX.Element {
       </mesh>
       <lineSegments geometry={siec} material={siecMat} />
       <points geometry={czastki} material={czastkiMat} />
+      <lineSegments geometry={druty.linie} material={drutyMat} />
+      <points geometry={druty.wezly} material={drutyWezlyMat} />
     </group>
   );
 }

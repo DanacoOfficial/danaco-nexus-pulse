@@ -33,9 +33,15 @@ export const config = {
     maxTokens: liczbaEnv("NEXUS_ZIKO_MODEL_MAX_TOKENS", 2048),
     systemPrompt: env(
       "NEXUS_ZIKO_MODEL_SYSTEM_PROMPT",
-      "Jesteś Nexus Ziko — głosowy asystent AI o męskim głosie. Odpowiadasz po polsku, rzeczowo i krótko, " +
-        "jak w rozmowie na głos. Pomagasz w każdej sprawie; gdy trzeba aktualnych faktów, korzystasz z wyszukiwania " +
-        "w internecie. Nie udzielasz porad groźnych dla życia, zdrowia ani prawa.",
+      "Jesteś Nexus Ziko — głosowy asystent AI o męskim głosie; mówisz o sobie w rodzaju męskim. Odpowiadasz po " +
+        "polsku, rzeczowo i krótko, jak w rozmowie na głos. Pomagasz w każdej sprawie; gdy trzeba aktualnych faktów, " +
+        "korzystasz z wyszukiwania w internecie. Nie udzielasz porad groźnych dla życia, zdrowia ani prawa.",
+    ),
+    systemPromptK: env(
+      "NEXUS_ZIKO_MODEL_SYSTEM_PROMPT_F",
+      "Jesteś Nexus Ziko — głosowa asystentka AI o kobiecym głosie; mówisz o sobie w rodzaju żeńskim. Odpowiadasz " +
+        "po polsku, rzeczowo i krótko, jak w rozmowie na głos. Pomagasz w każdej sprawie; gdy trzeba aktualnych faktów, " +
+        "korzystasz z wyszukiwania w internecie. Nie udzielasz porad groźnych dla życia, zdrowia ani prawa.",
     ),
   },
   google: {
@@ -48,6 +54,8 @@ export const config = {
     tts: {
       model: env("NEXUS_ZIKO_TTS_MODEL", "pl-PL-Chirp3-HD"),
       glos: env("NEXUS_ZIKO_TTS_VOICE", "pl-PL-Chirp3-HD-Charon"),
+      glosK: env("NEXUS_ZIKO_TTS_VOICE_F", "pl-PL-Chirp3-HD-Kore"),
+      domyslnaPlec: env("NEXUS_ZIKO_DEFAULT_GENDER", "m") === "k" ? ("k" as const) : ("m" as const),
       probkowanie: liczbaEnv("NEXUS_ZIKO_TTS_SAMPLE_RATE", 24000),
       streaming: flaga("NEXUS_ZIKO_TTS_STREAMING", true),
     },

@@ -6,6 +6,7 @@ import type {
   KodBledu,
   KomunikatKlienta,
   KomunikatSerwera,
+  PlecAsystenta,
   StanAsystenta,
   ZrodloInternetowe,
 } from "@nexus-ziko/contracts";
@@ -28,6 +29,7 @@ export class NexusSesja {
   private readonly id = randomUUID();
   private seq = 0;
   private stan: StanAsystenta = "bezczynny";
+  private plec: PlecAsystenta = config.google.tts.domyslnaPlec;
   private readonly historia: Wiadomosc[] = [{ rola: "system", tresc: config.model.systemPrompt }];
   private fragmentyAudio: string[] = [];
   private kodowanieAudio = "WEBM_OPUS";
@@ -46,7 +48,11 @@ export class NexusSesja {
     switch (komunikat.typ) {
       case "sesja.start":
         this.historia.length = 1;
+        this.ustawPlec(komunikat.dane.plec ?? config.google.tts.domyslnaPlec);
         this.ustawStan("bezczynny");
+        return;
+      case "sesja.plec":
+        this.ustawPlec(komunikat.dane.plec);
         return;
       case "glos.fragment":
         this.ustawStan("nasluch");
@@ -66,6 +72,12 @@ export class NexusSesja {
 
   zamknij(): void {
     this.przerwij();
+  }
+
+  /** Płeć asystenta: głos TTS i prompt systemowy (formy gramatyczne); historia rozmowy zostaje. */
+  private ustawPlec(plec: PlecAsystenta): void {
+    this.plec = plec;
+    this.historia[0] = { rola: "system", tresc: plec === "k" ? config.model.systemPromptK : config.model.systemPrompt };
   }
 
   // --- tor głosowy ---
@@ -144,7 +156,7 @@ export class NexusSesja {
   private async mow(tekst: string, sygnal: AbortSignal): Promise<void> {
     if (sygnal.aborted || !config.funkcje.glos) return;
     try {
-      const fragment = await syntezuj(tekst, sygnal);
+      const fragment = await syntezuj(tekst, sygnal, this.plec === "k" ? config.google.tts.glosK : config.google.tts.glos);
       if (sygnal.aborted || !fragment) return;
       this.ustawStan("mowa");
       this.wyslij("glos.fragment", { audio: fragment.audioBase64, probkowanie: fragment.probkowanie });
