@@ -6,6 +6,10 @@
 set -euo pipefail
 ZRODLO=$1 WYJSCIE=$2
 
+# Narzędzia budowy (node, pnpm) z katalogu programów serwera: sudo przycina PATH do ścieżek systemowych.
+[ -d /danaco-nexus/danaco-programs/bin ] && export PATH="/danaco-nexus/danaco-programs/bin:$PATH"
+command -v pnpm >/dev/null || { echo "build: brak pnpm w PATH" >&2; exit 1; }
+
 # Adres modelu twarzy wpinany w budowę web tylko wtedy, gdy artefakt build/face-3d projektu istnieje.
 if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/glowa.glb" ]; then
   export NEXUS_ZIKO_FACE_MODEL_URL="${NEXUS_ZIKO_FACE_MODEL_URL:-/face/glowa.glb}"
