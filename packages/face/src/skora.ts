@@ -99,7 +99,10 @@ export const skoraFragment = /* glsl */ `
     // skóra: portret (gdy jest) oświetlony kluczem chłodnym i kontrą ciepłą, lekko „zeszklony" chłodem; bez portretu —
     // ciemne szkło grafitowo-niebieskie
     vec3 szklo = mix(vec3(0.02, 0.04, 0.065), vec3(0.085, 0.15, 0.2), dif * 0.8 + 0.12);
-    vec3 portret = texture2D(uMapa, vUv).rgb;
+    // poza kadrem portretu (czubek głowy dopowiedziany przez siatkę) — ciemne przejście zamiast rozciągniętej krawędzi
+    vec3 portret = texture2D(uMapa, clamp(vUv, 0.0, 1.0)).rgb;
+    float pozaKadrem = smoothstep(0.985, 1.03, vUv.y);
+    portret = mix(portret, portret * 0.25, pozaKadrem);
     // światło dzielone: cień głęboki, klucz chłodny z lewej, ciepłe owinięcie z prawej (jak we wzorcach)
     // klucz neutralno-ciepły (skóra zachowuje naturalny kolor), chłód tylko jako obrys od strony klucza, ciepło z kontry
     float klucz = pow(dif, 1.2);

@@ -16,7 +16,7 @@ export interface WlasciwosciGltfFace {
   poziomUstRef: { current: number };
 }
 
-const WYSOKOSC = 2.05;
+const SZEROKOSC = 1.35;
 
 export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.Element {
   // dekoder Draco serwowany z własnego hosta (apps/web/public/draco), bez sieci zewnętrznej
@@ -56,7 +56,7 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
         blending: THREE.AdditiveBlending,
         uniforms: {
           uCzas: { value: 0 },
-          uRozmiar: { value: 0.016 },
+          uRozmiar: { value: 0.012 },
           uKolor: { value: new THREE.Color(stanySwiatla.bezczynny.kolor) },
           uAkcent: { value: akcent },
         },
@@ -73,10 +73,12 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     box.getSize(size);
     const center = new THREE.Vector3();
     box.getCenter(center);
-    const skala = WYSOKOSC / size.y;
+    // skala z szerokości głowy (stała między modelami; wysokość zależy od tego, ile szyi i ramion ma siatka)
+    const skala = SZEROKOSC / size.x;
     // hunyuan3d eksportuje głowę zwróconą ku +Z (do kamery) — bez obrotu; wyśrodkowanie i lekkie podniesienie
     // głowa niżej w kadrze: korpus i ramiona schodzą pod dolną krawędź ekranu
-    klon.position.set(-center.x * skala, -center.y * skala - 0.1, -center.z * skala);
+    // środek kadru = ok. 0,2 j. nad środkiem obwiedni (oczy w górnej trzeciej; korpus pod ekranem)
+    klon.position.set(-center.x * skala, -center.y * skala - 0.05, -center.z * skala);
     klon.scale.setScalar(skala);
     const liczba = (o: THREE.Mesh): number => (o.geometry.attributes.position as THREE.BufferAttribute | undefined)?.count ?? 0;
     const siatki: THREE.Mesh[] = [];
@@ -91,6 +93,8 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     const mapa = Array.isArray(stary) ? (stary[0]?.map ?? null) : (stary.map ?? null);
     if (mapa) {
       mapa.colorSpace = THREE.SRGBColorSpace;
+      mapa.wrapS = THREE.ClampToEdgeWrapping;
+      mapa.wrapT = THREE.ClampToEdgeWrapping;
       skora.uniforms.uMapa!.value = mapa;
       skora.uniforms.uMaMape!.value = 1;
     }
@@ -98,7 +102,7 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     m.morphTargetInfluences = m.morphTargetInfluences ?? [];
     // węzły: podzbiór wierzchołków (do ~1100), z fazą i udziałem akcentu
     const poz = m.geometry.attributes.position as THREE.BufferAttribute;
-    const krok = Math.max(1, Math.floor(poz.count / 1100));
+    const krok = Math.max(1, Math.floor(poz.count / 420));
     const n = Math.floor(poz.count / krok);
     const wp = new Float32Array(n * 3);
     const faza = new Float32Array(n);
@@ -130,8 +134,8 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     const srodekX = (obrys.min.x + obrys.max.x) / 2;
     const oczyY = obrys.min.y + rozmiar.y * 0.635;
     const oczyZ = obrys.max.z - rozmiar.z * 0.12;
-    // oczy pochodzą z portretu (prawdziwe tęczówki); tu tylko delikatny błysk w źrenicy sterowany stanem — bez „kropek"
-    const geom = new THREE.SphereGeometry(0.006, 12, 12);
+    // oczy pochodzą z portretu (prawdziwe tęczówki); tu tylko ledwie widoczny błysk sterowany stanem — bez „kropek"
+    const geom = new THREE.SphereGeometry(0.004, 12, 12);
     oczy.current = [-1, 1].map((strona) => {
       const oko = new THREE.Mesh(
         geom,
@@ -139,7 +143,7 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
           color: new THREE.Color(kolory.lod),
           toneMapped: false,
           transparent: true,
-          opacity: 0.85,
+          opacity: 0.5,
           depthTest: false,
           depthWrite: false,
         }),

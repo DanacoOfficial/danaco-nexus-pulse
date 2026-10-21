@@ -46,14 +46,15 @@ def rzutuj_portret(ob: bpy.types.Object, sciezka: str) -> None:
     ix0, ix1, iy0, iy1 = min(xs), max(xs), min(ys), max(ys)
     wsp = [ob.matrix_world @ v.co for v in me.vertices]
     minx, maxx = min(c.x for c in wsp), max(c.x for c in wsp)
-    minz, maxz = min(c.z for c in wsp), max(c.z for c in wsp)
+    minz = min(c.z for c in wsp)
+    # skala jednolita z szerokości (uszy widać w obu), zakotwiczona u dołu (szyja = dolna krawędź kadru);
+    # hunyuan3d dopowiada czubek głowy ucięty kadrem, więc wysokość obwiedni siatki nie odpowiada obrazowi
+    px_na_j = (ix1 - ix0) / (maxx - minx)
     uv = me.uv_layers.new(name="portret")
     for poly in me.polygons:
         for li in poly.loop_indices:
             c = wsp[me.loops[li].vertex_index]
-            tx = (c.x - minx) / (maxx - minx)
-            tz = (c.z - minz) / (maxz - minz)
-            uv.data[li].uv = ((ix0 + tx * (ix1 - ix0)) / w, (iy0 + tz * (iy1 - iy0)) / h)
+            uv.data[li].uv = ((ix0 + (c.x - minx) * px_na_j) / w, (iy0 + (c.z - minz) * px_na_j) / h)
     mat = bpy.data.materials.new("portret")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
