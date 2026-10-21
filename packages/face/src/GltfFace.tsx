@@ -127,7 +127,7 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
     const rozmiar = new THREE.Vector3();
     obrys.getSize(rozmiar);
     const srodekX = (obrys.min.x + obrys.max.x) / 2;
-    const oczyY = obrys.min.y + rozmiar.y * 0.672;
+    const oczyY = obrys.min.y + rozmiar.y * 0.635;
     const oczyZ = obrys.max.z - rozmiar.z * 0.12;
     const geom = new THREE.SphereGeometry(0.02, 16, 16);
     oczy.current = [-1, 1].map((strona) => {
