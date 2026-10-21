@@ -183,10 +183,12 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
         if (jaw !== undefined) {
           inf[jaw] = THREE.MathUtils.lerp(inf[jaw] ?? 0, Math.min(1, poziomUstRef.current * 1.6), Math.min(1, delta * 18));
         }
+        // tekstura portretu jest nieruchoma: w bezczynności geometria ust i brwi zostaje na namalowanych rysach
+        // (ruch dawał „podwójne wargi"); mimika tylko podczas myślenia i mowy, delikatna
         const brow = dict.browUp;
-        if (brow !== undefined) inf[brow] = stan === "myslenie" ? 0.6 + 0.3 * Math.sin(czas * 2) : 0.1;
+        if (brow !== undefined) inf[brow] = stan === "myslenie" ? 0.12 + 0.08 * Math.sin(czas * 2) : 0;
         const smile = dict.mouthSmile;
-        if (smile !== undefined) inf[smile] = stan === "bezczynny" ? 0.25 : 0.1;
+        if (smile !== undefined) inf[smile] = stan === "mowa" ? 0.08 : 0;
         if (wezly) wezly.morphTargetInfluences = inf;
       }
     }

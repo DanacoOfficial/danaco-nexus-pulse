@@ -27,10 +27,11 @@ def argumenty() -> argparse.Namespace:
     p.add_argument("--sciany", type=int, default=0, help="decymacja do tylu ścian (0 = bez; gęste siatki hunyuan3d)")
     p.add_argument("--wygladz", type=int, default=0, help="iteracje wygładzania po decymacji")
     p.add_argument("--tekstura", default="", help="portret PNG z alfą rzutowany frontalnie jako tekstura (UV planarne)")
+    p.add_argument("--nos", default="", help="czubek nosa w portrecie X,Y (piksele, początek w lewym dolnym rogu; punkty-twarzy.py)")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 
-def rzutuj_portret(ob: bpy.types.Object, sciezka: str) -> None:
+def rzutuj_portret(ob: bpy.types.Object, sciezka: str, nos: str = "") -> None:
     """UV planarne z przodu (Blender: przód = -Y; u z X, v z Z) i materiał z portretem. Siatka hunyuan3d powstała z tego
     samego portretu, więc obrys alfy obrazu odpowiada obrysowi siatki — mapowanie po obwiedniach obu."""
     me = ob.data
@@ -43,18 +44,27 @@ def rzutuj_portret(ob: bpy.types.Object, sciezka: str) -> None:
             if px[(j * w + i) * 4 + 3] > 0.5:
                 xs.append(i)
                 ys.append(j)
-    ix0, ix1, iy0, iy1 = min(xs), max(xs), min(ys), max(ys)
+    ix0, ix1, iy0 = min(xs), max(xs), min(ys)
     wsp = [ob.matrix_world @ v.co for v in me.vertices]
     minx, maxx = min(c.x for c in wsp), max(c.x for c in wsp)
     minz = min(c.z for c in wsp)
-    # skala jednolita z szerokości (uszy widać w obu), zakotwiczona u dołu (szyja = dolna krawędź kadru);
-    # hunyuan3d dopowiada czubek głowy ucięty kadrem, więc wysokość obwiedni siatki nie odpowiada obrazowi
+    # skala jednolita z szerokości (obrys siatki ↔ obrys alfy); hunyuan3d dopowiada czubek głowy i podstawę popiersia
+    # poza kadrem, więc pion kotwiczy czubek nosa: w portrecie z RetinaFace (--nos), w siatce najbardziej wysunięty
+    # wierzchołek przodu (Blender: przód = -Y) w środkowym pasie szerokości
     px_na_j = (ix1 - ix0) / (maxx - minx)
+    if nos:
+        nx, ny = (float(v) for v in nos.split(","))
+        cx = (minx + maxx) / 2
+        pas = [c for c in wsp if abs(c.x - cx) < 0.12 * (maxx - minx)]
+        czubek = min(pas, key=lambda c: c.y)
+        kotwica_x, kotwica_z, kot_px_x, kot_px_y = czubek.x, czubek.z, nx, ny
+    else:
+        kotwica_x, kotwica_z, kot_px_x, kot_px_y = minx, minz, ix0, iy0
     uv = me.uv_layers.new(name="portret")
     for poly in me.polygons:
         for li in poly.loop_indices:
             c = wsp[me.loops[li].vertex_index]
-            uv.data[li].uv = ((ix0 + (c.x - minx) * px_na_j) / w, (iy0 + (c.z - minz) * px_na_j) / h)
+            uv.data[li].uv = ((kot_px_x + (c.x - kotwica_x) * px_na_j) / w, (kot_px_y + (c.z - kotwica_z) * px_na_j) / h)
     mat = bpy.data.materials.new("portret")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
@@ -100,7 +110,7 @@ def main() -> None:
     ob = glowna_siatka()
     uprosc(ob, a.sciany, a.wygladz)
     if a.tekstura:
-        rzutuj_portret(ob, a.tekstura)
+        rzutuj_portret(ob, a.tekstura, a.nos)
     me = ob.data
     wsp = [ob.matrix_world @ v.co for v in me.vertices]
     # Układ Blendera po imporcie glTF: Z w górę, przód głowy = -Y (ku widzowi).
