@@ -2,7 +2,7 @@
 // Pełnoekranowa animacja wejścia w stylu rodziny Nexus: znak na kaflu „oddycha", pod nim logotyp i hasło, potem
 // odsłonięcie twarzy. Honoruje preferencję ograniczonego ruchu; wariant skrócony dla powracających (sessionStorage).
 import { useEffect, useState } from "react";
-import { haslo } from "@nexus-ziko/ui";
+import { slogan } from "@nexus-ziko/ui";
 
 export function AnimacjaWejscia({ onKoniec }: { onKoniec: () => void }): JSX.Element | null {
   const [schodzi, setSchodzi] = useState(false);
@@ -33,7 +33,7 @@ export function AnimacjaWejscia({ onKoniec }: { onKoniec: () => void }): JSX.Ele
       <div className="nexus-wejscie-marka">
         nexus <b>ziko</b>
       </div>
-      <div className="nexus-wejscie-haslo">{haslo}</div>
+      <div className="nexus-wejscie-slogan">{slogan}</div>
     </div>
   );
 }

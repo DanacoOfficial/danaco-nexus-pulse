@@ -1,7 +1,8 @@
 "use client";
-// Scena 3D twarzy Nexus Ziko. Pełnoekranowy Canvas z proceduralną twarzą AI; amplituda mowy czytana przez ref.
+// Scena 3D twarzy Nexus Ziko: pełnoekranowy Canvas — tło z głębią (cząstki bokeh, obwody, sieć), głowa ze „szklaną"
+// skórą i siecią neuronową, postprocessing (bloom, winieta, ziarno). Amplituda mowy czytana przez ref.
 import { Canvas } from "@react-three/fiber";
-import { NexusFace } from "@nexus-ziko/face";
+import { Efekty, NexusFace, Tlo } from "@nexus-ziko/face";
 import type { StanAsystenta } from "@nexus-ziko/contracts";
 
 // Adres modelu głowy (glTF z kluczami kształtu); pusty = twarz proceduralna. Zmienna budowy, nie kod sztywny.
@@ -14,23 +15,25 @@ export function SceneTwarz({
   stan: StanAsystenta;
   poziomUstRef: { current: number };
 }): JSX.Element {
+  const ograniczonyRuch =
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return (
     <Canvas
       className="nexus-scena"
       style={{ position: "fixed", inset: 0, width: "100vw", height: "100dvh", zIndex: 0 }}
-      camera={{ position: [0, 0, 4], fov: 42 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      dpr={[1, 2]}
+      camera={{ position: [0, 0.05, 4.2], fov: 38 }}
+      gl={{ antialias: false, alpha: false, powerPreference: "high-performance", toneMapping: 3, toneMappingExposure: 1.05 }}
+      dpr={[1, 1.75]}
     >
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[2, 3, 4]} intensity={1.1} color="#dff7ff" />
-      <directionalLight position={[-3, -1, 2]} intensity={0.4} color="#7b5cff" />
+      <color attach="background" args={["#05070d"]} />
+      <Tlo stan={stan} />
       <NexusFace
         stan={stan}
         poziomUstRef={poziomUstRef}
         zrodlo={MODEL_URL ? "gltf" : "procedural"}
         {...(MODEL_URL ? { modelUrl: MODEL_URL } : {})}
       />
+      <Efekty stan={stan} wlaczone={!ograniczonyRuch} />
     </Canvas>
   );
 }

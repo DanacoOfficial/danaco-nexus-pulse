@@ -1,12 +1,14 @@
-// @nexus-ziko/face — twarz z modelu glTF (męska głowa z sf3d + klucze kształtu z Blendera): „szklana" skóra
-// (MeshPhysicalMaterial z transmisją), siatka neuronowa jako nakładka wireframe, świecące oczy sterowane stanem,
-// usta (jawOpen) z amplitudy mowy, bezczynny ruch głowy. Spójne z sygnaturą świetlną stanów z @nexus-ziko/ui.
+// @nexus-ziko/face — twarz z modelu glTF (męska głowa hunyuan3d + klucze kształtu z Blendera): „szklana" skóra z siecią
+// neuronową (shader własny z fresnelem, oświetleniem klucz/kontra i impulsami), węzły sieci na wierzchołkach, świecące
+// oczy ze stanem, usta (jawOpen) z amplitudy mowy, bezczynny ruch głowy. Kolory z sygnatury stanów @nexus-ziko/ui.
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { StanAsystenta } from "@nexus-ziko/contracts";
 import { stanySwiatla, kolory } from "@nexus-ziko/ui";
+import { AKCENT, SWIATLO_KLUCZ, SWIATLO_KONTRA } from "./paleta";
+import { skoraFragment, skoraVertex, wezlyFragment, wezlyVertex } from "./skora";
 
 export interface WlasciwosciGltfFace {
   url: string;
@@ -14,111 +16,117 @@ export interface WlasciwosciGltfFace {
   poziomUstRef: { current: number };
 }
 
+const WYSOKOSC = 2.05;
+
 export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.Element {
   // dekoder Draco serwowany z własnego hosta (apps/web/public/draco), bez sieci zewnętrznej
   const { scene } = useGLTF(url, "/draco/");
   const grupa = useRef<THREE.Group>(null);
   const siatka = useRef<THREE.Mesh | null>(null);
-  const wire = useRef<THREE.Mesh | null>(null);
   const oczy = useRef<THREE.Mesh[]>([]);
+  const akcent = useMemo(() => new THREE.Color(AKCENT), []);
 
-  const klon = useMemo(() => scene.clone(true), [scene]);
+  const skora = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: skoraVertex,
+        fragmentShader: skoraFragment,
+        uniforms: {
+          uCzas: { value: 0 },
+          uKolor: { value: new THREE.Color(stanySwiatla.bezczynny.kolor) },
+          uAkcent: { value: akcent },
+          uIntensywnosc: { value: 0.3 },
+          uSkala: { value: 9.5 },
+          uSwiatlo: { value: SWIATLO_KLUCZ.clone() },
+          uKontra: { value: SWIATLO_KONTRA.clone() },
+        },
+      }),
+    [akcent],
+  );
 
-  // materiały: szkło + nakładka siatki + wyśrodkowanie i skala do wysokości ~2.5 j.
-  useEffect(() => {
+  const wezlyMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: wezlyVertex,
+        fragmentShader: wezlyFragment,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uCzas: { value: 0 },
+          uRozmiar: { value: 0.028 },
+          uKolor: { value: new THREE.Color(stanySwiatla.bezczynny.kolor) },
+          uAkcent: { value: akcent },
+        },
+      }),
+    [akcent],
+  );
+
+  // model: klon sceny, wyśrodkowanie, obrót do kamery (hunyuan3d/sf3d patrzą w -Z), skala do wysokości WYSOKOSC;
+  // główna siatka dostaje materiał skóry, a jej wierzchołki (co n-ty) stają się węzłami sieci
+  const { klon, mesh, wezly } = useMemo(() => {
+    const klon = scene.clone(true);
     const box = new THREE.Box3().setFromObject(klon);
     const size = new THREE.Vector3();
     box.getSize(size);
     const center = new THREE.Vector3();
     box.getCenter(center);
-    // model sf3d patrzy w -Z: obrót o 180° do kamery; głowa ~2.1 j. wysokości, lekko podniesiona nad pasek dolny
-    const skala = 2.1 / size.y;
-    klon.rotation.y = Math.PI;
-    klon.position.set(center.x * skala, -center.y * skala + 0.2, center.z * skala);
+    const skala = WYSOKOSC / size.y;
+    // hunyuan3d eksportuje głowę zwróconą ku +Z (do kamery) — bez obrotu; wyśrodkowanie i lekkie podniesienie
+    klon.position.set(-center.x * skala, -center.y * skala + 0.15, -center.z * skala);
     klon.scale.setScalar(skala);
-
-    // najpierw lista siatek, potem zmiany — dodawanie dzieci w trakcie traverse zapętla przechodzenie drzewa
+    const liczba = (o: THREE.Mesh): number => (o.geometry.attributes.position as THREE.BufferAttribute | undefined)?.count ?? 0;
     const siatki: THREE.Mesh[] = [];
     klon.traverse((o) => {
-      if (o instanceof THREE.Mesh && !o.userData.nakladka) siatki.push(o);
+      if (o instanceof THREE.Mesh) siatki.push(o);
     });
-    for (const mesh of siatki) {
-      const stary = mesh.material as THREE.MeshStandardMaterial;
-      const mapa = Array.isArray(stary) ? null : stary.map;
-      mesh.material = new THREE.MeshPhysicalMaterial({
-        map: mapa ?? null,
-        color: new THREE.Color(kolory.stal).lerp(new THREE.Color("#8fd9e8"), 0.35),
-        roughness: 0.18,
-        metalness: 0.05,
-        transmission: 0.55,
-        thickness: 0.8,
-        ior: 1.4,
-        clearcoat: 0.6,
-        clearcoatRoughness: 0.2,
-        emissive: new THREE.Color(kolory.cyjan),
-        emissiveIntensity: 0.08,
-        transparent: true,
-        opacity: 0.96,
-      });
-      mesh.morphTargetInfluences = mesh.morphTargetInfluences ?? [];
-      siatka.current = mesh;
-      // nakładka: siatka neuronowa (ten sam kształt, wireframe, addytywnie)
-      const w = new THREE.Mesh(
-        mesh.geometry,
-        new THREE.MeshBasicMaterial({
-          color: new THREE.Color(kolory.lod),
-          wireframe: true,
-          transparent: true,
-          opacity: 0.12,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-        }),
-      );
-      w.userData.nakladka = true;
-      w.morphTargetInfluences = mesh.morphTargetInfluences;
-      w.morphTargetDictionary = mesh.morphTargetDictionary;
-      w.scale.setScalar(1.004);
-      mesh.add(w);
-      wire.current = w;
+    siatki.sort((a, b) => liczba(b) - liczba(a));
+    const m = siatki[0];
+    if (!m) return { klon, mesh: null, wezly: null };
+    m.material = skora;
+    m.morphTargetInfluences = m.morphTargetInfluences ?? [];
+    // węzły: podzbiór wierzchołków (do ~1100), z fazą i udziałem akcentu
+    const poz = m.geometry.attributes.position as THREE.BufferAttribute;
+    const krok = Math.max(1, Math.floor(poz.count / 1100));
+    const n = Math.floor(poz.count / krok);
+    const wp = new Float32Array(n * 3);
+    const faza = new Float32Array(n);
+    const akc = new Float32Array(n);
+    for (let i = 0; i < n; i += 1) {
+      const j = i * krok;
+      wp[i * 3] = poz.getX(j);
+      wp[i * 3 + 1] = poz.getY(j);
+      wp[i * 3 + 2] = poz.getZ(j);
+      faza[i] = (j * 0.618033) % 1;
+      akc[i] = (j * 7919) % 100 < 14 ? 1 : 0;
     }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(wp, 3));
+    g.setAttribute("aFaza", new THREE.BufferAttribute(faza, 1));
+    g.setAttribute("aAkcent", new THREE.BufferAttribute(akc, 1));
+    const wezly = new THREE.Points(g, wezlyMat);
+    m.add(wezly);
+    return { klon, mesh: m, wezly };
+  }, [scene, skora, wezlyMat]);
 
-    // świecące oczy: dwa punkty światła w pozycji oczu wyznaczonej z obrysu po transformacji (bez geometrii oczu
-    // w modelu sf3d); kolor podąża za stanem rozmowy
+  useEffect(() => {
+    siatka.current = mesh;
+    // oczy: punkty światła w pozycji oczu z obrysu po transformacji; kolor podąża za stanem, bloom daje poświatę
     klon.updateMatrixWorld(true);
     const obrys = new THREE.Box3().setFromObject(klon);
     const rozmiar = new THREE.Vector3();
     obrys.getSize(rozmiar);
     const srodekX = (obrys.min.x + obrys.max.x) / 2;
-    const oczyY = obrys.min.y + rozmiar.y * 0.615;
+    const oczyY = obrys.min.y + rozmiar.y * 0.585;
     const oczyZ = obrys.max.z - rozmiar.z * 0.12;
-    const geometriaOka = new THREE.SphereGeometry(0.026, 16, 16);
+    const geom = new THREE.SphereGeometry(0.03, 16, 16);
     oczy.current = [-1, 1].map((strona) => {
-      // oczy świecą „spod szkła": rysowane bez testu głębi, po skórze (renderOrder), addytywnie
       const oko = new THREE.Mesh(
-        geometriaOka,
-        new THREE.MeshBasicMaterial({
-          color: new THREE.Color(kolory.lod),
-          transparent: true,
-          opacity: 0.95,
-          depthTest: false,
-          depthWrite: false,
-        }),
+        geom,
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(kolory.lod), toneMapped: false, depthTest: false, depthWrite: false }),
       );
       oko.renderOrder = 10;
       oko.position.set(srodekX + strona * rozmiar.x * 0.082, oczyY, oczyZ);
-      const poswiata = new THREE.Mesh(
-        new THREE.SphereGeometry(0.06, 16, 16),
-        new THREE.MeshBasicMaterial({
-          color: new THREE.Color(kolory.lod),
-          transparent: true,
-          opacity: 0.18,
-          blending: THREE.AdditiveBlending,
-          depthTest: false,
-          depthWrite: false,
-        }),
-      );
-      poswiata.renderOrder = 9;
-      oko.add(poswiata);
       return oko;
     });
     const g = grupa.current;
@@ -127,22 +135,24 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
       if (g) for (const oko of oczy.current) g.remove(oko);
       oczy.current = [];
     };
-  }, [klon]);
+  }, [klon, mesh]);
 
   useFrame((state, delta) => {
     const czas = state.clock.elapsedTime;
     const s = stanySwiatla[stan];
     const kolor = new THREE.Color(s.kolor);
     if (grupa.current) {
-      const amp = stan === "mowa" ? 0.1 : stan === "nasluch" ? 0.07 : 0.035;
-      grupa.current.rotation.y = Math.sin(czas * 0.45) * amp;
-      grupa.current.rotation.x = Math.sin(czas * 0.3) * amp * 0.5;
+      const amp = stan === "mowa" ? 0.09 : stan === "nasluch" ? 0.06 : 0.03;
+      grupa.current.rotation.y = Math.sin(czas * 0.45) * amp + state.pointer.x * 0.12;
+      grupa.current.rotation.x = Math.sin(czas * 0.3) * amp * 0.5 - state.pointer.y * 0.06;
     }
+    skora.uniforms.uCzas!.value = czas;
+    (skora.uniforms.uKolor!.value as THREE.Color).lerp(kolor, 0.08);
+    skora.uniforms.uIntensywnosc!.value = THREE.MathUtils.lerp(skora.uniforms.uIntensywnosc!.value as number, s.intensywnosc, 0.08);
+    wezlyMat.uniforms.uCzas!.value = czas * (0.8 + 0.5 * s.intensywnosc);
+    (wezlyMat.uniforms.uKolor!.value as THREE.Color).lerp(kolor, 0.08);
     const m = siatka.current;
     if (m) {
-      const mat = m.material as THREE.MeshPhysicalMaterial;
-      mat.emissive.lerp(kolor, 0.1);
-      mat.emissiveIntensity = THREE.MathUtils.lerp(mat.emissiveIntensity, 0.05 + 0.25 * s.intensywnosc, 0.1);
       const dict = m.morphTargetDictionary;
       const inf = m.morphTargetInfluences;
       if (dict && inf) {
@@ -154,23 +164,15 @@ export function GltfFace({ url, stan, poziomUstRef }: WlasciwosciGltfFace): JSX.
         if (brow !== undefined) inf[brow] = stan === "myslenie" ? 0.6 + 0.3 * Math.sin(czas * 2) : 0.1;
         const smile = dict.mouthSmile;
         if (smile !== undefined) inf[smile] = stan === "bezczynny" ? 0.25 : 0.1;
+        if (wezly) wezly.morphTargetInfluences = inf;
       }
     }
-    if (wire.current) {
-      const wm = wire.current.material as THREE.MeshBasicMaterial;
-      wm.color.lerp(kolor, 0.1);
-      wm.opacity = 0.08 + 0.1 * s.intensywnosc * (0.6 + 0.4 * Math.sin(czas * s.puls * 2));
-    }
-    // oczy: kolor stanu, puls jasności, mrugnięcie co ~4 s (spłaszczenie w osi Y)
+    // oczy: kolor stanu, puls jasności (bloom), mrugnięcie co ~4 s (spłaszczenie w osi Y)
     const mrug = Math.max(0, 1 - Math.abs(((czas % 4.2) - 3.9) / 0.12));
+    const puls = 1.6 + 0.9 * s.intensywnosc * (0.7 + 0.3 * Math.sin(czas * s.puls * 2));
     for (const oko of oczy.current) {
       const om = oko.material as THREE.MeshBasicMaterial;
-      om.color.lerp(kolor, 0.1);
-      const pos = oko.children[0] as THREE.Mesh | undefined;
-      if (pos) {
-        (pos.material as THREE.MeshBasicMaterial).color.copy(om.color);
-        (pos.material as THREE.MeshBasicMaterial).opacity = 0.1 + 0.2 * s.intensywnosc * (0.7 + 0.3 * Math.sin(czas * s.puls * 2));
-      }
+      om.color.copy(kolor).multiplyScalar(puls);
       oko.scale.y = 1 - 0.9 * mrug;
     }
   });

@@ -69,14 +69,30 @@ export default function Konto(): JSX.Element {
               </button>
             </div>
             {tryb === "rejestracja" && (
-              <input placeholder="Imię" value={nazwa} onChange={(e) => setNazwa(e.target.value)} />
+              <input
+                placeholder="Imię"
+                aria-label="Imię"
+                autoComplete="given-name"
+                value={nazwa}
+                onChange={(e) => setNazwa(e.target.value)}
+              />
             )}
-            <input placeholder="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input
+              placeholder="E-mail"
+              aria-label="E-mail"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
             <input
               placeholder="Hasło (min. 8 znaków)"
+              aria-label="Hasło (min. 8 znaków)"
               type="password"
+              autoComplete={tryb === "login" ? "current-password" : "new-password"}
               value={haslo}
               onChange={(e) => setHaslo(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && void wyslij()}
             />
             {komunikat && <p className="nexus-blad">{komunikat}</p>}
             <button className="nexus-glowny" onClick={() => void wyslij()}>

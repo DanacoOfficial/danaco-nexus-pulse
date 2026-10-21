@@ -1,37 +1,37 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { env, flaga, liczbaEnv, wymaganeEnv } from "./index.js";
 
-const KLUCZ = "NEXUS_ZIKO_TEST_ZMIENNA";
+const NAZWA_ZMIENNEJ = "NEXUS_ZIKO_TEST_ZMIENNA";
 
 afterEach(() => {
-  delete process.env[KLUCZ];
+  delete process.env[NAZWA_ZMIENNEJ];
 });
 
 describe("odczyt zmiennych środowiskowych", () => {
   it("env zwraca wartość domyślną przy braku zmiennej", () => {
-    expect(env(KLUCZ, "domyślna")).toBe("domyślna");
-    process.env[KLUCZ] = "x";
-    expect(env(KLUCZ, "domyślna")).toBe("x");
+    expect(env(NAZWA_ZMIENNEJ, "domyślna")).toBe("domyślna");
+    process.env[NAZWA_ZMIENNEJ] = "x";
+    expect(env(NAZWA_ZMIENNEJ, "domyślna")).toBe("x");
   });
 
   it("flaga rozpoznaje true/1/tak i domyślną", () => {
-    expect(flaga(KLUCZ, true)).toBe(true);
-    process.env[KLUCZ] = "false";
-    expect(flaga(KLUCZ, true)).toBe(false);
-    process.env[KLUCZ] = "tak";
-    expect(flaga(KLUCZ)).toBe(true);
-    process.env[KLUCZ] = "1";
-    expect(flaga(KLUCZ)).toBe(true);
+    expect(flaga(NAZWA_ZMIENNEJ, true)).toBe(true);
+    process.env[NAZWA_ZMIENNEJ] = "false";
+    expect(flaga(NAZWA_ZMIENNEJ, true)).toBe(false);
+    process.env[NAZWA_ZMIENNEJ] = "tak";
+    expect(flaga(NAZWA_ZMIENNEJ)).toBe(true);
+    process.env[NAZWA_ZMIENNEJ] = "1";
+    expect(flaga(NAZWA_ZMIENNEJ)).toBe(true);
   });
 
   it("liczbaEnv odrzuca wartości niebędące liczbą", () => {
-    process.env[KLUCZ] = "abc";
-    expect(liczbaEnv(KLUCZ, 7)).toBe(7);
-    process.env[KLUCZ] = "42";
-    expect(liczbaEnv(KLUCZ, 7)).toBe(42);
+    process.env[NAZWA_ZMIENNEJ] = "abc";
+    expect(liczbaEnv(NAZWA_ZMIENNEJ, 7)).toBe(7);
+    process.env[NAZWA_ZMIENNEJ] = "42";
+    expect(liczbaEnv(NAZWA_ZMIENNEJ, 7)).toBe(42);
   });
 
   it("wymaganeEnv zgłasza brak zmiennej zamiast działać z wartością sztywną", () => {
-    expect(() => wymaganeEnv(KLUCZ)).toThrow(/brak wymaganej zmiennej/);
+    expect(() => wymaganeEnv(NAZWA_ZMIENNEJ)).toThrow(/brak wymaganej zmiennej/);
   });
 });

@@ -52,6 +52,7 @@ export const odstepy = { xs: 4, sm: 8, md: 16, lg: 24, xl: 40, xxl: 64 } as cons
 export const promienie = { sm: 6, md: 12, lg: 20, pelny: 9999 } as const;
 export const czasy = { szybko: 150, srednio: 300, wolno: 600 } as const;
 
-export const haslo = "Nexus, powiedz mi…" as const;
+/** Slogan marki (zdanie pod logotypem i w ekranie wejścia). */
+export const slogan = "Nexus, powiedz mi…" as const;
 
-export const tokeny = { kolory, gradientZnaku, stanySwiatla, typografia, odstepy, promienie, czasy, haslo } as const;
+export const tokeny = { kolory, gradientZnaku, stanySwiatla, typografia, odstepy, promienie, czasy, slogan } as const;

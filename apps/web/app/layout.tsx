@@ -26,8 +26,7 @@ export const viewport: Viewport = {
   themeColor: "#05070D",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // bez blokady powiększania (WCAG 1.4.4); scena 3D i tak wypełnia ekran przez position: fixed
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }): JSX.Element {

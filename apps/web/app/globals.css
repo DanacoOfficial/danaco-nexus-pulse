@@ -284,7 +284,9 @@ a.nexus-konto:hover {
   position: fixed;
   top: var(--nexus-space-lg);
   left: var(--nexus-space-lg);
-  color: var(--nexus-mist);
+  /* kontrast ≥ 4,5:1 na tle --nexus-void (WCAG AA); --nexus-mist jest za ciemna dla tekstu 14 px */
+  color: var(--nexus-ice);
+  opacity: 0.85;
   text-decoration: none;
   font-size: 0.9rem;
 }

@@ -24,7 +24,25 @@ def argumenty() -> argparse.Namespace:
     p.add_argument("--wejscie", required=True)
     p.add_argument("--wyjscie", required=True)
     p.add_argument("--jaw", type=float, default=0.09, help="opuszczenie żuchwy jako ułamek wysokości głowy")
+    p.add_argument("--sciany", type=int, default=0, help="decymacja do tylu ścian (0 = bez; gęste siatki hunyuan3d)")
+    p.add_argument("--wygladz", type=int, default=0, help="iteracje wygładzania po decymacji")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
+
+
+def uprosc(ob: bpy.types.Object, sciany: int, wygladz: int) -> None:
+    """Decymacja (collapse) i wygładzenie przed kluczami kształtu — siatka hunyuan3d ma ~700 tys. ścian."""
+    bpy.context.view_layer.objects.active = ob
+    if sciany and len(ob.data.polygons) > sciany:
+        m = ob.modifiers.new("decymacja", "DECIMATE")
+        m.ratio = sciany / len(ob.data.polygons)
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    if wygladz:
+        m = ob.modifiers.new("wygladzenie", "SMOOTH")
+        m.iterations = wygladz
+        m.factor = 0.5
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    for poly in ob.data.polygons:
+        poly.use_smooth = True
 
 
 def glowna_siatka() -> bpy.types.Object:
@@ -44,6 +62,7 @@ def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.wejscie))
     ob = glowna_siatka()
+    uprosc(ob, a.sciany, a.wygladz)
     me = ob.data
     wsp = [ob.matrix_world @ v.co for v in me.vertices]
     # Układ Blendera po imporcie glTF: Z w górę, przód głowy = -Y (ku widzowi).
