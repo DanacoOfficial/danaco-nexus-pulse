@@ -1,11 +1,12 @@
 // @nexus-ziko/face — komponent animowanej twarzy AI (React Three Fiber). Domyślnie proceduralna „szklana" głowa
 // z siatką neuronową, świecącymi oczami sterowanymi stanem i ustami sterowanymi amplitudą mowy; opcjonalnie model glTF.
-import { useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { StanAsystenta } from "@nexus-ziko/contracts";
 import { stanySwiatla } from "@nexus-ziko/ui";
 import { fragmentShader, uniformyGlowy, vertexShader } from "./shader";
+import { GltfFace } from "./GltfFace";
 
 export interface WlasciwosciTwarzy {
   /** stan rozmowy — steruje kolorem i siłą świecenia */
@@ -115,6 +116,13 @@ function TwarzProceduralna({ stan, poziomUstRef }: WlasciwosciTwarzy): JSX.Eleme
 }
 
 export function NexusFace(props: WlasciwosciTwarzy): JSX.Element {
-  // Ścieżka glTF jest opcjonalna; przy braku modelu działa twarz proceduralna (bez zależności od zasobu).
+  // Model glTF (męska głowa z kluczami kształtu) gdy podano adres; w przeciwnym razie twarz proceduralna.
+  if (props.zrodlo === "gltf" && props.modelUrl) {
+    return (
+      <Suspense fallback={<TwarzProceduralna {...props} />}>
+        <GltfFace url={props.modelUrl} stan={props.stan} poziomUstRef={props.poziomUstRef} />
+      </Suspense>
+    );
+  }
   return <TwarzProceduralna {...props} />;
 }
