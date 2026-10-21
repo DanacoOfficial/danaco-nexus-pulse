@@ -61,6 +61,10 @@ export async function* strumienOdpowiedzi(
   }
   const naglowki: Record<string, string> = { "content-type": "application/json" };
   if (token) naglowki.authorization = `Bearer ${token}`;
+  // Protokół anthropic-messages wymaga wersji API (zmienna NEXUS_ZIKO_MODEL_API_VERSION; dostawca odrzuca żądanie bez niej).
+  if (PROTOKOL === "anthropic-messages") {
+    naglowki["anthropic-version"] = process.env.NEXUS_ZIKO_MODEL_API_VERSION ?? "2023-06-01";
+  }
 
   const odpowiedz = await fetch(url, {
     method: "POST",

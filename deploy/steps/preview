@@ -1,16 +1,28 @@
 #!/bin/bash
 # deploy/steps/preview ETAP KATALOG_PODGLĄDU — dodatki podglądu wydania dla Danaco Official. Silnik sam pisze
 # index.html (wersja, commit, zmiany od produkcji, adres staging); ten krok dokłada screenshot.png — zrzut strony
-# startowej staging (przeglądarka bezgłowa jest tylko na danaco-nexus, więc zrzut robi się przez SSH z konta
-# wywołującego, a plik wraca strumieniem). Błąd tego kroku nie zatrzymuje wydania.
-set -euo pipefail
+# startowej etapu z Chrome bez okna (program `chrome` katalogu programów; przeglądarka jest tylko na danaco-nexus,
+# z innego serwera zrzut robi się przez SSH z konta wywołującego). Błąd tego kroku nie zatrzymuje wydania.
+set -uo pipefail
 ETAP=$1 CEL=$2
 STRONA=$(sed -n "s/^SITE_URL_${ETAP}=//p" "${DANACO_RELEASE_DIR:?}/deploy/release.conf")
 [ -n "$STRONA" ] || exit 0
-JAKO=${SUDO_USER:-$(id -un)}
-jako() { if [ "$(id -u)" = 0 ] && [ "$JAKO" != root ]; then sudo -u "$JAKO" -H "$@"; else "$@"; fi; }
-# Program zrzutu pełnej strony ustala się z `describe` (kategoria web/tests) przed pierwszym użyciem i wpisuje tutaj.
-jako ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus \
-	"cd \"\$TMPDIR\" && danaco-page-screenshot --url $(printf %q "$STRONA") --out zrzut-danaco-nexus-ziko.png >/dev/null && cat zrzut-danaco-nexus-ziko.png && rm -f zrzut-danaco-nexus-ziko.png" \
-	>"$CEL/screenshot.png.nowy" || true
-[ -s "$CEL/screenshot.png.nowy" ] && mv -f "$CEL/screenshot.png.nowy" "$CEL/screenshot.png" || rm -f "$CEL/screenshot.png.nowy"
+# Plik roboczy we własnym katalogu tymczasowym (katalog podglądu bywa katalogiem konta wywołującego wydanie).
+ROBOCZY=$(mktemp -d /tmp/ziko-podglad.XXXXXX) || exit 0
+trap 'rm -rf "$ROBOCZY"' EXIT
+ZRZUT="$ROBOCZY/screenshot.png"
+if [ "$(hostname)" = danaco-nexus ] && command -v chrome >/dev/null; then
+	# Krótki TMPDIR (długa ścieżka kończy się „Socket path too long”); budżet czasu wirtualnego zawiesza WebGL, stąd zwykły limit czasu.
+	TMPDIR=/tmp timeout 90 env -u DISPLAY chrome --headless=new --no-sandbox --disable-gpu --window-size=1440,900 \
+		--timeout=20000 --screenshot="$ZRZUT" "$STRONA" >/dev/null 2>&1 || true
+else
+	JAKO=${SUDO_USER:-$(id -un)}
+	jako() { if [ "$(id -u)" = 0 ] && [ "$JAKO" != root ]; then sudo -u "$JAKO" -H "$@"; else "$@"; fi; }
+	jako ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus \
+		"cd /tmp && TMPDIR=/tmp timeout 90 env -u DISPLAY chrome --headless=new --no-sandbox --disable-gpu --window-size=1440,900 --timeout=20000 --screenshot=zrzut-danaco-nexus-ziko-\$\$.png $(printf %q "$STRONA") >/dev/null 2>&1; cat zrzut-danaco-nexus-ziko-\$\$.png; rm -f zrzut-danaco-nexus-ziko-\$\$.png" \
+		>"$ZRZUT" 2>/dev/null || true
+fi
+if [ -s "$ZRZUT" ]; then
+	cp -f "$ZRZUT" "$CEL/screenshot.png" 2>/dev/null || echo "preview: brak zapisu do $CEL (zrzut pominięty)" >&2
+fi
+exit 0

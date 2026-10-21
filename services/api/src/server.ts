@@ -44,7 +44,7 @@ async function start(): Promise<void> {
   const wss = new WebSocketServer({ server: app.server, path: config.http.wsPath });
   wss.on("connection", (gniazdo: WebSocket) => {
     const sesja = new NexusSesja(gniazdo);
-    gniazdo.on("error-log", (e: unknown) => app.log.error({ e }, "błąd sesji"));
+    gniazdo.on("error-log", (e: unknown) => app.log.error({ err: e }, "błąd sesji"));
     sesja.rozpocznij();
     gniazdo.on("message", (surowe) => {
       let komunikat: KomunikatKlienta;
@@ -53,7 +53,7 @@ async function start(): Promise<void> {
       } catch {
         return;
       }
-      void sesja.obsluz(komunikat).catch((e) => app.log.error({ e }, "obsługa komunikatu"));
+      void sesja.obsluz(komunikat).catch((e) => app.log.error({ err: e }, "obsługa komunikatu"));
     });
     gniazdo.on("close", () => sesja.zamknij());
   });
