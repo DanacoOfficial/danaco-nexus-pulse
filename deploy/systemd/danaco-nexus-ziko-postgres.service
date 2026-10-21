@@ -1,0 +1,37 @@
+[Unit]
+Description=Nexus Ziko — PostgreSQL 18 (konta, sesje, rozmowy) [@STAGE@]
+Documentation=https://github.com/DanacoGroup/danaco-nexus-ziko
+After=network.target
+RequiresMountsFor=/danaco-nexus/danaco-projects
+
+[Service]
+Type=notify
+User=danaco-nexus-ziko-db
+Group=danaco-nexus-ziko
+Environment=PGDATA=@PROJECT_DIR@/environments/@STAGE@/databases/postgresql/data
+Environment=LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
+# Tylko gniazdo uniksowe (bez TCP); klientami są konta usług projektu w grupie danaco-nexus-ziko.
+ExecStart=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin/postgres -D ${PGDATA} \
+    -c listen_addresses= \
+    -c unix_socket_directories=@PROJECT_DIR@/environments/@STAGE@/databases/postgresql/sock \
+    -c unix_socket_group=danaco-nexus-ziko -c unix_socket_permissions=0770 \
+    -c shared_buffers=256MB -c max_connections=100
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGINT
+TimeoutStartSec=300
+TimeoutStopSec=300
+Restart=on-failure
+RestartSec=5
+OOMPolicy=continue
+MemoryHigh=2G
+MemoryMax=3G
+TasksMax=256
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=@PROJECT_DIR@/environments/@STAGE@/databases/postgresql
+
+[Install]
+WantedBy=multi-user.target

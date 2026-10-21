@@ -1,0 +1,81 @@
+#!/bin/bash
+# danaco-nexus-ziko-db — baza PostgreSQL projektu Nexus Ziko na etapie (klaster własny projektu, tylko gniazdo).
+#   init    ETAP --project-dir DIR   initdb klastra (gdy pusty) jako konto danaco-nexus-ziko-db; wymaga root
+#   migrate ETAP --project-dir DIR   rola danaco_nexus_ziko, baza nexus_ziko, migracje z databases/postgresql/migrations
+#                                   (rejestr zastosowanych w tabeli migracje); wymaga działającej jednostki postgres etapu
+# Hasło roli: plik wskazany NEXUS_ZIKO_DB_PASSWORD_FILE (gdy brak — rola bez hasła, dostęp tylko przez gniazdo 0770).
+set -euo pipefail
+
+POLECENIE=${1:-}; ETAP=${2:-}; shift 2 || true
+PROJEKT_DIR=""
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--project-dir) PROJEKT_DIR=${2:?}; shift 2 ;;
+		*) echo "nieznany argument: $1" >&2; exit 2 ;;
+	esac
+done
+[ -n "$ETAP" ] && [ -n "$PROJEKT_DIR" ] || { echo "użycie: $0 init|migrate ETAP --project-dir DIR" >&2; exit 2; }
+
+PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
+export LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
+BAZA_DIR="$PROJEKT_DIR/environments/$ETAP/databases/postgresql"
+PGDATA="$BAZA_DIR/data" SOCK="$BAZA_DIR/sock"
+KONTO_DB=danaco-nexus-ziko-db GRUPA=danaco-nexus-ziko
+ROLA=${NEXUS_ZIKO_DB_USER:-danaco_nexus_ziko} NAZWA=${NEXUS_ZIKO_DB_NAME:-nexus_ziko}
+MIGRACJE_DIR=$(cd "$(dirname "$0")/.." && pwd)/databases/postgresql/migrations
+
+jako_db() { runuser -u "$KONTO_DB" -- "$@"; }
+sql() { jako_db "$PG_BIN/psql" -h "$SOCK" -U "$KONTO_DB" -X -q -v ON_ERROR_STOP=1 "$@"; }
+
+case "$POLECENIE" in
+	init)
+		[ "$(id -u)" = 0 ] || { echo "init: wymaga root" >&2; exit 1; }
+		id "$KONTO_DB" >/dev/null 2>&1 || { echo "init: brak konta systemowego $KONTO_DB (zakłada admin, grupa $GRUPA)" >&2; exit 1; }
+		mkdir -p "$PGDATA" "$SOCK"
+		chown -R "$KONTO_DB:$GRUPA" "$BAZA_DIR"
+		chmod 0750 "$BAZA_DIR" && chmod 0700 "$PGDATA" && chmod 0770 "$SOCK"
+		if [ ! -s "$PGDATA/PG_VERSION" ]; then
+			jako_db "$PG_BIN/initdb" -D "$PGDATA" --locale-provider=icu --icu-locale=pl-PL -E UTF8 \
+				-U "$KONTO_DB" --auth-local=peer --auth-host=reject >"$BAZA_DIR/initdb.log" 2>&1
+			# usługi łączą się rolą aplikacyjną przez gniazdo 0770 (grupa projektu); peer dla konta klastra
+			cat >"$PGDATA/pg_hba.conf" <<HBA
+# Nexus Ziko — dostęp wyłącznie przez gniazdo uniksowe klastra projektu (0770, grupa $GRUPA).
+local   all   $KONTO_DB   peer
+local   $NAZWA   $ROLA   scram-sha-256
+local   $NAZWA   $ROLA   trust
+HBA
+			chown "$KONTO_DB:$GRUPA" "$PGDATA/pg_hba.conf"
+			echo "init: klaster założony w $PGDATA"
+		else
+			echo "init: klaster już istnieje ($PGDATA)"
+		fi
+		;;
+	migrate)
+		[ -S "$SOCK/.s.PGSQL.5432" ] || { echo "migrate: brak gniazda $SOCK — jednostka postgres etapu nie działa" >&2; exit 1; }
+		HASLO=""
+		[ -n "${NEXUS_ZIKO_DB_PASSWORD_FILE:-}" ] && [ -r "$NEXUS_ZIKO_DB_PASSWORD_FILE" ] && HASLO=$(tr -d '\n' <"$NEXUS_ZIKO_DB_PASSWORD_FILE")
+		if [ "$(sql -d postgres -At -c "select 1 from pg_roles where rolname = '$ROLA'")" != 1 ]; then
+			sql -d postgres -c "create role \"$ROLA\" login"
+		fi
+		if [ -n "$HASLO" ]; then
+			sql -d postgres -v haslo="$HASLO" -f - <<'SQL'
+alter role :"rola" password :'haslo';
+SQL
+		fi
+		if [ "$(sql -d postgres -At -c "select 1 from pg_database where datname = '$NAZWA'")" != 1 ]; then
+			sql -d postgres -c "create database \"$NAZWA\" owner \"$ROLA\""
+		fi
+		sql -d "$NAZWA" -c "create table if not exists migracje (nazwa text primary key, zastosowano timestamptz not null default now())"
+		for plik in "$MIGRACJE_DIR"/*.sql; do
+			nazwa=$(basename "$plik")
+			if [ "$(sql -d "$NAZWA" -At -c "select 1 from migracje where nazwa = '$nazwa'")" = 1 ]; then continue; fi
+			sql -d "$NAZWA" -1 -f "$plik"
+			sql -d "$NAZWA" -c "insert into migracje (nazwa) values ('$nazwa')"
+			sql -d "$NAZWA" -c "grant all on all tables in schema public to \"$ROLA\"; grant all on all sequences in schema public to \"$ROLA\""
+			echo "migrate: zastosowano $nazwa"
+		done
+		echo "migrate: baza $NAZWA aktualna"
+		;;
+	*)
+		echo "użycie: $0 init|migrate ETAP --project-dir DIR" >&2; exit 2 ;;
+esac

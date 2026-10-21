@@ -23,7 +23,7 @@ Danaco Official (podgląd `…/previews/danaco-nexus-ziko/index.html`).
 | 1. wersja | — | `<data UTC>-<skrót commita 8>` |
 | 2. budowa | `steps/build` | `pnpm install && pnpm build`; do wydania wynik budowy aplikacji i usług + migracje + zasób twarzy 3D z artefaktu |
 | 3. przełączenie | — | `environments/<etap>/current → releases/<wydanie>`; produkcja dostaje kopię staging z twardymi dowiązaniami |
-| 4. aktywacja | `steps/activate` | jednostki z `systemd/`, `daemon-reload`, restart; na produkcji utrzymanie kopii bazowej i punktów przywracania |
+| 4. aktywacja | `steps/activate` | jednostki z `systemd/`, `daemon-reload`; najpierw baza (`tools/danaco-nexus-ziko-db init`, restart klastra, `migrate`), potem restart usług aplikacji; na produkcji utrzymanie kopii bazowej i punktów przywracania |
 | 5. kontrola | `steps/check` | HTTP 2xx–3xx + wersja z `/api/health`; inaczej powrót do poprzedniego wydania |
 | 6. podgląd (staging) | `steps/preview` | `index.html` + `screenshot.png` strony staging |
 | 7. rejestr | — | wiersz w `environments/rollback/releases.tsv` |
