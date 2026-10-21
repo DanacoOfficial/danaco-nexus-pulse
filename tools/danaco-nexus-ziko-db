@@ -41,7 +41,6 @@ case "$POLECENIE" in
 			cat >"$PGDATA/pg_hba.conf" <<HBA
 # Nexus Ziko — dostęp wyłącznie przez gniazdo uniksowe klastra projektu (0770, grupa $GRUPA).
 local   all   $KONTO_DB   peer
-local   $NAZWA   $ROLA   scram-sha-256
 local   $NAZWA   $ROLA   trust
 HBA
 			chown "$KONTO_DB:$GRUPA" "$PGDATA/pg_hba.conf"
