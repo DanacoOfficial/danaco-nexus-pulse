@@ -1,0 +1,20 @@
+{
+  "name": "@nexus-ziko/accounts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsup src/server.ts --format esm --out-dir dist",
+    "start": "node dist/server.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nexus-ziko/contracts": "workspace:*",
+    "@nexus-ziko/core": "workspace:*",
+    "fastify": "^5.0.0"
+  }
+}

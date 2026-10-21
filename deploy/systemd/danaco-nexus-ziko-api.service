@@ -1,0 +1,31 @@
+[Unit]
+Description=Nexus Ziko — backend czasu rzeczywistego (API, WebSocket) [@STAGE@]
+Documentation=https://github.com/DanacoGroup/danaco-nexus-ziko
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=danaco-nexus-ziko-api
+Group=danaco-nexus-ziko
+WorkingDirectory=@PROJECT_DIR@/environments/@STAGE@/current/services/api
+Environment=NODE_ENV=production
+Environment=NEXUS_ZIKO_STAGE=@STAGE@
+EnvironmentFile=-/etc/danaco/secrets/danaco-nexus-ziko/@STAGE@/service.env
+ExecStart=/usr/bin/node @PROJECT_DIR@/environments/@STAGE@/current/services/api/dist/server.js
+Restart=on-failure
+RestartSec=3
+# Hartowanie
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=@PROJECT_DIR@/environments/@STAGE@/data @PROJECT_DIR@/environments/@STAGE@/logs
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

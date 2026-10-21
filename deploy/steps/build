@@ -1,0 +1,44 @@
+#!/bin/bash
+# deploy/steps/build ŹRÓDŁO WYJŚCIE — budowa wydania projektu danaco-nexus-ziko.
+# ŹRÓDŁO: drzewo commita (git archive); WYJŚCIE: pusty katalog wydania. Do wydania trafia tylko to, co potrzebne
+# do uruchomienia oraz deploy/. Budowa nie pisze poza WYJŚCIE i $TMPDIR; ciężkie zasoby 3D wchodzą jako artefakt
+# z build/ projektu (nie z repozytorium). Krok działa z konta wywołującego (SUDO_USER), nie jako root.
+set -euo pipefail
+ZRODLO=$1 WYJSCIE=$2
+
+# Budowa aplikacji i usług w katalogu źródła (zależności nie trafiają do wydania).
+( cd "$ZRODLO" && corepack enable >/dev/null 2>&1 || true
+  pnpm install --frozen-lockfile
+  pnpm build )
+
+# Aplikacja webowa (Next.js w trybie standalone): tylko wynik budowy.
+mkdir -p "$WYJSCIE/apps/web"
+if [ -d "$ZRODLO/apps/web/.next/standalone" ]; then
+  cp -a "$ZRODLO/apps/web/.next/standalone/." "$WYJSCIE/apps/web/"
+  mkdir -p "$WYJSCIE/apps/web/.next"
+  cp -a "$ZRODLO/apps/web/.next/static" "$WYJSCIE/apps/web/.next/static"
+  [ -d "$ZRODLO/apps/web/public" ] && cp -a "$ZRODLO/apps/web/public" "$WYJSCIE/apps/web/public"
+fi
+
+# Usługi backendu: wynik budowy (dist) + plik package do uruchomienia produkcyjnego.
+for u in api accounts; do
+  if [ -d "$ZRODLO/services/$u/dist" ]; then
+    mkdir -p "$WYJSCIE/services/$u"
+    cp -a "$ZRODLO/services/$u/dist" "$WYJSCIE/services/$u/dist"
+    [ -f "$ZRODLO/services/$u/package.json" ] && cp -a "$ZRODLO/services/$u/package.json" "$WYJSCIE/services/$u/"
+  fi
+done
+
+# Zasób twarzy 3D dołączany z artefaktu budowy projektu (build/face-3d), gdy istnieje.
+if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -d "$DANACO_PROJECT_DIR/build/face-3d/dist" ]; then
+  mkdir -p "$WYJSCIE/apps/web/public/face"
+  cp -a "$DANACO_PROJECT_DIR/build/face-3d/dist/." "$WYJSCIE/apps/web/public/face/"
+fi
+
+# Migracje baz i kontrakty potrzebne w czasie uruchomienia.
+for katalog in databases contracts deploy; do
+  [ -d "$ZRODLO/$katalog" ] && cp -a "$ZRODLO/$katalog" "$WYJSCIE/"
+done
+
+# Wersja widoczna dla usługi (/api/health zwraca ją jako wersja programu).
+printf '%s\n' "${DANACO_RELEASE:?}" >"$WYJSCIE/VERSION"

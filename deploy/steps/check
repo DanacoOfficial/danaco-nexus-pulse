@@ -1,0 +1,20 @@
+#!/bin/bash
+# deploy/steps/check ETAP KATALOG_WYDANIA — kontrola etapu po aktywacji. Kod 0: etap działa z tego wydania; inny kod:
+# silnik wraca do poprzedniego wydania. Kontrola idzie drogą użytkownika (adres usługi) i sprawdza wersję, żeby nie
+# zaliczyć starej instancji, która jeszcze odpowiada.
+set -euo pipefail
+ETAP=$1 WYDANIE=$2
+ADRES=$(sed -n "s/^HEALTH_URL_${ETAP}=//p" "$WYDANIE/deploy/release.conf")
+STRONA=$(sed -n "s/^SITE_URL_${ETAP}=//p" "$WYDANIE/deploy/release.conf")
+for _ in $(seq 12); do
+	if odp=$(curl -fsS --max-time 10 "$ADRES" 2>/dev/null) && printf '%s' "$odp" | grep -q -- "${DANACO_RELEASE:?}"; then
+		break
+	fi
+	odp=""; sleep 5
+done
+[ -n "$odp" ] || { echo "check $ETAP: $ADRES nie zwraca wersji $DANACO_RELEASE" >&2; exit 1; }
+if [ -n "$STRONA" ]; then
+	kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$STRONA" || true)
+	case "$kod" in 2??|3??|401) ;; *) echo "check $ETAP: $STRONA → HTTP ${kod:-brak}" >&2; exit 1 ;; esac
+fi
+echo "check $ETAP: wersja $DANACO_RELEASE odpowiada${STRONA:+, strona $STRONA → $kod}"

@@ -1,0 +1,17 @@
+# packages/voice (@nexus-ziko/voice) — klient audio
+
+## Cel
+Nagrywanie mikrofonu, VAD, strumieniowanie do backendu, analiza wizemów do synchronizacji ust, odtwarzanie strumienia TTS.
+
+## Kto korzysta
+Aplikacja `apps/web`.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `package.json` | manifest pakietu | konto projektu | tak |
+| `README.md` | ten opis | konto projektu | tak |
+| `src/` | kod pakietu (tworzony w fazie F2/F3) | konto projektu | tak |
+
+## Sprzątanie
+Wynik budowy poza repozytorium (`.gitignore`).

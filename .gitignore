@@ -1,0 +1,53 @@
+# .gitignore repozytorium danaco-nexus-ziko (monorepo, konwencja Vercel; wzorzec template-monorepo + reguły projektu).
+
+# Zależności i środowiska języków
+node_modules/
+.pnpm-store/
+.venv/
+.venv-*/
+.danaco-venv/
+__pycache__/
+*.pyc
+/target/
+/vendor/
+
+# Wyniki budowy (miejsce: build/ projektu, poza repozytorium)
+dist/
+/build/
+/out/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Dane, dzienniki i wydania (miejsce: environments/ i build/ projektu)
+/data/
+/logs/
+*.log
+/releases/
+/environments/
+
+# Sekrety (miejsce: /etc/danaco/secrets/danaco-nexus-ziko/); wzory bez wartości wolno śledzić
+.env
+.env.*
+!.env.example
+!.env.przyklad
+_backups_env_*
+*.pem
+*.key
+*.p12
+*.pfx
+id_ed25519*
+id_rsa*
+
+# Narzędzia pracy (nie są częścią projektu)
+.claude/worktrees/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Reguły projektu: zasoby ciężkie 3D/audio idą do build/, nie do repozytorium
+/apps/web/public/face/*.glb
+/apps/web/public/face/*.bin
+/apps/web/public/face/textures/

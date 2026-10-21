@@ -1,0 +1,16 @@
+#!/bin/bash
+# deploy/steps/preview ETAP KATALOG_PODGLĄDU — dodatki podglądu wydania dla Danaco Official. Silnik sam pisze
+# index.html (wersja, commit, zmiany od produkcji, adres staging); ten krok dokłada screenshot.png — zrzut strony
+# startowej staging (przeglądarka bezgłowa jest tylko na danaco-nexus, więc zrzut robi się przez SSH z konta
+# wywołującego, a plik wraca strumieniem). Błąd tego kroku nie zatrzymuje wydania.
+set -euo pipefail
+ETAP=$1 CEL=$2
+STRONA=$(sed -n "s/^SITE_URL_${ETAP}=//p" "${DANACO_RELEASE_DIR:?}/deploy/release.conf")
+[ -n "$STRONA" ] || exit 0
+JAKO=${SUDO_USER:-$(id -un)}
+jako() { if [ "$(id -u)" = 0 ] && [ "$JAKO" != root ]; then sudo -u "$JAKO" -H "$@"; else "$@"; fi; }
+# Program zrzutu pełnej strony ustala się z `describe` (kategoria web/tests) przed pierwszym użyciem i wpisuje tutaj.
+jako ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus \
+	"cd \"\$TMPDIR\" && danaco-page-screenshot --url $(printf %q "$STRONA") --out zrzut-danaco-nexus-ziko.png >/dev/null && cat zrzut-danaco-nexus-ziko.png && rm -f zrzut-danaco-nexus-ziko.png" \
+	>"$CEL/screenshot.png.nowy" || true
+[ -s "$CEL/screenshot.png.nowy" ] && mv -f "$CEL/screenshot.png.nowy" "$CEL/screenshot.png" || rm -f "$CEL/screenshot.png.nowy"

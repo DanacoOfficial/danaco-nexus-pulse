@@ -1,0 +1,21 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@nexus-ziko/contracts": "workspace:*",
+    "@nexus-ziko/ui": "workspace:*",
+    "@nexus-ziko/voice": "workspace:*",
+    "@nexus-ziko/face": "workspace:*"
+  }
+}
