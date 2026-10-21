@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import type { WebSocket } from "ws";
 import type {
+  KodBledu,
   KomunikatKlienta,
   KomunikatSerwera,
   StanAsystenta,
@@ -173,14 +174,10 @@ export class NexusSesja {
     this.wyslij("stan", { stan });
   }
 
-  private blad(kod: Parameters<typeof this.wyslijBlad>[0], opis: string, przyczyna?: unknown): void {
+  private blad(kod: KodBledu, opis: string, przyczyna?: unknown): void {
     if (przyczyna) this.gniazdo.emit("error-log", przyczyna);
-    this.wyslijBlad(kod, opis);
-    this.ustawStan("bezczynny");
-  }
-
-  private wyslijBlad(kod: Extract<KomunikatSerwera, { typ: "blad" }>["dane"]["kod"], opis: string): void {
     this.wyslij("blad", { kod, opis });
+    this.ustawStan("bezczynny");
   }
 
   private wyslij<T extends KomunikatSerwera["typ"]>(

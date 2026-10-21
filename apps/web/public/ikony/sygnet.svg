@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Nexus Ziko">
+  <defs>
+    <linearGradient id="nz-glyf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5df0ff"/>
+      <stop offset="100%" stop-color="#1e6cff"/>
+    </linearGradient>
+    <filter id="nz-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="#05070d"/>
+  <!-- jeden mocny kształt: głowa-węzeł (prosta bryła), czytelna w małej skali -->
+  <path d="M256 120c-72 0-120 50-120 126 0 58 40 92 40 128 0 14-10 18-10 18h180s-10-4-10-18c0-36 40-70 40-128 0-76-48-126-120-126z"
+        fill="url(#nz-glyf)"/>
+  <!-- dwie świecące szczeliny oczu (jeden akcent amber) -->
+  <g fill="#ff7a1a" filter="url(#nz-glow)">
+    <rect x="196" y="236" width="48" height="16" rx="8"/>
+    <rect x="268" y="236" width="48" height="16" rx="8"/>
+  </g>
+</svg>

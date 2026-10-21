@@ -1,0 +1,196 @@
+"use client";
+// Hook rozmowy Nexus Ziko: połączenie WebSocket, maszyna stanów po stronie klienta, tryb głosowy i tekstowy,
+// odtwarzanie mowy i pomiar amplitudy do synchronizacji ust twarzy 3D.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { KomunikatKlienta, KomunikatSerwera, StanAsystenta, ZrodloInternetowe } from "@nexus-ziko/contracts";
+import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
+import { KlientGlosu } from "@nexus-ziko/voice";
+
+export interface WiadomoscRozmowy {
+  rola: "uzytkownik" | "asystent";
+  tresc: string;
+  zrodla?: ZrodloInternetowe[];
+}
+
+interface StanRozmowy {
+  polaczony: boolean;
+  stan: StanAsystenta;
+  slucha: boolean;
+  transkrypcja: string;
+  wiadomosci: WiadomoscRozmowy[];
+  funkcje: { glos: boolean; tekst: boolean; wyszukiwanie: boolean };
+  poziomUstRef: { current: number };
+  startSluchania: () => Promise<void>;
+  zatrzymajSluchanie: () => void;
+  wyslijTekst: (tresc: string) => void;
+  przerwij: () => void;
+}
+
+const API_BASE = process.env.NEXUS_ZIKO_PUBLIC_API_URL ?? "";
+
+function adresWs(wsPath: string): string {
+  if (API_BASE) {
+    return API_BASE.replace(/^http/, "ws").replace(/\/$/, "") + wsPath;
+  }
+  const proto = window.location.protocol === "https:" ? "wss" : "ws";
+  return `${proto}://${window.location.host}${wsPath}`;
+}
+
+export function useRozmowa(): StanRozmowy {
+  const [polaczony, setPolaczony] = useState(false);
+  const [stan, setStan] = useState<StanAsystenta>("bezczynny");
+  const [slucha, setSlucha] = useState(false);
+  const [transkrypcja, setTranskrypcja] = useState("");
+  const [wiadomosci, setWiadomosci] = useState<WiadomoscRozmowy[]>([]);
+  const [funkcje, setFunkcje] = useState({ glos: true, tekst: true, wyszukiwanie: true });
+
+  const ws = useRef<WebSocket | null>(null);
+  const seq = useRef(0);
+  const glos = useRef<KlientGlosu | null>(null);
+  const poziomUstRef = useRef(0);
+  const buforOdpowiedzi = useRef("");
+
+  const wyslij = useCallback(<T extends KomunikatKlienta["typ"]>(typ: T, dane: Extract<KomunikatKlienta, { typ: T }>["dane"]) => {
+    const g = ws.current;
+    if (!g || g.readyState !== WebSocket.OPEN) return;
+    const koperta = { typ, id: crypto.randomUUID(), seq: ++seq.current, ts: Date.now(), dane };
+    g.send(JSON.stringify(koperta));
+  }, []);
+
+  const petlaUst = useCallback(() => {
+    poziomUstRef.current = glos.current?.poziomUst ?? 0;
+    requestAnimationFrame(petlaUst);
+  }, []);
+
+  useEffect(() => {
+    glos.current = new KlientGlosu();
+    const anim = requestAnimationFrame(petlaUst);
+    let zamkniete = false;
+
+    async function polacz(): Promise<void> {
+      try {
+        const odp = await fetch(`${API_BASE}/api/config`);
+        const konfig = (await odp.json()) as { wsPath: string; funkcje: typeof funkcje };
+        setFunkcje(konfig.funkcje);
+        const g = new WebSocket(adresWs(konfig.wsPath));
+        ws.current = g;
+        g.onopen = () => {
+          setPolaczony(true);
+          wyslij("sesja.start", { tryb: "glos", jezyk: "pl-PL" });
+        };
+        g.onclose = () => {
+          setPolaczony(false);
+          if (!zamkniete) setTimeout(() => void polacz(), 2000);
+        };
+        g.onmessage = (ev) => obsluzSerwer(JSON.parse(ev.data as string) as KomunikatSerwera);
+      } catch {
+        if (!zamkniete) setTimeout(() => void polacz(), 2000);
+      }
+    }
+
+    function obsluzSerwer(m: KomunikatSerwera): void {
+      switch (m.typ) {
+        case "sesja.gotowa":
+          if (m.dane.wersjaKontraktu.split(".")[0] !== CONTRACT_VERSION.split(".")[0]) {
+            // niezgodna wersja major — klient i serwer rozjechane
+            setStan("bezczynny");
+          }
+          break;
+        case "stan":
+          setStan(m.dane.stan);
+          break;
+        case "transkrypcja":
+          setTranskrypcja(m.dane.tekst);
+          if (!m.dane.czesciowa) {
+            setWiadomosci((w) => [...w, { rola: "uzytkownik", tresc: m.dane.tekst }]);
+            setTranskrypcja("");
+          }
+          break;
+        case "odpowiedz.fragment":
+          buforOdpowiedzi.current += m.dane.tekst;
+          setWiadomosci((w) => scalOdpowiedz(w, buforOdpowiedzi.current));
+          break;
+        case "odpowiedz.koniec":
+          setWiadomosci((w) => scalOdpowiedz(w, buforOdpowiedzi.current, m.dane.zrodla));
+          buforOdpowiedzi.current = "";
+          break;
+        case "glos.fragment":
+          void glos.current?.odtworz(m.dane.audio);
+          break;
+        case "blad":
+          buforOdpowiedzi.current = "";
+          setStan("bezczynny");
+          break;
+      }
+    }
+
+    void polacz();
+    return () => {
+      zamkniete = true;
+      cancelAnimationFrame(anim);
+      ws.current?.close();
+      glos.current?.zamknij();
+    };
+  }, [petlaUst, wyslij]);
+
+  const startSluchania = useCallback(async () => {
+    if (!glos.current) return;
+    setSlucha(true);
+    await glos.current.nagrywaj({
+      naFragment: (audio) => wyslij("glos.fragment", { audio, ostatni: false }),
+      naKoniec: () => {
+        wyslij("glos.koniec", {});
+        setSlucha(false);
+      },
+    });
+  }, [wyslij]);
+
+  const zatrzymajSluchanie = useCallback(() => {
+    glos.current?.zakonczNagrywanie();
+    setSlucha(false);
+  }, []);
+
+  const wyslijTekst = useCallback(
+    (tresc: string) => {
+      if (!tresc.trim()) return;
+      setWiadomosci((w) => [...w, { rola: "uzytkownik", tresc }]);
+      wyslij("tekst.wiadomosc", { tresc });
+    },
+    [wyslij],
+  );
+
+  const przerwij = useCallback(() => {
+    wyslij("sterowanie.przerwij", {});
+    buforOdpowiedzi.current = "";
+  }, [wyslij]);
+
+  return useMemo(
+    () => ({
+      polaczony,
+      stan,
+      slucha,
+      transkrypcja,
+      wiadomosci,
+      funkcje,
+      poziomUstRef,
+      startSluchania,
+      zatrzymajSluchanie,
+      wyslijTekst,
+      przerwij,
+    }),
+    [polaczony, stan, slucha, transkrypcja, wiadomosci, funkcje, startSluchania, zatrzymajSluchanie, wyslijTekst, przerwij],
+  );
+}
+
+function scalOdpowiedz(
+  wiadomosci: WiadomoscRozmowy[],
+  tresc: string,
+  zrodla?: ZrodloInternetowe[],
+): WiadomoscRozmowy[] {
+  const ostatnia = wiadomosci[wiadomosci.length - 1];
+  if (ostatnia && ostatnia.rola === "asystent") {
+    const kopia = wiadomosci.slice(0, -1);
+    return [...kopia, { rola: "asystent", tresc, ...(zrodla ? { zrodla } : {}) }];
+  }
+  return [...wiadomosci, { rola: "asystent", tresc, ...(zrodla ? { zrodla } : {}) }];
+}

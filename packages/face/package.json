@@ -12,6 +12,18 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@nexus-ziko/contracts": "workspace:*"
+    "@nexus-ziko/contracts": "workspace:*",
+    "@nexus-ziko/ui": "workspace:*",
+    "three": "^0.169.0"
+  },
+  "peerDependencies": {
+    "@react-three/drei": "^9.114.0",
+    "@react-three/fiber": "^8.17.8",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.5",
+    "@types/three": "^0.169.0",
+    "typescript": "^5.6.2"
   }
 }
