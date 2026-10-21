@@ -8,12 +8,12 @@ Wants=network-online.target
 Type=simple
 User=danaco-nexus-ziko-web
 Group=danaco-nexus-ziko
-WorkingDirectory=@PROJECT_DIR@/environments/@STAGE@/current/apps/web
+WorkingDirectory=@PROJECT_DIR@/environments/@STAGE@/current/apps/web/apps/web
 Environment=NODE_ENV=production
 Environment=NEXUS_ZIKO_STAGE=@STAGE@
 Environment=HOSTNAME=127.0.0.1
 EnvironmentFile=-/etc/danaco/secrets/danaco-nexus-ziko/@STAGE@/web.env
-ExecStart=/usr/bin/node @PROJECT_DIR@/environments/@STAGE@/current/apps/web/server.js
+ExecStart=/usr/bin/node @PROJECT_DIR@/environments/@STAGE@/current/apps/web/apps/web/server.js
 Restart=on-failure
 RestartSec=3
 # Hartowanie

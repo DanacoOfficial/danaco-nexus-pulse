@@ -25,32 +25,35 @@ fi
   pnpm install --frozen-lockfile
   pnpm build )
 
-# Aplikacja webowa (Next.js w trybie standalone): tylko wynik budowy.
+# Aplikacja webowa (Next.js w trybie standalone): korzeń standalone w apps/web, program w apps/web/apps/web/server.js
+# (układ monorepo: node_modules w korzeniu, aplikacja w podkatalogu; tak wskazują jednostki danaco-nexus-ziko-web*).
+WEB_APP="$WYJSCIE/apps/web/apps/web"
 mkdir -p "$WYJSCIE/apps/web"
 if [ -d "$ZRODLO/apps/web/.next/standalone" ]; then
   cp -a "$ZRODLO/apps/web/.next/standalone/." "$WYJSCIE/apps/web/"
-  mkdir -p "$WYJSCIE/apps/web/.next"
-  cp -a "$ZRODLO/apps/web/.next/static" "$WYJSCIE/apps/web/.next/static"
-  [ -d "$ZRODLO/apps/web/public" ] && cp -a "$ZRODLO/apps/web/public" "$WYJSCIE/apps/web/public"
+  [ -f "$WEB_APP/server.js" ] || { echo "build: brak $WEB_APP/server.js w wyniku standalone" >&2; exit 1; }
+  mkdir -p "$WEB_APP/.next"
+  cp -a "$ZRODLO/apps/web/.next/static" "$WEB_APP/.next/static"
+  [ -d "$ZRODLO/apps/web/public" ] && cp -a "$ZRODLO/apps/web/public" "$WEB_APP/public"
 fi
 
-# Usługi backendu: wynik budowy (dist) + plik package do uruchomienia produkcyjnego.
+# Usługi backendu: pnpm deploy --prod składa katalog samowystarczalny (dist + zależności produkcyjne w node_modules);
+# pakiety workspace (@nexus-ziko/core, contracts) są wbudowane w dist przez tsup (tsup.config.ts usługi).
 for u in api accounts; do
   if [ -d "$ZRODLO/services/$u/dist" ]; then
-    mkdir -p "$WYJSCIE/services/$u"
-    cp -a "$ZRODLO/services/$u/dist" "$WYJSCIE/services/$u/dist"
-    [ -f "$ZRODLO/services/$u/package.json" ] && cp -a "$ZRODLO/services/$u/package.json" "$WYJSCIE/services/$u/"
+    ( cd "$ZRODLO" && pnpm --filter "@nexus-ziko/$u" deploy --prod "$WYJSCIE/services/$u" )
+    [ -f "$WYJSCIE/services/$u/dist/server.js" ] || { echo "build: brak dist/server.js usługi $u po pnpm deploy" >&2; exit 1; }
   fi
 done
 
 # Zasób twarzy 3D dołączany z artefaktu budowy projektu (build/face-3d), gdy istnieje.
 if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -d "$DANACO_PROJECT_DIR/build/face-3d/dist" ]; then
-  mkdir -p "$WYJSCIE/apps/web/public/face"
-  cp -a "$DANACO_PROJECT_DIR/build/face-3d/dist/." "$WYJSCIE/apps/web/public/face/"
+  mkdir -p "$WEB_APP/public/face"
+  cp -a "$DANACO_PROJECT_DIR/build/face-3d/dist/." "$WEB_APP/public/face/"
 fi
 
 # Migracje baz i kontrakty potrzebne w czasie uruchomienia.
-for katalog in databases contracts deploy; do
+for katalog in databases contracts deploy tools; do
   [ -d "$ZRODLO/$katalog" ] && cp -a "$ZRODLO/$katalog" "$WYJSCIE/"
 done
 
