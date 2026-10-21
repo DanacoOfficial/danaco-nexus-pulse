@@ -27,12 +27,20 @@ function naGatewayFormat(wiadomosci: Wiadomosc[]): unknown {
       messages: [{ role: "system", content: system }, ...konwersacja],
     };
   }
-  // anthropic-messages (domyślny)
+  // anthropic-messages (domyślny). Przedrostek systemowy (NEXUS_ZIKO_MODEL_SYSTEM_PREFIX) to osobny blok przed
+  // promptem produktu — brama Danaco przekazuje żądania w kształcie klienta Code CLI, a dostawca rozpoznaje ten kształt
+  // po pierwszym bloku systemowym; pusty przedrostek = zwykły prompt tekstowy.
+  const przedrostek = process.env.NEXUS_ZIKO_MODEL_SYSTEM_PREFIX ?? "";
   return {
     model: config.model.nazwa || undefined,
     stream: true,
     max_tokens: config.model.maxTokens,
-    system,
+    system: przedrostek
+      ? [
+          { type: "text", text: przedrostek },
+          { type: "text", text: system },
+        ]
+      : system,
     messages: konwersacja,
   };
 }
