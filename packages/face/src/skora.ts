@@ -91,7 +91,7 @@ export const skoraFragment = /* glsl */ `
     float maska = 0.45 + 0.55 * fresnel + 0.45 * dif;
     float siec = (gr1 * puls1 * 0.9 + gr2 * puls2 * 0.12) * maska;
     // węzły sieci: małe jasne punkty w środkach komórek (bloom robi z nich iskry)
-    float wezel = (1.0 - smoothstep(0.0, 0.06, w1.x)) * (0.5 + 0.5 * puls1) * (0.6 + 0.4 * dif);
+    float wezel = (1.0 - smoothstep(0.0, 0.035, w1.x)) * (0.5 + 0.5 * puls1) * (0.6 + 0.4 * dif) * 0.55;
 
     // skan: wąski pas światła przesuwający się z dołu do góry
     float skan = exp(-pow((fract(uCzas * 0.09) * 3.2 - 1.4 - vP.y) * 14.0, 2.0)) * 0.1;
