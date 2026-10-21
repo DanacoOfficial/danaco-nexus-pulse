@@ -1,18 +1,29 @@
-/* @nexus-ziko/ui — zmienne CSS identyfikacji wizualnej (odwzorowanie tokens.ts). Importowane globalnie w apps/web.
-   Kierunek: kinowa czerń jako tło, dominanta cyan + jeden akcent amber, twarz jako jedyny bohater, powściągliwość. */
+/* @nexus-ziko/ui — zmienne CSS identyfikacji (odwzorowanie tokens.ts). Importowane globalnie w apps/web.
+   Rodzina Danaco Nexus: neutralne i akcent Iris wspólne; paleta własna Ziko (Grafit-cyjan) w sygnaturze stanów. */
 :root {
-  --nexus-void: #05070d;
-  --nexus-abyss: #0a1120;
-  --nexus-cyan: #36e6ff;
-  --nexus-blue: #1e6cff;
-  --nexus-amber: #ff7a1a;
-  --nexus-ember: #ff3b2f;
-  --nexus-ice: #e6f4ff;
-  --nexus-mist: #8fa6c4;
-  --nexus-ok: #38e8a0;
+  --nexus-void: #0d0f17;
+  --nexus-abyss: #191b25;
+  --nexus-line: #292c37;
+  --nexus-ice: #f9fafe;
+  --nexus-mist: #9a9ea9;
 
-  --nexus-font-display: "Space Grotesk", "Orbitron", system-ui, sans-serif;
-  --nexus-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --nexus-iris: #7b5cff;
+  --nexus-iris-fill: #754df7;
+
+  --nexus-lod: #7fefff;
+  --nexus-cyan: #3fb6c9;
+  --nexus-stal: #3c5a66;
+  --nexus-antracyt: #141b22;
+
+  --nexus-ok: #44c384;
+  --nexus-ostrzezenie: #df9728;
+  --nexus-blad: #fe758b;
+
+  /* gradient znaku — wyłącznie znak, ikona, ekran startowy */
+  --nexus-gradient-znaku: linear-gradient(135deg, #7fefff 0%, #3fb6c9 32%, #3c5a66 66%, #141b22 100%);
+
+  --nexus-font-display: "Figtree", system-ui, sans-serif;
+  --nexus-font-sans: "Figtree", "Inter", system-ui, sans-serif;
   --nexus-font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --nexus-space-xs: 4px;
@@ -31,9 +42,9 @@
   --nexus-time-mid: 300ms;
   --nexus-time-slow: 600ms;
 
-  /* kolor i siła sygnatury świetlnej bieżącego stanu rozmowy — ustawiane dynamicznie przez aplikację */
+  /* sygnatura świetlna bieżącego stanu rozmowy — ustawiana dynamicznie przez aplikację */
   --nexus-state-color: var(--nexus-cyan);
-  --nexus-state-intensity: 0.35;
+  --nexus-state-intensity: 0.3;
 }
 
 * {

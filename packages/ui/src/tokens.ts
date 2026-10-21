@@ -1,31 +1,50 @@
-// @nexus-ziko/ui — tokeny projektowe (jedno źródło wartości identyfikacji wizualnej; księga marki docs/marka).
-// Używane przez aplikację (apps/web) i komponenty; wartości odwzorowane też w tokens.css jako zmienne CSS.
+// @nexus-ziko/ui — tokeny projektowe (jedno źródło wartości identyfikacji; księga marki docs/marka).
+// Ziko jest produktem w rodzinie Danaco Nexus: neutralne i akcent Iris wspólne z rodziną, gradient własny
+// Grafit-cyjan tylko w znaku, ikonie i ekranie startowym (dyscyplina użycia jak w rodzinie).
 
 export const kolory = {
-  void: "#05070D",
-  abyss: "#0A1120",
-  cyan: "#36E6FF",
-  blue: "#1E6CFF",
-  amber: "#FF7A1A",
-  ember: "#FF3B2F",
-  ice: "#E6F4FF",
-  mist: "#8FA6C4",
-  ok: "#38E8A0",
+  // neutralne rodziny (granatowo-grafitowe)
+  app: "#0D0F17",
+  side: "#191B25",
+  raised: "#191B25",
+  line: "#292C37",
+  fg: "#F9FAFE",
+  muted: "#C8CCD6",
+  subtle: "#9A9EA9",
+  // akcent rodziny
+  iris: "#7B5CFF",
+  irisFill: "#754DF7",
+  // paleta własna Ziko (Grafit-cyjan) — sygnatura głosu i stanów
+  lod: "#7FEFFF",
+  cyjan: "#3FB6C9",
+  stal: "#3C5A66",
+  antracyt: "#141B22",
+  ok: "#44C384",
+  ostrzezenie: "#DF9728",
+  blad: "#FE758B",
 } as const;
 
 export type NazwaKoloru = keyof typeof kolory;
 
+/** Gradient znaku (135°), wyłącznie znak, ikona, ekran startowy. */
+export const gradientZnaku = [
+  { pozycja: 0, kolor: kolory.lod },
+  { pozycja: 0.32, kolor: kolory.cyjan },
+  { pozycja: 0.66, kolor: kolory.stal },
+  { pozycja: 1, kolor: kolory.antracyt },
+] as const;
+
 /** Stany rozmowy i ich sygnatura świetlna (spójne z kontraktem StanAsystenta). */
 export const stanySwiatla = {
-  bezczynny: { kolor: kolory.cyan, intensywnosc: 0.35, puls: 0.2 },
-  nasluch: { kolor: kolory.cyan, intensywnosc: 0.7, puls: 0.8 },
-  myslenie: { kolor: kolory.blue, intensywnosc: 0.8, puls: 1.4 },
-  mowa: { kolor: kolory.amber, intensywnosc: 1.0, puls: 3.0 },
+  bezczynny: { kolor: kolory.cyjan, intensywnosc: 0.3, puls: 0.2 },
+  nasluch: { kolor: kolory.lod, intensywnosc: 0.7, puls: 0.8 },
+  myslenie: { kolor: kolory.iris, intensywnosc: 0.8, puls: 1.4 },
+  mowa: { kolor: kolory.lod, intensywnosc: 1.0, puls: 3.0 },
 } as const;
 
 export const typografia = {
-  display: "'Space Grotesk', 'Orbitron', system-ui, sans-serif",
-  sans: "'Inter', system-ui, -apple-system, sans-serif",
+  display: "'Figtree', system-ui, sans-serif",
+  sans: "'Figtree', 'Inter', system-ui, sans-serif",
   mono: "'JetBrains Mono', ui-monospace, monospace",
 } as const;
 
@@ -33,4 +52,6 @@ export const odstepy = { xs: 4, sm: 8, md: 16, lg: 24, xl: 40, xxl: 64 } as cons
 export const promienie = { sm: 6, md: 12, lg: 20, pelny: 9999 } as const;
 export const czasy = { szybko: 150, srednio: 300, wolno: 600 } as const;
 
-export const tokeny = { kolory, stanySwiatla, typografia, odstepy, promienie, czasy } as const;
+export const haslo = "Nexus, powiedz mi…" as const;
+
+export const tokeny = { kolory, gradientZnaku, stanySwiatla, typografia, odstepy, promienie, czasy, haslo } as const;

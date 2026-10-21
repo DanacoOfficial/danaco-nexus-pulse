@@ -1,90 +1,73 @@
-# Nexus Ziko — księga marki i identyfikacji
+# Nexus Ziko — księga marki i znaku (produkt w rodzinie Danaco Nexus)
 
 | | |
 |---|---|
-| Produkt | Nexus Ziko — głosowy asystent AI |
-| Rodzaj | Księga marki, identyfikacja wizualna, pozycjonowanie |
-| Wersja | 1.0 |
+| Produkt | Nexus Ziko — głosowy asystent AI z żywą twarzą |
+| Rodzaj | Księga marki: pozycjonowanie, znak w rodzinie, paleta, typografia, ton |
+| Wersja | 1.0 (znak zatwierdzony przez Danaco Official 2026-10-21) |
 | Data | 2026-10-21 |
 | Autor | Danaco Agent |
 
 ## 1. Istota marki
-Nexus Ziko to żywy, głosowy asystent sztucznej inteligencji o twarzy — animowana twarz 3D, która patrzy, słucha,
-myśli i mówi. Przekaz jest prosty i oryginalny zarazem: nie okno czatu, lecz obecność, z którą się rozmawia.
-Można zapytać ją dosłownie o wszystko — odpowie, poradzi, sprawdzi w sieci, wyszuka, pomoże w pracy, szkole i
-obowiązkach, i porozmawia o każdej porze.
+Nexus Ziko to Twoja AI, która ma twarz i głos: animowana twarz 3D patrzy, słucha, myśli i mówi w czasie
+rzeczywistym. Nie okno czatu, lecz obecność, z którą się rozmawia. Pytaj o co chcesz — odpowie, poradzi, sprawdzi
+w sieci, pomoże w pracy i w domu. Hasło: **„Nexus, powiedz mi…"**; wywołanie: „Hej Nexus".
 
-## 2. Pozycjonowanie
-- **Kategoria:** osobisty asystent głosowy z twarzą AI, dostępny w przeglądarce i na telefonie (PWA).
-- **Dla kogo:** każdy, kto woli zapytać głosem niż pisać — w pracy, szkole, w domu, w drodze.
-- **Problem:** klasyczne asystenty są bezosobowe, wolne albo ograniczone tematycznie.
-- **Obietnica:** natychmiastowa, żywa rozmowa z asystentem, który rozumie, sprawdza w internecie i nie ucieka od
-  tematów.
-- **Wyróżnik:** twarz. Rozpoznawalna, animowana postać AI i jeden charakterystyczny męski głos budują relację i
-  pamięć marki — tego nie daje pole tekstowe.
+## 2. Miejsce w rodzinie Danaco Nexus
+Ziko dziedziczy gramatykę rodziny (znak macierzysty Danaco Nexus, rodzeństwo Nexus One): kafel-superelipsa
+n = 4,6, biały glif jedną linią o grubości 12 j. z zakończeniami półkolistymi, blask 30% z lewego górnego rogu,
+gradient 135°, punkt rodziny **„Twoja AI"**, logotyp Figtree („nexus" Medium + nazwa produktu Bold). Zmienne
+własne: glif z idei produktu, własny gradient, nazwa.
 
-## 3. Osobowość i ton
-- **Archetyp:** Mędrzec z rysem Twórcy — spokojny, kompetentny, czujny, bez protekcjonalności.
-- **Głos marki:** męski, niski, wyraźny, pewny, ciepły w tonie, szybki w reakcji. Jeden głos = sygnatura dźwiękowa.
-- **Ton wypowiedzi:** rzeczowy, konkretny, pomocny; krótkie zdania w mowie; bez żargonu, gdy nie trzeba.
-- **Zasada „bez tematów tabu":** odpowiada na każde pytanie w sposób odpowiedzialny — nie moralizuje i nie ucieka,
-  ale nie udziela porad groźnych dla życia, zdrowia ani prawa.
+## 3. Znak „Spojrzenie"
+**Idea (jedno zdanie):** litera „z" zakreślona wokół Twojej AI — kropka w samym środku rozmowy patrzy na Ciebie
+i mówi. Rodzic: łuk wokół AI („Twoja AI pod Twoim dachem"); Ziko: „z" wokół AI („Twoja AI w środku rozmowy").
 
-## 4. Nazwa i hasła
-- **Nazwa:** „Nexus Ziko". „Nexus" — węzeł, punkt połączenia wiedzy; „Ziko" — krótka, dźwięczna, osobowa końcówka,
-  łatwa do wywołania głosem („Hej Ziko", „Hej Nexus").
-- **Hasła wiodące:**
-  - „Nexus, powiedz mi…"
-  - „Hej Nexus"
-  - „Pytaj o co chcesz — nie ma tematów tabu."
-- **Mikrokopia (przykłady):** „Słucham." · „Już sprawdzam w sieci…" · „Mów śmiało." · „Powiedz, czego potrzebujesz."
-
-## 5. Znak
-Znakiem marki jest **twarz** — stylizowana, męska głowa sztucznej inteligencji: półprzezroczysta „szklana" skóra,
-pod nią świetlne obwody i siatka neuronowa, świecące oczy. W zastosowaniach małych (favicon, ikona PWA) znak
-redukuje się do **sygnetu**: zarys głowy z dwoma świecącymi oczami i węzłem sieci między nimi. Znak żyje — jego
-elementy świetlne pulsują zależnie od stanu rozmowy.
-
-## 6. Kolorystyka
-Paleta czerpie z wzorów referencyjnych: zimny błękit jako baza, ciepły amber jako akcent życia i uwagi.
-
-| Rola | Nazwa | HEX |
+| Element | Forma | Znaczenie |
 |---|---|---|
-| Tło główne (głęboka noc danych) | `nexus-void` | `#05070D` |
-| Tło panelu | `nexus-abyss` | `#0A1120` |
-| Błękit podstawowy (cyan AI) | `nexus-cyan` | `#36E6FF` |
-| Błękit głęboki | `nexus-blue` | `#1E6CFF` |
-| Akcent — bursztyn/pomarańcz (oczy, uwaga) | `nexus-amber` | `#FF7A1A` |
-| Akcent — żar (alarm, mowa) | `nexus-ember` | `#FF3B2F` |
-| Tekst podstawowy | `nexus-ice` | `#E6F4FF` |
-| Tekst drugorzędny | `nexus-mist` | `#8FA6C4` |
-| Powodzenie | `nexus-ok` | `#38E8A0` |
+| litera „z" | górna kreska, przekątna przerwana, dolna kreska; linia 12 j. | rozmowa: Ty → przez środek → odpowiedź; skrót nazwy |
+| kropka | r 7,5 j. w środku kafla; przekątna przerwana w odstępie 15 j. od środka | Twoja AI — patrzy, słucha, mówi |
+| kafel | superelipsa n = 4,6, 84 j. w siatce 96 | ikona aplikacji od pierwszego dnia |
+| gradient | Grafit-cyjan 135° | zimny, techniczny głos AI — odrębny od ciepła rodzica i teal One |
 
-Dominanta błękit/cyan (ok. 70%), akcent amber/ember (ok. 20%), neutralne (ok. 10%).
+Konstrukcja (siatka 96, środek 0;0): kreski na y = ±19, x od −18 do 18; przekątna od (18; −19) do (−18; 19),
+przerwana symetrycznie 15 j. od środka; kropka (0; 0) r 7,5. Favicon 32/16 px to osobne rysunki (16 px: przekątna
+ciągła, kropka z pierścieniem-wycięciem). Źródło prawdy geometrii: `docs/marka/znak/generuj.py`.
 
-## 7. Typografia
-- **Nagłówki / marka:** krój bezszeryfowy o technicznym, geometrycznym charakterze (np. „Space Grotesk" / „Orbitron"
-  dla logotypu). Zmienna: `--nexus-font-display`.
-- **Interfejs i tekst:** czytelny groteskowy UI font (np. „Inter"). Zmienna: `--nexus-font-sans`.
-- **Dane / kod:** monospace („JetBrains Mono"). Zmienna: `--nexus-font-mono`.
-
-## 8. Sygnatura świetlna stanów (wspólna dla twarzy i UI)
-Stany rozmowy sterują świeceniem (oczy, obwody, siatka, pasek stanu):
-
-| Stan | Zachowanie światła | Kolor wiodący |
+## 4. Paleta
+| Nazwa | HEX | Rola |
 |---|---|---|
-| `bezczynny` | wolny, miękki oddech (puls ~0,2 Hz) | `nexus-cyan` przygaszony |
-| `nasluch` | jaśniejszy, lekkie drżenie reagujące na głos użytkownika | `nexus-cyan` |
-| `myslenie` | wędrujące impulsy po siatce neuronowej | `nexus-blue` + `nexus-amber` iskry |
-| `mowa` | pulsowanie zsynchronizowane z amplitudą mowy; usta w ruchu | `nexus-amber` |
+| Lód | `#7FEFFF` | przystanek 1 gradientu; sygnatura „nasłuch" i „mowa" |
+| Cyjan | `#3FB6C9` | przystanek 2; sygnatura „bezczynny" |
+| Stal | `#3C5A66` | przystanek 3 |
+| Antracyt | `#141B22` | przystanek 4 (noc) |
+| Iris (rodzina) | `#7B5CFF` | akcent interfejsu; sygnatura „myślenie" |
+| Neutralne rodziny | `#0D0F17` … `#F9FAFE` | tła i tekst (tokeny Danaco Nexus) |
+Dyscyplina: gradient wyłącznie w znaku, ikonie i ekranie startowym; w interfejsie jeden akcent (Iris) i
+sygnatura świetlna stanów (Lód/Cyjan).
 
-## 9. Model sprzedażowy (szkic)
-- **Darmowy:** rozmowa głosowa i tekstowa z dziennym limitem, bez konta albo z kontem.
-- **Konto Nexus:** historia rozmów, pamięć, wyższe limity, instalacja PWA, synchronizacja.
-- **Plan Pro (docelowo):** priorytet, dłuższe rozmowy, dodatkowe narzędzia internetowe.
-- **Kanały:** strona produktu (`nexus-ziko.com`), PWA w telefonie, materiały wideo z żywą twarzą jako główny nośnik.
+## 5. Typografia
+Figtree (jak w rodzinie): logotyp „nexus" 500 + „ziko" 700, letter-spacing −2,5%; hasło 500 z +2%.
+Interfejs: Figtree (zapas Inter); dane: JetBrains Mono.
 
-## Podsumowanie dla budowy (F2/F3)
-Marka dostarcza: paletę i typografię → tokeny projektowe (`packages/ui`), sygnaturę świetlną stanów → sterowanie
-twarzą 3D i UI, ton i mikrokopię → teksty interfejsu i persona głosu (męski, jeden głos Chirp 3 HD), model kont →
-`services/accounts` i plany.
+## 6. Ton i osobowość
+Męski, niski, wyraźny głos; rzeczowy, konkretny, pomocny; forma „Ty"; agent mówi w 1. osobie czasu
+teraźniejszego, bez rodzaju w czasie przeszłym (jak rodzina). „Bez tematów tabu" = odpowiada na każde pytanie
+odpowiedzialnie; bez porad groźnych dla życia, zdrowia i prawa. Bez wykrzykników i emoji.
+
+## 7. Sygnatura świetlna stanów (twarz 3D i interfejs)
+| Stan | Światło | Kolor |
+|---|---|---|
+| `bezczynny` | wolny oddech | Cyjan, 30% |
+| `nasluch` | jaśniej, reaguje na głos | Lód, 70% |
+| `myslenie` | impulsy po siatce | Iris, 80% |
+| `mowa` | puls z amplitudą mowy | Lód, 100% |
+
+## 8. Decyzje Danaco Official (2026-10-21)
+Znak „Spojrzenie" (wariant W3) — wybrany po dwóch matrycach kierunków; „Dialog" (kropka kończy odpowiedź) w
+rezerwie. Paleta Grafit-cyjan — wybrana spośród Stal lodowa / Jadeit / Grafit-cyjan po odrzuceniu palet zbyt
+bliskich rodzinie. Hasło „Nexus, powiedz mi…".
+
+## Podsumowanie dla budowy
+Tokeny: `packages/ui/src/tokens.ts` i `tokens.css`; znak i ikony: `apps/web/public/brand`, `apps/web/public/ikony`
+(generowane z `docs/marka/znak/generuj.py`); ekran wejścia i stany twarzy biorą kolory z `stanySwiatla`.

@@ -47,13 +47,21 @@ body {
 }
 
 .nexus-marka {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nexus-space-sm);
   font-family: var(--nexus-font-display);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-size: 1.15rem;
+  color: var(--nexus-mist);
+}
+.nexus-marka img {
+  border-radius: 8px;
 }
 .nexus-marka b {
-  color: var(--nexus-cyan);
+  color: var(--nexus-ice);
+  font-weight: 700;
 }
 
 .nexus-stan-znacznik {
@@ -185,7 +193,7 @@ body {
 }
 .nexus-bania[data-rola="uzytkownik"] {
   align-self: flex-end;
-  background: color-mix(in srgb, var(--nexus-blue) 20%, var(--nexus-abyss));
+  background: color-mix(in srgb, var(--nexus-iris) 20%, var(--nexus-abyss));
 }
 .nexus-bania[data-rola="asystent"] {
   align-self: flex-start;
@@ -228,36 +236,38 @@ a.nexus-konto:hover {
   opacity: 0;
   pointer-events: none;
 }
-.nexus-wejscie-rdzen {
-  width: 120px;
-  height: 120px;
-  border-radius: var(--nexus-radius-pelny);
-  background: radial-gradient(circle, var(--nexus-cyan), transparent 60%);
-  box-shadow: 0 0 80px 10px color-mix(in srgb, var(--nexus-cyan) 40%, transparent);
-  animation: nexus-budzenie 2.4s ease-in-out infinite;
+.nexus-wejscie-znak {
+  width: 128px;
+  height: 128px;
+  border-radius: 30px;
+  box-shadow: 0 0 80px 10px color-mix(in srgb, var(--nexus-cyan) 35%, transparent);
+  animation: nexus-oddech 2.4s ease-in-out infinite;
 }
 .nexus-wejscie-marka {
   font-family: var(--nexus-font-display);
-  font-size: 2rem;
-  letter-spacing: 0.08em;
+  font-size: 2.2rem;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: var(--nexus-mist);
 }
 .nexus-wejscie-marka b {
-  color: var(--nexus-cyan);
+  color: var(--nexus-ice);
+  font-weight: 700;
 }
 .nexus-wejscie-haslo {
   color: var(--nexus-mist);
-  font-family: var(--nexus-font-mono);
-  letter-spacing: 0.1em;
+  font-family: var(--nexus-font-sans);
+  letter-spacing: 0.02em;
 }
-@keyframes nexus-budzenie {
+@keyframes nexus-oddech {
   0%,
   100% {
-    transform: scale(0.85);
-    opacity: 0.7;
+    transform: scale(0.96);
+    box-shadow: 0 0 60px 6px color-mix(in srgb, var(--nexus-cyan) 25%, transparent);
   }
   50% {
-    transform: scale(1.1);
-    opacity: 1;
+    transform: scale(1.02);
+    box-shadow: 0 0 90px 14px color-mix(in srgb, var(--nexus-lod) 40%, transparent);
   }
 }
 
@@ -318,7 +328,7 @@ a.nexus-konto:hover {
   color: var(--nexus-mist);
 }
 .nexus-blad {
-  color: var(--nexus-ember);
+  color: var(--nexus-blad);
   font-size: 0.88rem;
   margin: 0;
 }

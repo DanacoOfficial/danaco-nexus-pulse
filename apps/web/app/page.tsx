@@ -15,7 +15,7 @@ const ETYKIETY: Record<StanAsystenta, string> = {
   mowa: "Mówię…",
 };
 
-const PODPOWIEDZI = ['„Nexus, powiedz mi…"', '„Hej Nexus"', "Pytaj o co chcesz — nie ma tematów tabu."];
+const PODPOWIEDZI = ["Nexus, powiedz mi…", "Hej Nexus", "Pytaj o co chcesz."];
 
 export default function Strona(): JSX.Element {
   const r = useRozmowa();
@@ -65,7 +65,8 @@ export default function Strona(): JSX.Element {
       <div className="nexus-powloka">
         <header className="nexus-gora">
           <div className="nexus-marka">
-            Nexus <b>Ziko</b>
+            <img src="/ikony/sygnet.svg" alt="" width={28} height={28} />
+            nexus <b>ziko</b>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--nexus-space-lg)" }}>
             <span className="nexus-stan-znacznik">
