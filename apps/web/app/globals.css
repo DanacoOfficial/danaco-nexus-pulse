@@ -184,9 +184,12 @@ body {
 }
 
 /* zwój rozmowy (tryb tekstowy) */
+/* rozmowa nie zasłania twarzy: niski pas nad polem tekstu, starsze wpisy wygaszane ku górze */
 .nexus-rozmowa {
   width: min(680px, 92vw);
-  max-height: 42dvh;
+  max-height: 20dvh;
+  font-size: 0.92rem;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28%);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -205,7 +208,8 @@ body {
 }
 .nexus-bania[data-rola="asystent"] {
   align-self: flex-start;
-  background: var(--nexus-abyss);
+  background: color-mix(in srgb, var(--nexus-abyss) 72%, transparent);
+  backdrop-filter: blur(6px);
   border: 1px solid color-mix(in srgb, var(--nexus-cyan) 22%, transparent);
 }
 .nexus-zrodla {
