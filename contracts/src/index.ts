@@ -1,8 +1,12 @@
 // Kontrakt komunikatów Nexus Ziko — jedno źródło prawdy typów klient↔serwer (WebSocket) oraz API.
 // Zmiana typu danych, komunikatu albo kodu błędu zaczyna się tutaj; klient i serwer importują z tego pakietu.
 
-/** Wersja kontraktu; klient i serwer odrzucają niezgodną wersję major. */
-export const CONTRACT_VERSION = "1.0.0" as const;
+/**
+ * Wersja kontraktu; klient i serwer odrzucają niezgodną wersję major.
+ * 1.1.0: `glos.fragment` (serwer) niesie tekst zdania do synchronizacji ust; klient zgłasza koniec odtwarzania
+ * komunikatem `glos.odtworzono` (stan „mowa” trwa do końca odtwarzania, nie do wysłania ostatniego fragmentu).
+ */
+export const CONTRACT_VERSION = "1.1.0" as const;
 
 /** Tryby rozmowy. */
 export type TrybRozmowy = "glos" | "tekst";
@@ -48,7 +52,18 @@ export type KomunikatKlienta =
   | Koperta<"glos.koniec", Record<string, never>>
   | Koperta<"tekst.wiadomosc", { tresc: string }>
   | Koperta<"sterowanie.przerwij", Record<string, never>> // barge-in
+  // klient skończył odtwarzać całą mowę tury (wszystkie glos.fragment) — serwer przechodzi z „mowa” do „bezczynny”
+  | Koperta<"glos.odtworzono", Record<string, never>>
   | Koperta<"sesja.ack", { seq: number }>;
+
+/** Fragment mowy asystenta (TTS): jedno zdanie audio i jego tekst (wizemy ust liczone po stronie klienta). */
+export interface FragmentGlosu {
+  /** audio base64 (OGG/Opus) */
+  audio: string;
+  probkowanie: number;
+  /** tekst zdania wypowiedzianego w tym fragmencie (lip-sync z tekstu; czas = długość audio) */
+  tekst?: string;
+}
 
 // --- Serwer → klient ---
 
@@ -64,7 +79,7 @@ export type KomunikatSerwera =
   | Koperta<"transkrypcja", { tekst: string; czesciowa: boolean }> // STT na żywo
   | Koperta<"odpowiedz.fragment", { tekst: string }> // strumień tokenów modelu
   | Koperta<"odpowiedz.koniec", { zrodla?: ZrodloInternetowe[] }>
-  | Koperta<"glos.fragment", { audio: string; probkowanie: number }> // TTS na żywo
+  | Koperta<"glos.fragment", FragmentGlosu> // TTS na żywo, zdanie po zdaniu
   | Koperta<"glos.timepoints", { visemes: Viseme[] }> // synchronizacja ust
   | Koperta<"emocja", Emocja> // nastrój do mimiki i koloru oczu
   | Koperta<"blad", BladKomunikat>;
@@ -94,6 +109,18 @@ export interface BladKomunikat {
 }
 
 // --- API HTTP ---
+
+/** Publiczna konfiguracja klienta (`GET /api/config`), bez sekretów. */
+export interface KonfiguracjaKlienta {
+  wsPath: string;
+  funkcje: { glos: boolean; tekst: boolean; wyszukiwanie: boolean };
+  tts: {
+    streaming: boolean;
+    probkowanie: number;
+    /** synteza mowy faktycznie działa (funkcja włączona i klucz obecny); false = usta z samego tekstu */
+    dostepny: boolean;
+  };
+}
 
 export interface OdpowiedzZdrowia {
   status: "ok";

@@ -2,7 +2,7 @@
 import Fastify from "fastify";
 import { WebSocketServer, type WebSocket } from "ws";
 import { wersja } from "@nexus-ziko/core";
-import type { KomunikatKlienta, OdpowiedzZdrowia } from "@nexus-ziko/contracts";
+import type { KomunikatKlienta, KonfiguracjaKlienta, OdpowiedzZdrowia } from "@nexus-ziko/contracts";
 import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
 import { config } from "./config.js";
 import { NexusSesja } from "./session.js";
@@ -27,15 +27,20 @@ app.get("/api/health", async (): Promise<OdpowiedzZdrowia> => ({
 
 app.get("/api/kontrakt", async () => ({ wersjaKontraktu: CONTRACT_VERSION }));
 
-// Publiczna konfiguracja klienta (bez sekretów): adres WebSocket i włączone funkcje.
-app.get("/api/config", async () => ({
+// Publiczna konfiguracja klienta (bez sekretów): adres WebSocket i włączone funkcje. `tts.dostepny` mówi klientowi,
+// czy czekać na dźwięk mowy, czy od razu poruszać ustami z tekstu odpowiedzi.
+app.get("/api/config", async (): Promise<KonfiguracjaKlienta> => ({
   wsPath: config.http.wsPath,
   funkcje: {
     glos: config.funkcje.glos,
     tekst: config.funkcje.tekst,
     wyszukiwanie: config.funkcje.wyszukiwanie,
   },
-  tts: { streaming: config.google.tts.streaming, probkowanie: config.google.tts.probkowanie },
+  tts: {
+    streaming: config.google.tts.streaming,
+    probkowanie: config.google.tts.probkowanie,
+    dostepny: config.funkcje.glos && Boolean(config.google.key()),
+  },
 }));
 
 async function start(): Promise<void> {
