@@ -11,6 +11,7 @@ Group=danaco-nexus-ziko
 WorkingDirectory=@PROJECT_DIR@/environments/@STAGE@/current/services/api
 Environment=NODE_ENV=production
 Environment=NEXUS_ZIKO_STAGE=@STAGE@
+Environment=NEXUS_ZIKO_ACCOUNTS_URL=http://127.0.0.1:9071
 EnvironmentFile=-/etc/danaco/secrets/danaco-nexus-ziko/@STAGE@/service.env
 # poświadczenie bramy modelu dla tej jednostki (root, plik 0600 konta jednostki); miejsce = przypisanie w assignments.json
 ExecStartPre=+/usr/local/sbin/danaco-api-gateway issue-unit-credential %n --place danaco-nexus-ziko/api
