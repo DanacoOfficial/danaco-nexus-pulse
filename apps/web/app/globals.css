@@ -362,7 +362,15 @@ a.nexus-konto:hover {
     display: none;
   }
   .nexus-gora-prawa {
-    gap: var(--nexus-space-md);
+    gap: var(--nexus-space-sm);
+    flex-wrap: nowrap;
+  }
+  .nexus-gora-prawa .nexus-stan-znacznik {
+    display: none;
+  }
+  .nexus-gora-prawa a,
+  .nexus-gora-prawa button {
+    white-space: nowrap;
   }
 }
 
