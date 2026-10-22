@@ -101,7 +101,7 @@ export function Tlo({ stan }: WlasciwosciTla): React.JSX.Element {
       new THREE.LineBasicMaterial({
         color: uKolor.clone(),
         transparent: true,
-        opacity: 0.07,
+        opacity: 0.035,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       }),
@@ -156,7 +156,7 @@ export function Tlo({ stan }: WlasciwosciTla): React.JSX.Element {
       new THREE.LineBasicMaterial({
         color: new THREE.Color(AKCENT),
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.045,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       }),

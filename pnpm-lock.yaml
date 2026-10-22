@@ -6,6 +6,7 @@ settings:
 
 overrides:
   postcss: '>=8.5.23'
+  '@met4citizen/talkinghead>three': ^0.186.1
 
 importers:
 
@@ -114,6 +115,9 @@ importers:
 
   packages/face:
     dependencies:
+      '@met4citizen/talkinghead':
+        specifier: 1.7.0
+        version: 1.7.0
       '@nexus-ziko/contracts':
         specifier: workspace:*
         version: link:../../contracts
@@ -968,6 +972,9 @@ packages:
 
   '@mediapipe/tasks-vision@0.10.17':
     resolution: {integrity: sha512-CZWV/q6TTe8ta61cZXjfnnHsfWIdFhms03M9T7Cnd5y2mdpylJM0rF1qRq+wsQVRMLz1OYPVEBU9ph2Bx8cxrg==}
+
+  '@met4citizen/talkinghead@1.7.0':
+    resolution: {integrity: sha512-iBQhTjvwOO2lLht/YeWqAUmsH0jk4FGpxiPTPMMp3QYVjst/u2rDhn4up59BMJwfdeW3DyU7Im6y+TWmnNllZA==}
 
   '@monogrid/gainmap-js@3.7.2':
     resolution: {integrity: sha512-nwbyP5gskF1clzuEynSG8uqmLhZYDkQa0zZYBQmh30OoVVqaDaZOUy93NIDjdTJB34go3mqVAQgxJKBlStOnig==}
@@ -3905,6 +3912,10 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   '@mediapipe/tasks-vision@0.10.17': {}
+
+  '@met4citizen/talkinghead@1.7.0':
+    dependencies:
+      three: 0.186.1
 
   '@monogrid/gainmap-js@3.7.2(three@0.186.1)':
     dependencies:

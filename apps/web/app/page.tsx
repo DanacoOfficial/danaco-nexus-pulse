@@ -62,7 +62,7 @@ export default function Strona(): React.JSX.Element {
 
   return (
     <>
-      <SceneTwarz stan={r.stan} plec={r.plec} poziomUstRef={r.poziomUstRef} emocja={r.emocja} />
+      <SceneTwarz stan={r.stan} plec={r.plec} poziomUstRef={r.poziomUstRef} sygnaly={r.sygnaly} emocja={r.emocja} />
       <div className="nexus-aura" />
       {!weszlo && <AnimacjaWejscia onKoniec={() => setWeszlo(true)} />}
 
@@ -70,9 +70,11 @@ export default function Strona(): React.JSX.Element {
         <header className="nexus-gora">
           <div className="nexus-marka">
             <img src="/ikony/sygnet.svg" alt="" width={28} height={28} />
-            nexus <b>ziko</b>
+            <span className="nexus-marka-tekst">
+              nexus <b>ziko</b>
+            </span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--nexus-space-lg)" }}>
+          <div className="nexus-gora-prawa">
             <div className="nexus-przelacznik nexus-przelacznik--maly" role="radiogroup" aria-label="Płeć asystenta">
               <button data-aktywny={r.plec === "m"} onClick={() => r.ustawPlec("m")} role="radio" aria-checked={r.plec === "m"}>
                 On

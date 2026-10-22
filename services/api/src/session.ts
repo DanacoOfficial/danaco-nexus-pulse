@@ -67,6 +67,9 @@ export class NexusSesja {
       case "sterowanie.przerwij":
         this.przerwij();
         return;
+      case "glos.odtworzono":
+        this.koniecOdtwarzania?.();
+        return;
       case "sesja.ack":
         return;
     }
@@ -165,6 +168,10 @@ export class NexusSesja {
 
       this.historia.push({ rola: "asystent", tresc: pelna });
       this.wyslij("odpowiedz.koniec", zrodla.length > 0 ? { zrodla } : {});
+      // „mowa” trwa do końca odtwarzania u klienta (glos.odtworzono), nie do wysłania ostatniego fragmentu audio;
+      // limit czasu chroni przed klientem, który nie zgłosi końca (stara wersja, zamknięta karta)
+      if (this.znakiMowyWTurze > 0) await this.czekajNaOdtworzenie(sygnal);
+      if (sygnal.aborted) return;
       this.ustawStan("bezczynny");
     } catch (blad) {
       if (!sygnal.aborted) {
@@ -179,6 +186,26 @@ export class NexusSesja {
   }
 
   private kolejkaMowy: Promise<void> = Promise.resolve();
+  /** liczba znaków tekstu wysłanego jako audio w bieżącej turze (0 = tura bez dźwięku) */
+  private znakiMowyWTurze = 0;
+  private koniecOdtwarzania: (() => void) | null = null;
+
+  /** Czeka na glos.odtworzono od klienta; limit: ok. 11 znaków/s mowy + zapas, najwyżej 2 min. */
+  private czekajNaOdtworzenie(sygnal: AbortSignal): Promise<void> {
+    const limitMs = Math.min(120_000, config.limity.zapasOdtwarzaniaMs + this.znakiMowyWTurze * 90);
+    return new Promise<void>((gotowe) => {
+      const koniec = (): void => {
+        clearTimeout(zegar);
+        sygnal.removeEventListener("abort", koniec);
+        if (this.koniecOdtwarzania === koniec) this.koniecOdtwarzania = null;
+        this.znakiMowyWTurze = 0;
+        gotowe();
+      };
+      const zegar = setTimeout(koniec, limitMs);
+      sygnal.addEventListener("abort", koniec, { once: true });
+      this.koniecOdtwarzania = koniec;
+    });
+  }
 
   /** Zleca syntezę zdania od razu (bez czekania na poprzednie), a fragmenty audio wysyła w kolejności zdań. */
   private mow(tekst: string, sygnal: AbortSignal): void {
@@ -190,7 +217,9 @@ export class NexusSesja {
       const fragment = await synteza;
       if (sygnal.aborted || !fragment) return;
       this.ustawStan("mowa");
-      this.wyslij("glos.fragment", { audio: fragment.audioBase64, probkowanie: fragment.probkowanie });
+      this.znakiMowyWTurze += fragment.tekst.length;
+      // tekst zdania razem z dźwiękiem: klient liczy z niego wizemy ust, a czas bierze z długości audio
+      this.wyslij("glos.fragment", { audio: fragment.audioBase64, probkowanie: fragment.probkowanie, tekst: fragment.tekst });
     });
   }
 
@@ -205,6 +234,7 @@ export class NexusSesja {
 
   private sygnalNowejTury(): AbortSignal {
     this.biezacaTura?.abort();
+    this.znakiMowyWTurze = 0;
     this.biezacaTura = new AbortController();
     return this.biezacaTura.signal;
   }

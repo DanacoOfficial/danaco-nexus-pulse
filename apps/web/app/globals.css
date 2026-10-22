@@ -20,7 +20,7 @@ body {
   pointer-events: none;
   background: radial-gradient(
     60% 60% at 50% 42%,
-    color-mix(in srgb, var(--nexus-state-color) calc(var(--nexus-state-intensity) * 22%), transparent),
+    color-mix(in srgb, var(--nexus-state-color) calc(var(--nexus-state-intensity) * 10%), transparent),
     transparent 70%
   );
   transition: background var(--nexus-time-slow) ease;
@@ -84,15 +84,16 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--nexus-space-md);
-  padding: var(--nexus-space-xl) var(--nexus-space-lg)
-    calc(var(--nexus-space-xl) + env(safe-area-inset-bottom));
+  gap: var(--nexus-space-sm);
+  /* pas sterowania pod brodą: twarz (oczy w górnej 1/3, broda ok. 60% wysokości) zostaje odsłonięta */
+  padding: var(--nexus-space-md) var(--nexus-space-lg)
+    calc(var(--nexus-space-lg) + env(safe-area-inset-bottom));
 }
 
 /* duży przycisk mowy — mikrofon */
 .nexus-mikrofon {
-  width: 84px;
-  height: 84px;
+  width: 68px;
+  height: 68px;
   border-radius: var(--nexus-radius-pelny);
   border: 1px solid color-mix(in srgb, var(--nexus-state-color) 60%, transparent);
   background: color-mix(in srgb, var(--nexus-state-color) 12%, var(--nexus-abyss));
@@ -110,8 +111,8 @@ body {
   box-shadow: 0 0 40px 6px color-mix(in srgb, var(--nexus-state-color) 55%, transparent);
 }
 .nexus-mikrofon svg {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
 }
 
 .nexus-podpowiedz {
@@ -187,7 +188,8 @@ body {
 /* rozmowa nie zasłania twarzy: niski pas nad polem tekstu, starsze wpisy wygaszane ku górze */
 .nexus-rozmowa {
   width: min(680px, 92vw);
-  max-height: 20dvh;
+  /* telefon: niski pas pod brodą (nie sięga ust) */
+  max-height: 16dvh;
   font-size: 0.92rem;
   mask-image: linear-gradient(to bottom, transparent 0, #000 28%);
   overflow-y: auto;
@@ -344,4 +346,39 @@ a.nexus-konto:hover {
   color: var(--nexus-blad);
   font-size: 0.88rem;
   margin: 0;
+}
+
+.nexus-gora-prawa {
+  display: flex;
+  align-items: center;
+  gap: var(--nexus-space-lg);
+}
+/* telefon: nagłówek w jednym rzędzie bez nachodzenia — sam sygnet zamiast nazwy, ciaśniejsze odstępy */
+@media (max-width: 480px) {
+  .nexus-gora {
+    padding: var(--nexus-space-md);
+  }
+  .nexus-marka-tekst {
+    display: none;
+  }
+  .nexus-gora-prawa {
+    gap: var(--nexus-space-md);
+  }
+}
+
+/* szeroki ekran: rozmowa w panelu po prawej, obok twarzy (głowa zajmuje środkowe ok. 35% szerokości) */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .nexus-rozmowa {
+    position: fixed;
+    right: var(--nexus-space-lg);
+    top: 14dvh;
+    bottom: 22dvh;
+    width: min(380px, 27vw);
+    max-height: none;
+    justify-content: flex-end;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  }
+  .nexus-bania {
+    max-width: 100%;
+  }
 }

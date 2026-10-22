@@ -82,6 +82,8 @@ export const config = {
   limity: {
     maxWiadomosciNaSesje: liczbaEnv("NEXUS_ZIKO_MAX_MESSAGES_PER_SESSION", 200),
     maxDlugoscTekstu: liczbaEnv("NEXUS_ZIKO_MAX_TEXT_LENGTH", 4000),
+    // zapas czasu na sygnał klienta „glos.odtworzono” ponad szacowaną długość mowy (stan „mowa” → „bezczynny”)
+    zapasOdtwarzaniaMs: liczbaEnv("NEXUS_ZIKO_PLAYBACK_GRACE_MS", 5000),
   },
 } as const;
 

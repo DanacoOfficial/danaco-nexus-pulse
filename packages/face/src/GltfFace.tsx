@@ -11,6 +11,7 @@ import type { Emocja, StanAsystenta } from "@nexus-ziko/contracts";
 import { stanySwiatla } from "@nexus-ziko/ui";
 import { AKCENT, SWIATLO_KLUCZ, SWIATLO_KONTRA } from "./paleta";
 import { skoraFragment, skoraVertex, wezlyFragment, wezlyVertex } from "./skora";
+import type { GeometriaGlowy, SygnalyTwarzy } from "./sygnaly";
 import { celeMimiki, gestyDlaNastroju, gestyDlaStanu, mikroRuch, Mruganie, obrotGestu, type Gest } from "./ekspresja";
 
 export interface WlasciwosciGltfFace {
@@ -19,7 +20,12 @@ export interface WlasciwosciGltfFace {
   poziomUstRef: { current: number };
   /** ostatni nastrój z serwera (z czasem odbioru w ms) */
   emocja?: (Emocja & { ts: number }) | null;
+  /** harmonogram ust z tekstu, bramka mowy klienta, głos użytkownika, nowa wiadomość (reakcje) */
+  sygnaly?: SygnalyTwarzy | null;
 }
+
+/** Geometria głowy glTF (model znormalizowany do szerokości 1,35) do kadrowania kamery. */
+export const GLOWA_GLTF: GeometriaGlowy = { oczy: [0, 0.25, 0.6], gora: 0.98, dol: -0.6, szerokosc: 1.25 };
 
 interface MetadaneModelu {
   oczy_uv?: [[number, number], [number, number]];
@@ -28,7 +34,10 @@ interface MetadaneModelu {
 
 const SZEROKOSC = 1.35;
 
-export function GltfFace({ url, stan, poziomUstRef, emocja = null }: WlasciwosciGltfFace): React.JSX.Element {
+export function GltfFace({ url, stan, poziomUstRef, emocja = null, sygnaly = null }: WlasciwosciGltfFace): React.JSX.Element {
+  const wiadomoscPoprz = useRef(sygnaly?.wiadomoscUzytkownikaMs ?? 0);
+  const reakcjaBrwiOd = useRef(-10);
+  const uzytkownik = useRef({ mowiOd: 0, ciszaOd: 0, ostatnieSkinienie: 0 });
   // dekoder Draco serwowany z własnego hosta (apps/web/public/draco), bez sieci zewnętrznej
   const { scene } = useGLTF(url, "/draco/");
   const grupa = useRef<THREE.Group>(null);
@@ -172,14 +181,42 @@ export function GltfFace({ url, stan, poziomUstRef, emocja = null }: Wlasciwosci
       poprzedniaEmocja.current = emocja.ts;
       gesty.current.push(...gestyDlaNastroju(emocja, czas));
     }
+    // nowa wiadomość użytkownika: mikroreakcja (brwi w górę, lekkie cofnięcie głowy)
+    const teraz = performance.now();
+    if (sygnaly && sygnaly.wiadomoscUzytkownikaMs !== wiadomoscPoprz.current) {
+      wiadomoscPoprz.current = sygnaly.wiadomoscUzytkownikaMs;
+      reakcjaBrwiOd.current = czas;
+      gesty.current.push({ typ: "cofnij", start: czas, czas: 0.8, sila: 0.4 });
+    }
+    // głos użytkownika: skinienia w pauzach
+    if (sygnaly) {
+      const u = uzytkownik.current;
+      if (sygnaly.poziomUzytkownika() > 0.12) {
+        u.mowiOd ||= teraz;
+        u.ciszaOd = 0;
+      } else if (u.mowiOd) {
+        u.ciszaOd ||= teraz;
+        if (teraz - u.ciszaOd > 250 && teraz - u.mowiOd > 700 && teraz - u.ostatnieSkinienie > 1800) {
+          gesty.current.push({ typ: "potak", start: czas, czas: 0.8, sila: 0.45 });
+          u.ostatnieSkinienie = teraz;
+        }
+        if (teraz - u.ciszaOd > 1500) u.mowiOd = 0;
+      }
+    }
     gesty.current = gesty.current.filter((g) => czas <= g.start + g.czas);
 
     const wiek = emocja ? (Date.now() - emocja.ts) / 1000 : 999;
     const cele = celeMimiki(stan, emocja, wiek);
+    // bramka mowy po stronie klienta: harmonogram wizem z tekstu albo odtwarzany dźwięk (nie tylko stan serwera)
+    const harm = sygnaly?.harmonogram;
+    const mowiHarm = harm ? harm.aktywny(teraz) : false;
+    const mowi = mowiHarm || stan === "mowa" || (sygnaly?.mowiAudio() ?? false);
+    const akcent = mowiHarm && harm ? harm.akcent(teraz) : 0;
+    const brwiReakcja = Math.max(0, Math.sin(Math.PI * Math.min(1, (czas - reakcjaBrwiOd.current) / 0.9)));
 
-    // głowa: poza nastroju + gesty + mikro-ruchy + kursor + oddech
+    // głowa: poza nastroju + gesty + mikro-ruchy + rytm mowy + kursor + oddech
     if (grupa.current) {
-      let rx = cele.glowa[0];
+      let rx = cele.glowa[0] + 0.05 * akcent;
       let ry = cele.glowa[1];
       let rz = cele.glowa[2];
       for (const g of gesty.current) {
@@ -188,7 +225,7 @@ export function GltfFace({ url, stan, poziomUstRef, emocja = null }: Wlasciwosci
         ry += y;
         rz += z;
       }
-      const [mx, my, mz] = mikroRuch(czas, stan === "mowa" ? 0.045 : stan === "nasluch" ? 0.03 : 0.022);
+      const [mx, my, mz] = mikroRuch(czas, mowi ? 0.05 : stan === "nasluch" ? 0.03 : 0.024);
       const cel = new THREE.Euler(rx + mx - state.pointer.y * 0.05, ry + my + state.pointer.x * 0.1, rz + mz);
       const t = Math.min(1, delta * 6);
       grupa.current.rotation.x = THREE.MathUtils.lerp(grupa.current.rotation.x, cel.x, t);
@@ -206,8 +243,8 @@ export function GltfFace({ url, stan, poziomUstRef, emocja = null }: Wlasciwosci
     (skora.uniforms.uKolor!.value as THREE.Color).lerp(kolorSieci, 0.08);
     skora.uniforms.uIntensywnosc!.value = THREE.MathUtils.lerp(skora.uniforms.uIntensywnosc!.value as number, s.intensywnosc, 0.08);
     (skora.uniforms.uOczyKolor!.value as THREE.Color).lerp(kolorOczu, 0.1);
-    const pulsOczu = 1 + 0.25 * Math.sin(czas * cele.puls);
-    skora.uniforms.uOczySila!.value = THREE.MathUtils.lerp(skora.uniforms.uOczySila!.value as number, cele.oczySila * pulsOczu, 0.15);
+    // „poświata tęczówek” z UV portretu leżała pod źrenicą (wyglądała jak bielmo) — wyłączona; kolor nastroju niesie sieć
+    skora.uniforms.uOczySila!.value = 0;
     skora.uniforms.uMrug!.value = mruganie.current.wartosc(czas, cele.mrugCo);
     wezlyMat.uniforms.uCzas!.value = czas * (0.8 + 0.5 * s.intensywnosc + 0.3 * (cele.puls - 1.2));
     (wezlyMat.uniforms.uKolor!.value as THREE.Color).lerp(kolorSieci, 0.08);
@@ -221,11 +258,15 @@ export function GltfFace({ url, stan, poziomUstRef, emocja = null }: Wlasciwosci
         const t = Math.min(1, delta * 10);
         const jaw = dict.jawOpen;
         if (jaw !== undefined) {
-          const mowa = stan === "mowa" ? Math.min(1, poziomUstRef.current * 1.6) : 0;
-          inf[jaw] = THREE.MathUtils.lerp(inf[jaw] ?? 0, Math.max(mowa, cele.zuchwa), Math.min(1, delta * 18));
+          // usta: wizemy z tekstu (harmonogram) → otwarcie żuchwy; bez harmonogramu amplituda dźwięku ×4
+          const zTekstu = mowiHarm && harm ? harm.otwarcie(teraz) * 0.85 : 0;
+          const zDzwieku = mowi ? Math.min(1, poziomUstRef.current * 4) * 0.8 : 0;
+          const mowa = Math.max(zTekstu, zDzwieku);
+          inf[jaw] = THREE.MathUtils.lerp(inf[jaw] ?? 0, Math.max(mowa, cele.zuchwa), Math.min(1, delta * 22));
         }
         const brow = dict.browUp;
-        if (brow !== undefined) inf[brow] = THREE.MathUtils.lerp(inf[brow] ?? 0, cele.brwi, t);
+        const brwi = cele.brwi + 0.55 * brwiReakcja + 0.25 * akcent;
+        if (brow !== undefined) inf[brow] = THREE.MathUtils.lerp(inf[brow] ?? 0, brwi, t);
         const smile = dict.mouthSmile;
         if (smile !== undefined) inf[smile] = THREE.MathUtils.lerp(inf[smile] ?? 0, cele.usmiech, t);
         if (wezly) wezly.morphTargetInfluences = inf;
