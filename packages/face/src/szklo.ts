@@ -89,6 +89,12 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
   const m = new THREE.MeshPhysicalMaterial();
   THREE.MeshStandardMaterial.prototype.copy.call(m, stary);
   m.name = "nexus-skora-szklo";
+  // skóra zawsze nieprzezroczysta (materiał „GameEngine” MPFB eksportuje się z trybem przezroczystości)
+  m.transparent = false;
+  m.opacity = 1;
+  m.alphaTest = 0;
+  m.depthWrite = true;
+  m.alphaMap = null;
   // jednostronnie: przez „dziury” rozpadu popiersia nie może prześwitywać tylna ścianka tej samej powłoki
   m.side = THREE.FrontSide;
   m.roughness = 0.56;

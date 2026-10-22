@@ -16,6 +16,7 @@ import {
   OCZY_ARKIT,
   Tlo,
   UKLAD_TLA_ARKIT,
+  type GeometriaGlowy,
   type SygnalyTwarzy,
 } from "@nexus-ziko/face";
 import type { Emocja, PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts";
@@ -51,6 +52,8 @@ export function SceneTwarz({
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // płeć, dla której głowa ARKit się nie wczytała — zostaje na modelu glTF do przeładowania strony
   const [bezArkit, setBezArkit] = useState<Partial<Record<PlecAsystenta, boolean>>>({});
+  // geometria głowy ARKit zmierzona na wczytanym modelu (Ona i On mają inny wzrost i fryzurę); do tego czasu wzorcowa
+  const [glowaArkit, setGlowaArkit] = useState<GeometriaGlowy>(GLOWA_ARKIT);
   const gltfUrl = MODELE_GLTF[plec] || MODELE_GLTF.m;
   const arkitUrl = TRYB === "arkit" && !bezArkit[plec] ? MODELE_ARKIT[plec] : "";
   const zrodlo = arkitUrl ? "arkit" : gltfUrl ? "gltf" : "procedural";
@@ -64,7 +67,7 @@ export function SceneTwarz({
       dpr={[1, 1.75]}
     >
       <color attach="background" args={["#05070d"]} />
-      <KadrKamery glowa={zrodlo === "arkit" ? GLOWA_ARKIT : GLOWA_GLTF} />
+      <KadrKamery glowa={zrodlo === "arkit" ? glowaArkit : GLOWA_GLTF} />
       {zrodlo === "arkit" ? (
         // głowa ARKit jest w metrach — tło (projektowane dla głowy ≈ 1,5 jednostki) w jej skali, oczy w oczach tła
         <group scale={UKLAD_TLA_ARKIT.skala} position={UKLAD_TLA_ARKIT.pozycja}>
@@ -84,6 +87,7 @@ export function SceneTwarz({
         modelUrl={zrodlo === "arkit" ? arkitUrl : gltfUrl}
         zapasowyModelUrl={gltfUrl}
         naZapas={() => setBezArkit((b) => ({ ...b, [plec]: true }))}
+        naGeometrie={setGlowaArkit}
       />
       {zrodlo === "arkit" ? (
         <Efekty stan={stan} wlaczone={!ograniczonyRuch} punkt={OCZY_ARKIT_V} zakresOstrosci={0.32} />

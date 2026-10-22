@@ -9,7 +9,7 @@ import { stanySwiatla } from "@nexus-ziko/ui";
 import { fragmentShader, uniformyGlowy, vertexShader } from "./shader";
 import { GltfFace } from "./GltfFace";
 import { AwatarArkit } from "./AwatarArkit";
-import type { SygnalyTwarzy } from "./sygnaly";
+import type { GeometriaGlowy, SygnalyTwarzy } from "./sygnaly";
 
 export interface WlasciwosciTwarzy {
   /** stan rozmowy — steruje kolorem i siłą świecenia */
@@ -29,6 +29,8 @@ export interface WlasciwosciTwarzy {
   sygnaly?: SygnalyTwarzy | null;
   /** wywoływane, gdy głowa ARKit nie wczytała się i twarz przeszła na model glTF */
   naZapas?: () => void;
+  /** geometria głowy zmierzona na modelu ARKit (kadr kamery) */
+  naGeometrie?: (g: GeometriaGlowy) => void;
 }
 
 function kolorStanu(stan: StanAsystenta): THREE.Color {
@@ -145,6 +147,7 @@ export function NexusFace(props: WlasciwosciTwarzy): React.JSX.Element {
         stan={props.stan}
         emocja={props.emocja ?? null}
         sygnaly={props.sygnaly}
+        {...(props.naGeometrie ? { naGeometrie: props.naGeometrie } : {})}
         naBlad={(blad) => {
           console.warn("Nexus Ziko: głowa ARKit niedostępna, twarz glTF", blad);
           setBladArkit(true);

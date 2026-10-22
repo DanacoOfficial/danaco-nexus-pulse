@@ -84,9 +84,11 @@ export interface WlasciwosciAwatara {
   sygnaly: SygnalyTwarzy;
   /** błąd wczytania modelu — rodzic wraca do twarzy glTF */
   naBlad: (blad: unknown) => void;
+  /** geometria głowy zmierzona na wczytanym modelu (kadr kamery dopasowany do wzrostu i fryzury) */
+  naGeometrie?: (g: GeometriaGlowy) => void;
 }
 
-export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad }: WlasciwosciAwatara): React.JSX.Element {
+export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, naGeometrie }: WlasciwosciAwatara): React.JSX.Element {
   const { camera, gl, scene } = useThree();
   const kotwica = useMemo(() => new THREE.Group(), []);
   const glowa = useRef<TalkingHead | null>(null);
@@ -103,6 +105,9 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad }:
   const uzytkownik = useRef({ mowiOd: 0, ciszaOd: 0, ostatnieSkinienie: 0 });
   const myslenieSpojrzenie = useRef(0);
   const sledzenie = useRef(new THREE.Vector3());
+  const szyjaSpoczynek = useRef(SZYJA_MODELU.clone());
+  const naGeometrieRef = useRef(naGeometrie);
+  naGeometrieRef.current = naGeometrie;
   const naBladRef = useRef(naBlad);
   naBladRef.current = naBlad;
 
@@ -146,7 +151,14 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad }:
       // mrugnięcia częściej niż domyślnie (co 0,8–4,5 s) — twarz ma wyglądać na żywą od pierwszej chwili
       for (const alt of h.animTemplateBlink.alt) alt.delay = [800, 4500, 1, 2];
       dodajNastroje(h);
-      await h.showAvatar({ url, body: plec === "k" ? "F" : "M", avatarMood: "neutral", lipsyncLang: "pl" });
+      await h.showAvatar({
+        url,
+        body: plec === "k" ? "F" : "M",
+        avatarMood: "neutral",
+        lipsyncLang: "pl",
+        // powieki męskiej głowy MPFB są nisko — lekkie otwarcie oczu, żeby spojrzenie nie było senne
+        ...(plec === "m" ? { baseline: { eyeWideLeft: 0.18, eyeWideRight: 0.18 } } : {}),
+      });
       if (!zyje) {
         h.dispose();
         return;
@@ -154,6 +166,9 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad }:
       przygotujModel(h, uniformy);
       glowa.current = h;
       gotowyOd.current = performance.now();
+      const g = zmierzGlowe(h);
+      szyjaSpoczynek.current.copy(g.szyja);
+      naGeometrieRef.current?.(g.glowa);
       // diagnostyka testów wizualnych (tylko z parametrem ?diag): dostęp do awatara i kotwicy w konsoli
       if (new URLSearchParams(window.location.search).has("diag")) {
         (window as unknown as Record<string, unknown>).__nexusArkit = { glowa: h, kotwica, kamera: camera };
@@ -310,9 +325,10 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad }:
     // względem szyi — skinienia, przechylenia — zostają w pełni widoczne). Bazę kadru ustawia KadrKamery. ---
     const baza = camera.userData.kadrBaza as THREE.Vector3 | undefined;
     if (baza) {
-      h.objectNeck.getWorldPosition(v1).sub(SZYJA_MODELU);
+      h.objectNeck.getWorldPosition(v1).sub(szyjaSpoczynek.current);
       v1.z = 0;
-      sledzenie.current.lerp(v1, Math.min(1, delta * 0.8));
+      // pierwsza klatka: od razu (inny wzrost modelu), potem łagodnie
+      sledzenie.current.lerp(v1, teraz - gotowyOd.current < 250 ? 1 : Math.min(1, delta * 0.8));
       camera.position.set(baza.x + sledzenie.current.x, baza.y + sledzenie.current.y, baza.z);
     }
 
@@ -371,6 +387,30 @@ function dodajNastroje(h: TalkingHead): void {
 }
 
 /**
+ * Geometria głowy wczytanego modelu w pozie spoczynkowej (po `przygotujModel`, więc z atrybutem `aBind`): oczy z kości,
+ * czubek z najwyżej położonego wierzchołka (włosy), broda i szerokość w proporcji do wysokości czubka nad oczami
+ * (jak w modelu wzorcowym: czubek 0,135 m, broda 0,125 m, szerokość 0,2 m). Szyja — punkt odniesienia śledzenia.
+ */
+function zmierzGlowe(h: TalkingHead): { glowa: GeometriaGlowy; szyja: THREE.Vector3 } {
+  const oczy = h.objectLeftEye.getWorldPosition(new THREE.Vector3()).add(h.objectRightEye.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5);
+  let czubek = oczy.y + 0.135;
+  h.armature?.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const a = o.geometry.getAttribute("aBind") as THREE.BufferAttribute | undefined;
+    if (!a) return;
+    for (let i = 0; i < a.count; i += 1) {
+      // tylko okolica głowy (bez ramion i kucyka opadającego na plecy)
+      if (Math.abs(a.getX(i) - oczy.x) < 0.15 && a.getY(i) > czubek) czubek = a.getY(i);
+    }
+  });
+  const nad = czubek - oczy.y;
+  return {
+    glowa: { oczy: [oczy.x, oczy.y, oczy.z], gora: czubek, dol: oczy.y - nad * (0.125 / 0.135), szerokosc: nad * (0.2 / 0.135) },
+    szyja: h.objectNeck.getWorldPosition(new THREE.Vector3()),
+  };
+}
+
+/**
  * Pozycje wierzchołków w pozie spoczynkowej w metrach modelu (atrybut `aBind` dla masek materiału). Atrybut `position`
  * po kwantyzacji meshopt jest w układzie zakodowanym (dekodowanie siedzi w macierzach kości), więc liczymy pozycję tak,
  * jak robi to three: skinning na CPU raz, przed pierwszą animacją (kości jeszcze w spoczynku), bez kluczy kształtu.
@@ -396,6 +436,9 @@ function dodajPozycjeSpoczynkowe(o: THREE.Mesh): void {
 
 /** Materiały „szklanej AI” i obwiednie siatek (popiersie bez nóg nie może obniżyć bioder w TalkingHead). */
 function przygotujModel(h: TalkingHead, u: UniformySzkla): void {
+  // modele mają różny wzrost (Ona: oczy 1,65 m, On: 1,75 m) — maski materiału liczone od oczu tego modelu
+  h.armature?.updateMatrixWorld(true);
+  u.uOczyY.value = h.objectLeftEye.getWorldPosition(new THREE.Vector3()).y;
   h.armature?.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     // TalkingHead równoważy biodra wg dolnej krawędzi modelu — przycięte popiersie musi „sięgać” podłogi (y = 0)
@@ -409,7 +452,7 @@ function przygotujModel(h: TalkingHead, u: UniformySzkla): void {
     dodajPozycjeSpoczynkowe(o);
     let nowy: THREE.Material | null = null;
     if (/high-poly|eye(?!brow|lash)/.test(nazwa)) nowy = materialOka(stary, u);
-    else if (/ponytail|hair/.test(nazwa)) nowy = materialDodatku(stary, u, true);
+    else if (/ponytail|hair|short0|bob0|afro|long0|braid/.test(nazwa)) nowy = materialDodatku(stary, u, true);
     else if (/eyebrow|eyelash/.test(nazwa)) nowy = materialDodatku(stary, u, false);
     else if (/teeth|tongue/.test(nazwa)) {
       // zęby i język bez zmian koloru (przyciemnione wyglądały na szare); tylko gładsza powierzchnia
