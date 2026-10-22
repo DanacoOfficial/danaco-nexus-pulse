@@ -23,8 +23,8 @@ import type { Emocja, PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts
 const TRYB = process.env.NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE === "gltf" ? "gltf" : "arkit";
 /** punkt ostrości (oczy) głowy ARKit w świecie sceny */
 const OCZY_ARKIT_V = new Vector3(...OCZY_ARKIT);
-// duża twarz: głowa ok. 2/3 kadru
-const HEAD_FRAME_ARKIT = { wysokoscGlowy: 0.66, szerokoscGlowy: 0.86 };
+// duża twarz: głowa ok. 4/5 kadru
+const HEAD_FRAME_ARKIT = { wysokoscGlowy: 0.8, szerokoscGlowy: 0.92 };
 
 // Adresy modeli głowy dla płci. Zmienne budowy (next.config), nie kod sztywny.
 const MODELE_GLTF: Record<PlecAsystenta, string> = {
