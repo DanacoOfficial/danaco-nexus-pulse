@@ -3,6 +3,7 @@ import type * as React from "react";
 // Ekran główny Nexus Ziko: pełnoekranowa twarz 3D jako jedyny bohater, nad nią cienka powłoka interfejsu
 // (marka, stan, przełącznik trybu, mikrofon albo pole tekstowe). Kolor sygnatury świetlnej podąża za stanem rozmowy.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { GranicaBledu } from "@nexus-ziko/face";
 import { stanySwiatla } from "@nexus-ziko/ui";
 import type { StanAsystenta } from "@nexus-ziko/contracts";
 import { SceneTwarz } from "@/components/SceneTwarz";
@@ -62,7 +63,12 @@ export default function Strona(): React.JSX.Element {
 
   return (
     <>
-      <SceneTwarz stan={r.stan} plec={r.plec} poziomUstRef={r.poziomUstRef} sygnaly={r.sygnaly} emocja={r.emocja} />
+      {/* twarz 3D dopiero po odczycie zapamiętanej płci (inaczej startowała z płcią domyślną i od razu się wymieniała) */}
+      {r.plecGotowa && (
+        <GranicaBledu nazwa="scenie 3D">
+          <SceneTwarz stan={r.stan} plec={r.plec} poziomUstRef={r.poziomUstRef} sygnaly={r.sygnaly} emocja={r.emocja} />
+        </GranicaBledu>
+      )}
       <div className="nexus-aura" />
       {!weszlo && <AnimacjaWejscia onKoniec={() => setWeszlo(true)} />}
 

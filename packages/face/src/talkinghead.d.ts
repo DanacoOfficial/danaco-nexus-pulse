@@ -51,6 +51,11 @@ declare module "@met4citizen/talkinghead" {
     mtAvatar: Record<string, StanKluczaKsztaltu>;
     animMoods: Record<string, { baseline: Record<string, number>; speech: Record<string, number>; anims: unknown[] }>;
     animTemplateBlink: { name: string; alt: { p?: number; delay: number[]; dt: unknown[]; vs: unknown }[] };
+    animTemplateEyes: object;
+    animQueue: { template: { name: string } }[];
+    animFactory(szablon: object, loop?: boolean | number): { template: { name: string } };
+    poseTemplates: Record<string, object>;
+    setPoseFromTemplate(szablon: object | undefined, ms?: number): void;
     lipsync: Record<string, ProcesorLipsync>;
     isSpeaking: boolean;
     stateName: string;

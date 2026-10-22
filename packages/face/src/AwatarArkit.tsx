@@ -6,7 +6,7 @@ import type * as React from "react";
 // użytkownika → skinienia w pauzach, nowa wiadomość → uniesienie brwi i spojrzenie na rozmówcę. Wygląd: „szklana AI”
 // (szklo.ts), własne światła i otoczenie PMREM.
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { type RootState, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -20,6 +20,9 @@ import { pustaProbka } from "./harmonogram";
 import { LipsyncPl, WIZEMY } from "./lipsync-pl";
 import { materialDodatku, materialOka, materialSkory, utworzUniformy, type UniformySzkla } from "./szklo";
 import type { GeometriaGlowy, SygnalyTwarzy } from "./sygnaly";
+import { zwolnijAwatar } from "./zwalnianie";
+
+const ostrzez = (blad: unknown): void => console.warn("Nexus Ziko: zwolnienie awatara ARKit", blad);
 
 /** Model MPFB/ARKit: oczy i szyja w pozie spoczynkowej (metry). */
 const OCZY_MODELU = new THREE.Vector3(0, 1.6515, 0.127);
@@ -105,6 +108,8 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
   const uzytkownik = useRef({ mowiOd: 0, ciszaOd: 0, ostatnieSkinienie: 0 });
   const myslenieSpojrzenie = useRef(0);
   const sledzenie = useRef(new THREE.Vector3());
+  const glowaSpoczynek = useRef(new THREE.Quaternion());
+  const katyGlowy = useRef<KatyGlowy>({ ostatni: null, maksYaw: 0, maksPitch: 0, maksYawSurowy: 0 });
   const szyjaSpoczynek = useRef(SZYJA_MODELU.clone());
   const naGeometrieRef = useRef(naGeometrie);
   naGeometrieRef.current = naGeometrie;
@@ -130,6 +135,7 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
   // TalkingHead: ładowanie dynamiczne (kod tylko w przeglądarce, osobny fragment paczki), model, materiały
   useEffect(() => {
     let zyje = true;
+    let wczytany = false;
     let h: TalkingHead | null = null;
     void (async () => {
       const { TalkingHead: Th } = await import("@met4citizen/talkinghead");
@@ -142,15 +148,17 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
         lipsyncLang: "pl",
         modelFPS: 60,
         avatarMood: "neutral",
-        avatarIdleEyeContact: 0.55,
-        avatarIdleHeadMove: 0.6,
-        avatarSpeakingEyeContact: 0.8,
-        avatarSpeakingHeadMove: 0.7,
+        // rozmówca jest przed kamerą: wzrok przeważnie na nim, ruchy głowy drobne
+        avatarIdleEyeContact: 0.8,
+        avatarIdleHeadMove: 0.4,
+        avatarSpeakingEyeContact: 0.92,
+        avatarSpeakingHeadMove: 0.4,
       });
       h.lipsync.pl = new LipsyncPl();
       // mrugnięcia częściej niż domyślnie (co 0,8–4,5 s) — twarz ma wyglądać na żywą od pierwszej chwili
       for (const alt of h.animTemplateBlink.alt) alt.delay = [800, 4500, 1, 2];
       dodajNastroje(h);
+      ograniczRuchyCiala(h);
       await h.showAvatar({
         url,
         body: plec === "k" ? "F" : "M",
@@ -159,11 +167,18 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
         // powieki męskiej głowy MPFB są nisko — lekkie otwarcie oczu, żeby spojrzenie nie było senne
         ...(plec === "m" ? { baseline: { eyeWideLeft: 0.18, eyeWideRight: 0.18 } } : {}),
       });
+      wczytany = true;
       if (!zyje) {
-        h.dispose();
+        // komponent odmontowany w trakcie wczytywania (np. zmiana płci) — dopiero teraz pełne zwolnienie
+        zwolnijAwatar(h, true, ostrzez);
         return;
       }
       przygotujModel(h, uniformy);
+      // poza prosta, twarzą do kamery (domyślna „side” i losowane „turn/hip/wide” obracały tułów)
+      h.setPoseFromTemplate(h.poseTemplates.straight, 0);
+      // spoczynek głowy (twarzą do kamery) — odniesienie ogranicznika obrotu
+      h.armature?.updateMatrixWorld(true);
+      h.objectHead.getWorldQuaternion(glowaSpoczynek.current);
       glowa.current = h;
       gotowyOd.current = performance.now();
       const g = zmierzGlowe(h);
@@ -171,19 +186,33 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
       naGeometrieRef.current?.(g.glowa);
       // diagnostyka testów wizualnych (tylko z parametrem ?diag): dostęp do awatara i kotwicy w konsoli
       if (new URLSearchParams(window.location.search).has("diag")) {
-        (window as unknown as Record<string, unknown>).__nexusArkit = { glowa: h, kotwica, kamera: camera };
+        (window as unknown as Record<string, unknown>).__nexusArkit = { glowa: h, kotwica, kamera: camera, katy: katyGlowy.current };
       }
     })().catch((blad: unknown) => {
       if (zyje) naBladRef.current(blad);
+      else zwolnijAwatar(h, wczytany, ostrzez);
     });
     return () => {
       zyje = false;
-      h?.dispose();
       glowa.current = null;
+      // przed końcem showAvatar dispose() TalkingHead rzuca (brak kości) — wtedy tylko stop, resztę zrobi wczytywanie
+      zwolnijAwatar(h, wczytany, ostrzez);
     };
   }, [url, plec, camera, gl, kotwica, uniformy]);
 
+  // klatka w osłonie: wyjątek w TalkingHead albo w reakcjach przełącza twarz na glTF zamiast wywracać aplikację
   useFrame((state, delta) => {
+    try {
+      klatka(state, delta);
+    } catch (blad) {
+      const h = glowa.current;
+      glowa.current = null;
+      zwolnijAwatar(h, true, ostrzez);
+      naBladRef.current(blad);
+    }
+  });
+
+  const klatka = (state: RootState, delta: number): void => {
     const h = glowa.current;
     const teraz = performance.now();
     const czas = state.clock.elapsedTime;
@@ -201,14 +230,14 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
       gesty.current.push(...gestyDlaStanu(stan, czas));
       if (stan === "nasluch") h.makeEyeContact(6000);
       if (stan === "myslenie") {
-        spojrzWBok(h, gl.domElement);
+        spojrzWBok(h);
         myslenieSpojrzenie.current = teraz;
       }
       if (stan === "mowa" || (poprz === "myslenie" && stan === "bezczynny")) h.makeEyeContact(3000);
     }
     // myślenie dłuższe niż 2,5 s: kolejne spojrzenie (jak człowiek, który szuka myśli)
     if (stan === "myslenie" && teraz - myslenieSpojrzenie.current > 2500) {
-      spojrzWBok(h, gl.domElement);
+      spojrzWBok(h);
       myslenieSpojrzenie.current = teraz;
     }
     if (emocja && emocja.ts !== emocjaPoprz.current) {
@@ -319,7 +348,14 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
     rz += cele.glowa[2] * 0.6;
     if (rx || ry || rz) h.objectHead.quaternion.multiply(kw.setFromEuler(eu.set(rx, ry, rz)));
     // parallaksa kursora: głowa delikatnie podąża za wskaźnikiem
-    h.objectNeck.quaternion.multiply(kw.setFromEuler(eu.set(-state.pointer.y * 0.04, state.pointer.x * 0.08, 0)));
+    h.objectNeck.quaternion.multiply(kw.setFromEuler(eu.set(-state.pointer.y * 0.03, state.pointer.x * 0.05, 0)));
+
+    // --- ogranicznik: głowa zawsze ku rozmówcy (kamera) — yaw ±12°, pitch ±8°, roll ±10° względem spoczynku ---
+    const kat = ograniczGlowe(h, glowaSpoczynek.current);
+    katyGlowy.current.ostatni = kat;
+    katyGlowy.current.maksYaw = Math.max(katyGlowy.current.maksYaw, Math.abs(kat.yaw));
+    katyGlowy.current.maksPitch = Math.max(katyGlowy.current.maksPitch, Math.abs(kat.pitch));
+    katyGlowy.current.maksYawSurowy = Math.max(katyGlowy.current.maksYawSurowy, Math.abs(kat.yawSurowy));
 
     // --- kadr: kamera łagodnie podąża za szyją (poza ciała TalkingHead nie wypycha głowy z kadru, a ruchy głowy
     // względem szyi — skinienia, przechylenia — zostają w pełni widoczne). Bazę kadru ustawia KadrKamery. ---
@@ -340,7 +376,7 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
     uniformy.uOczyKolor.value.lerp(kolorOczu, 0.08);
     const pulsOczu = 1 + 0.2 * Math.sin(czas * cele.puls);
     uniformy.uOczySila.value = THREE.MathUtils.lerp(uniformy.uOczySila.value, (0.35 + cele.oczySila * 0.9) * pulsOczu, 0.1);
-  });
+  };
 
   return (
     <group>
@@ -362,11 +398,123 @@ const kol1 = new THREE.Color();
 const kol2 = new THREE.Color();
 const kol3 = new THREE.Color();
 
-/** Spojrzenie w górę i w bok (szukanie myśli); strona losowa. */
-function spojrzWBok(h: TalkingHead, plotno: HTMLElement): void {
-  const r = plotno.getBoundingClientRect();
-  const strona = Math.random() < 0.5 ? 0.15 : 0.85;
-  h.lookAt(r.left + r.width * strona, r.top + r.height * (0.05 + Math.random() * 0.12), 1800 + Math.random() * 900);
+/**
+ * Spojrzenie w górę i w bok (szukanie myśli): głównie oczy, głowa tylko o kilka stopni; strona losowa.
+ * Nie używa `lookAt` TalkingHead — ten liczy cel w pikselach ekranu i obraca tułów (bodyRotateY ≈ ×2,25 na głowie),
+ * co na stagingu dawało ok. 70° obrotu przy myśleniu i na początku mowy.
+ */
+function spojrzWBok(h: TalkingHead): void {
+  const strona = Math.random() < 0.5 ? -1 : 1;
+  const czas = 1400 + Math.random() * 900;
+  h.animQueue = h.animQueue.filter((a) => a.template.name !== "lookat");
+  h.animQueue.push(
+    h.animFactory({
+      name: "lookat",
+      dt: [450, czas],
+      vs: {
+        eyesRotateY: [0.3 * strona],
+        eyesRotateX: [-0.2],
+        bodyRotateY: [0.03 * strona],
+        bodyRotateX: [-0.02],
+        browInnerUp: [[0, 0.5]],
+        eyeContact: [0],
+        headMove: [0],
+      },
+    }),
+  );
+}
+
+/** Kąty głowy względem spoczynku (twarzą do kamery), radiany: po ograniczeniu i przed nim (diagnostyka). */
+export interface KatGlowy {
+  yaw: number;
+  pitch: number;
+  roll: number;
+  yawSurowy: number;
+  pitchSurowy: number;
+}
+interface KatyGlowy {
+  ostatni: KatGlowy | null;
+  maksYaw: number;
+  maksPitch: number;
+  maksYawSurowy: number;
+}
+
+/** Granice obrotu głowy względem rozmówcy (kamera): yaw ±12°, pitch ±8°, roll ±10°. */
+export const GRANICE_GLOWY = { yaw: (12 * Math.PI) / 180, pitch: (8 * Math.PI) / 180, roll: (10 * Math.PI) / 180 };
+
+const qa = new THREE.Quaternion();
+const qb = new THREE.Quaternion();
+const qc = new THREE.Quaternion();
+const eo = new THREE.Euler(0, 0, 0, "YXZ");
+const ogr = (v: number, m: number): number => Math.max(-m, Math.min(m, v));
+
+/**
+ * Ostatnie słowo o obrocie głowy (po animacji TalkingHead, gestach, rytmie mowy i parallaksie): obrót głowy w świecie
+ * względem pozy spoczynkowej (twarz ku +Z, czyli ku kamerze) przycinany do GRANICE_GLOWY przez korektę kości Head.
+ */
+function ograniczGlowe(h: TalkingHead, spoczynek: THREE.Quaternion): KatGlowy {
+  h.armature?.updateMatrixWorld(true);
+  const swiat = h.objectHead.getWorldQuaternion(qa);
+  const wzgledny = qb.copy(swiat).multiply(qc.copy(spoczynek).invert());
+  eo.setFromQuaternion(wzgledny, "YXZ");
+  const yawS = eo.y;
+  const pitchS = eo.x;
+  const rollS = eo.z;
+  const yaw = ogr(yawS, GRANICE_GLOWY.yaw);
+  const pitch = ogr(pitchS, GRANICE_GLOWY.pitch);
+  const roll = ogr(rollS, GRANICE_GLOWY.roll);
+  if (yaw !== yawS || pitch !== pitchS || roll !== rollS) {
+    // nowa orientacja w świecie = przycięty obrót × spoczynek; lokalna = (świat rodzica)⁻¹ × nowa
+    const nowy = qb.setFromEuler(eo.set(pitch, yaw, roll, "YXZ")).multiply(spoczynek);
+    const rodzic = h.objectHead.parent ? h.objectHead.parent.getWorldQuaternion(qc) : qc.identity();
+    h.objectHead.quaternion.copy(rodzic.invert().multiply(nowy));
+    h.objectHead.updateMatrixWorld(true);
+  }
+  return { yaw, pitch, roll, yawSurowy: yawS, pitchSurowy: pitchS };
+}
+
+/** Zawęża zakres (min, max) w szablonie animacji TalkingHead: [[a,b,…]] → [[-m,m,…]] z zachowaniem dodatkowych pól. */
+function zawezZakres(wartosci: unknown, min: number, max: number): unknown {
+  if (!Array.isArray(wartosci)) return wartosci;
+  return wartosci.map((w) => (Array.isArray(w) ? [min, max, ...w.slice(2)] : w));
+}
+
+/**
+ * Ruchy ciała TalkingHead w ryzach kadru portretowego: we wszystkich nastrojach tylko poza prosta (bez „turn”, „hip”,
+ * „wide”, „side” — obracały tułów nawet o 35°), drobne kołysanie głowy (bodyRotateY ±0,05 ≈ ±6° na głowie), bez
+ * obrotów ciała w liniach bazowych nastrojów; sakkady oczu węższe, żeby wzrok wracał do rozmówcy.
+ */
+function ograniczRuchyCiala(h: TalkingHead): void {
+  const glowaSzablon = {
+    name: "head",
+    idle: {
+      delay: [0, 1000],
+      dt: [[1000, 5000]],
+      vs: { bodyRotateX: [[-0.03, 0.05]], bodyRotateY: [[-0.05, 0.05]], bodyRotateZ: [[-0.03, 0.03]] },
+    },
+    speaking: {
+      dt: [[0, 1000, 0]],
+      vs: { bodyRotateX: [[-0.03, 0.06, 1, 2]], bodyRotateY: [[-0.04, 0.04]], bodyRotateZ: [[-0.04, 0.04]] },
+    },
+  };
+  const pozaSzablon = { name: "pose", delay: [5000, 30000], vs: { pose: ["straight"] } };
+  for (const nastroj of Object.values(h.animMoods)) {
+    nastroj.anims = nastroj.anims.map((a) => {
+      const nazwa = (a as { name?: string }).name;
+      if (nazwa === "pose") return pozaSzablon;
+      if (nazwa === "head") return glowaSzablon;
+      return a;
+    });
+    for (const k of ["bodyRotateX", "bodyRotateY", "bodyRotateZ", "headRotateX", "headRotateY", "headRotateZ"]) delete nastroj.baseline[k];
+  }
+  // sakkady oczu (szablon wspólny dla nastrojów): ±0,25 w poziomie, -0,1…0,25 w pionie
+  const oczy = h.animTemplateEyes as { idle?: { alt?: { vs: Record<string, unknown> }[] }; speaking?: { alt?: { vs: Record<string, unknown> }[] } };
+  for (const tryb of [oczy.idle, oczy.speaking]) {
+    for (const alt of tryb?.alt ?? []) {
+      if (alt.vs.eyesRotateY) alt.vs.eyesRotateY = zawezZakres(alt.vs.eyesRotateY, -0.25, 0.25);
+      if (alt.vs.eyesRotateX) alt.vs.eyesRotateX = zawezZakres(alt.vs.eyesRotateX, -0.1, 0.25);
+    }
+  }
 }
 
 /** Własne nastroje (na bazie „neutral”): zaskoczenie, namysł, powaga. */

@@ -11,3 +11,4 @@ export { GLOWA_GLTF } from "./GltfFace";
 export { HarmonogramMowy } from "./harmonogram";
 export { LipsyncPl, liczbaSlownie } from "./lipsync-pl";
 export type { SygnalyTwarzy, GeometriaGlowy } from "./sygnaly";
+export { GranicaBledu } from "./GranicaBledu";

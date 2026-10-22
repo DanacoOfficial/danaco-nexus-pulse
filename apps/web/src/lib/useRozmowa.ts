@@ -40,6 +40,8 @@ interface StanRozmowy {
   komunikat: string | null;
   /** płeć asystenta (twarz, głos, formy); zapamiętywana w przeglądarce */
   plec: PlecAsystenta;
+  /** płeć odczytana z przeglądarki (localStorage) — do tego czasu twarz 3D nie startuje (bez zbędnego awatara domyślnego) */
+  plecGotowa: boolean;
   ustawPlec: (plec: PlecAsystenta) => void;
   startSluchania: () => Promise<void>;
   zatrzymajSluchanie: () => void;
@@ -95,6 +97,7 @@ export function useRozmowa(): StanRozmowy {
   const [wiadomosci, setWiadomosci] = useState<WiadomoscRozmowy[]>([]);
   const [funkcje, setFunkcje] = useState({ glos: true, tekst: true, wyszukiwanie: true });
   const [plec, setPlecStan] = useState<PlecAsystenta>(DOMYSLNA_PLEC);
+  const [plecGotowa, setPlecGotowa] = useState(false);
   const [emocja, setEmocja] = useState<(Emocja & { ts: number }) | null>(null);
   // komunikat dla użytkownika (błąd serwera, brak mikrofonu); znika przy kolejnej próbie
   const [komunikat, setKomunikat] = useState<string | null>(null);
@@ -206,6 +209,7 @@ export function useRozmowa(): StanRozmowy {
     let zamkniete = false;
     plecRef.current = zapamietanaPlec();
     setPlecStan(plecRef.current);
+    setPlecGotowa(true);
 
     async function polacz(): Promise<void> {
       try {
@@ -413,6 +417,7 @@ export function useRozmowa(): StanRozmowy {
       emocja,
       komunikat,
       plec,
+      plecGotowa,
       ustawPlec,
       startSluchania,
       zatrzymajSluchanie,
@@ -430,6 +435,7 @@ export function useRozmowa(): StanRozmowy {
       emocja,
       komunikat,
       plec,
+      plecGotowa,
       ustawPlec,
       startSluchania,
       zatrzymajSluchanie,

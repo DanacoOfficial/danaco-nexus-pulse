@@ -11,6 +11,7 @@ import {
   Efekty,
   GLOWA_ARKIT,
   GLOWA_GLTF,
+  GranicaBledu,
   KadrKamery,
   NexusFace,
   OCZY_ARKIT,
@@ -76,19 +77,29 @@ export function SceneTwarz({
       ) : (
         <Tlo stan={stan} />
       )}
-      <NexusFace
-        key={`${zrodlo}:${arkitUrl || gltfUrl}`}
-        stan={stan}
-        plec={plec}
-        poziomUstRef={poziomUstRef}
-        emocja={emocja}
-        sygnaly={sygnaly}
-        zrodlo={zrodlo}
-        modelUrl={zrodlo === "arkit" ? arkitUrl : gltfUrl}
-        zapasowyModelUrl={gltfUrl}
-        naZapas={() => setBezArkit((b) => ({ ...b, [plec]: true }))}
-        naGeometrie={setGlowaArkit}
-      />
+      {/* osobny komponent (klucz) na płeć i źródło; błąd twarzy → twarz glTF zamiast awarii strony */}
+      <GranicaBledu
+        key={`${plec}:${zrodlo}:${arkitUrl || gltfUrl}`}
+        nazwa="twarzy 3D"
+        zapas={
+          gltfUrl ? (
+            <NexusFace stan={stan} plec={plec} poziomUstRef={poziomUstRef} emocja={emocja} sygnaly={sygnaly} zrodlo="gltf" modelUrl={gltfUrl} />
+          ) : null
+        }
+      >
+        <NexusFace
+          stan={stan}
+          plec={plec}
+          poziomUstRef={poziomUstRef}
+          emocja={emocja}
+          sygnaly={sygnaly}
+          zrodlo={zrodlo}
+          modelUrl={zrodlo === "arkit" ? arkitUrl : gltfUrl}
+          zapasowyModelUrl={gltfUrl}
+          naZapas={() => setBezArkit((b) => ({ ...b, [plec]: true }))}
+          naGeometrie={setGlowaArkit}
+        />
+      </GranicaBledu>
       {zrodlo === "arkit" ? (
         <Efekty stan={stan} wlaczone={!ograniczonyRuch} punkt={OCZY_ARKIT_V} zakresOstrosci={0.32} />
       ) : (

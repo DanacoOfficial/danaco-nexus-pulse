@@ -22,6 +22,26 @@ test.describe("strona startowa", () => {
     await expect(page.getByRole("radio", { name: "On", exact: true })).toBeChecked();
   });
 
+  test("zmiana płci bez błędu klienta: po przeładowaniu z zapamiętaną Ona i w trakcie wczytywania twarzy", async ({ page }) => {
+    // regresja: przeładowanie z zapamiętaną płcią k wymieniało awatar w trakcie wczytywania → „Application error”
+    const bledy = [];
+    page.on("pageerror", (e) => bledy.push(e.message));
+    await page.goto("/");
+    await page.getByRole("radio", { name: "Ona", exact: true }).click();
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "Ona", exact: true })).toBeChecked();
+    // szybkie przełączenia, zanim głowa zdąży się wczytać
+    await page.getByRole("radio", { name: "On", exact: true }).click();
+    await page.getByRole("radio", { name: "Ona", exact: true }).click();
+    await page.getByRole("radio", { name: "On", exact: true }).click();
+    await expect(page.getByRole("radio", { name: "On", exact: true })).toBeChecked();
+    await expect(page.locator("canvas.nexus-scena, .nexus-scena canvas").first()).toBeVisible();
+    // błędy przychodzą asynchronicznie (koniec wczytywania modelu): okno obserwacji
+    await page.waitForTimeout(6000);
+    await expect(page.getByRole("heading", { name: /Application error/i })).toHaveCount(0);
+    expect(bledy).toEqual([]);
+  });
+
   test("tryb tekstowy: pytanie i odpowiedź modelu w dymku", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("tab", { name: "Tekst" }).click();
