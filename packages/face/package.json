@@ -14,6 +14,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@met4citizen/talkinghead": "1.7.0",
     "@nexus-ziko/contracts": "workspace:*",
     "@nexus-ziko/ui": "workspace:*",
     "@react-three/postprocessing": "^3.2.2",

@@ -130,7 +130,7 @@ export const skoraFragment = /* glsl */ `
     // linie sieci: cyjan-biel po stronie klucza, bursztyn po stronie kontry
     vec3 kolorSieci = mix(mix(uKolor, vec3(0.85, 0.97, 1.0), 0.35), uAkcent, clamp(kontra * 1.4 - dif * 0.5, 0.0, 1.0));
     // sieć subtelna na środku twarzy (oczy, usta czytelne), mocniejsza ku krawędziom i w cieniu
-    float srodek = mix(1.0, 0.35 + 0.65 * (1.0 - ndv), uMaMape);
+    float srodek = mix(1.0, 0.9 * pow(1.0 - ndv, 1.6), uMaMape);
     vec3 glow = (kolorSieci * (siec * 1.1 + wezel * 1.3) * srodek + uKolor * (fresnel * 0.55 + skan)) * (0.6 + 0.6 * uIntensywnosc);
     vec3 kolor = baza + wnetrze + cieplo + glow + vec3(0.9, 0.97, 1.0) * spec * 0.18;
     kolor += uOczyKolor * uOczySila * teczowka * (1.6 + 0.5 * sin(uCzas * 3.0));
@@ -187,7 +187,7 @@ export const czastkiVertex = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     float glebia = clamp((-mv.z - 3.0) / 12.0, 0.0, 1.0); // 0 blisko, 1 daleko
     float migot = 0.6 + 0.4 * sin(uCzas * 0.9 + aFaza * 12.0);
-    vAlfa = (0.08 + 0.35 * (1.0 - glebia)) * migot;
+    vAlfa = (0.08 + 0.35 * (1.0 - glebia)) * migot * 0.32;
     vAkcent = aAkcent;
     vMiekkosc = 6.0 + 14.0 * (1.0 - glebia);
     gl_PointSize = aRozmiar * (1.0 + 2.5 * glebia) * (300.0 / -mv.z);
@@ -249,7 +249,8 @@ export const obwodyFragment = /* glsl */ `
     float a = linia * obecnosc * zanik * (0.08 + 0.9 * impuls);
     // węzły na końcach segmentów
     float wezel = (1.0 - smoothstep(0.0, 0.06, distance(vec2(fract(x * 3.0 + h), y), vec2(0.35 + h2 * 0.4, 0.5)))) * obecnosc * zanik;
-    gl_FragColor = vec4(kolor * (1.0 + impuls), a + wezel * 0.5);
+    // tło słabsze niż twarz (ok. 40%): obwody nie konkurują z głową
+    gl_FragColor = vec4(kolor * (1.0 + impuls), (a + wezel * 0.5) * 0.4);
   }
 `;
 
@@ -275,7 +276,7 @@ export const tloFragment = /* glsl */ `
     vec3 czern = vec3(0.004, 0.006, 0.01);
     vec3 kolor = mix(ciemne, czern, smoothstep(0.15, 0.9, r));
     // poświata stanu za głową i ciepło po prawej, chłód po lewej
-    kolor += uKolor * exp(-r * r * 9.0) * (0.10 + 0.08 * uIntensywnosc);
+    kolor += uKolor * exp(-r * r * 9.0) * (0.05 + 0.04 * uIntensywnosc);
     kolor += uAkcent * exp(-pow((vUv.x - 0.9) * 2.2, 2.0)) * 0.035 * (1.0 - r);
     kolor += uKolor * exp(-pow((vUv.x - 0.1) * 2.2, 2.0)) * 0.03 * (1.0 - r);
     gl_FragColor = vec4(kolor, 1.0);

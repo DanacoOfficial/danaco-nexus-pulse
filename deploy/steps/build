@@ -19,6 +19,13 @@ fi
 if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/glowa-k.glb" ]; then
   export NEXUS_ZIKO_FACE_MODEL_URL_F="${NEXUS_ZIKO_FACE_MODEL_URL_F:-/face/glowa-k.glb}"
 fi
+# Głowy ARKit (TalkingHead, tryb NEXUS_ZIKO_FACE_MODE=arkit — domyślny): Ona i On, gdy artefakty istnieją.
+if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/ona-arkit.glb" ]; then
+  export NEXUS_ZIKO_FACE_ARKIT_URL_F="${NEXUS_ZIKO_FACE_ARKIT_URL_F:-/face/ona-arkit.glb}"
+fi
+if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/on-arkit.glb" ]; then
+  export NEXUS_ZIKO_FACE_ARKIT_URL="${NEXUS_ZIKO_FACE_ARKIT_URL:-/face/on-arkit.glb}"
+fi
 
 # Budowa aplikacji i usług w katalogu źródła (zależności nie trafiają do wydania).
 ( cd "$ZRODLO" && corepack enable >/dev/null 2>&1 || true

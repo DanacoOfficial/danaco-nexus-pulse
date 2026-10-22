@@ -1,24 +1,34 @@
 import type * as React from "react";
-// @nexus-ziko/face — komponent animowanej twarzy AI (React Three Fiber). Domyślnie proceduralna „szklana" głowa
-// z siatką neuronową, świecącymi oczami sterowanymi stanem i ustami sterowanymi amplitudą mowy; opcjonalnie model glTF.
-import { Suspense, useMemo, useRef } from "react";
+// @nexus-ziko/face — komponent animowanej twarzy AI (React Three Fiber). Źródła: głowa ARKit z TalkingHead („arkit”,
+// domyślna), model glTF z kluczami kształtu („gltf”, zapas przy błędzie ARKit) albo proceduralna „szklana” głowa.
+import { Suspense, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import type { Emocja, StanAsystenta } from "@nexus-ziko/contracts";
+import type { Emocja, PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts";
 import { stanySwiatla } from "@nexus-ziko/ui";
 import { fragmentShader, uniformyGlowy, vertexShader } from "./shader";
 import { GltfFace } from "./GltfFace";
+import { AwatarArkit } from "./AwatarArkit";
+import type { SygnalyTwarzy } from "./sygnaly";
 
 export interface WlasciwosciTwarzy {
   /** stan rozmowy — steruje kolorem i siłą świecenia */
   stan: StanAsystenta;
   /** referencja do poziomu otwarcia ust 0..1 (z amplitudy mowy); czytana co klatkę, bez przerenderowań */
   poziomUstRef: { current: number };
-  /** źródło modelu: proceduralny (domyślny) albo wczytany glTF */
-  zrodlo?: "procedural" | "gltf";
+  /** źródło modelu: głowa ARKit (TalkingHead), glTF z kluczami kształtu albo proceduralna */
+  zrodlo?: "procedural" | "gltf" | "arkit";
+  /** adres modelu dla wybranego źródła (arkit: głowa ARKit, gltf: model z kluczami kształtu) */
   modelUrl?: string;
+  /** model glTF używany, gdy głowa ARKit się nie wczyta */
+  zapasowyModelUrl?: string;
+  plec?: PlecAsystenta;
   /** ostatni nastrój rozmowy (mimika, gesty, kolor oczu) z czasem odbioru */
   emocja?: (Emocja & { ts: number }) | null;
+  /** sygnały rozmowy czytane co klatkę (harmonogram ust, bramka mowy, głos użytkownika) */
+  sygnaly?: SygnalyTwarzy | null;
+  /** wywoływane, gdy głowa ARKit nie wczytała się i twarz przeszła na model glTF */
+  naZapas?: () => void;
 }
 
 function kolorStanu(stan: StanAsystenta): THREE.Color {
@@ -72,18 +82,15 @@ function TwarzProceduralna({ stan, poziomUstRef }: WlasciwosciTwarzy): React.JSX
     (u.uKolor!.value as number[])[2] = docelowy.b;
     u.uIntensywnosc!.value = s.intensywnosc;
 
-    // oddech i ruch głowy: subtelny obrót, mocniejszy przy nasłuchu/mowie
     if (grupa.current) {
       const amp = stan === "mowa" ? 0.12 : stan === "nasluch" ? 0.08 : 0.04;
       grupa.current.rotation.y = Math.sin(czas * 0.5) * amp;
       grupa.current.rotation.x = Math.sin(czas * 0.33) * amp * 0.5;
     }
-    // usta: otwarcie podąża za poziomem mowy
     if (szczeka.current) {
       const cel = 0.06 + poziomUstRef.current * 0.5;
       szczeka.current.scale.y = THREE.MathUtils.lerp(szczeka.current.scale.y, cel, Math.min(1, delta * 18));
     }
-    // oczy: puls świecenia
     const puls = 0.6 + 0.4 * Math.sin(czas * s.puls * 2.0);
     if (lewe.current) lewe.current.color = docelowy.clone().multiplyScalar(1 + puls);
     if (prawe.current) prawe.current.color = docelowy.clone().multiplyScalar(1 + puls);
@@ -91,11 +98,9 @@ function TwarzProceduralna({ stan, poziomUstRef }: WlasciwosciTwarzy): React.JSX
 
   return (
     <group ref={grupa}>
-      {/* głowa — ellipsoidalna „szklana" skóra z siatką neuronową */}
       <mesh material={material} scale={[1, 1.25, 1.05]}>
         <icosahedronGeometry args={[1, 6]} />
       </mesh>
-      {/* oczy */}
       <mesh position={[-0.33, 0.12, 0.92]}>
         <sphereGeometry args={[0.1, 24, 24]} />
         <meshBasicMaterial ref={lewe} toneMapped={false} />
@@ -104,12 +109,10 @@ function TwarzProceduralna({ stan, poziomUstRef }: WlasciwosciTwarzy): React.JSX
         <sphereGeometry args={[0.1, 24, 24]} />
         <meshBasicMaterial ref={prawe} toneMapped={false} />
       </mesh>
-      {/* usta — skala pionowa z amplitudy mowy */}
       <mesh ref={szczeka} position={[0, -0.45, 0.92]} scale={[1, 0.06, 1]}>
         <boxGeometry args={[0.42, 0.5, 0.06]} />
         <meshBasicMaterial color={kolorStanu(stan)} toneMapped={false} transparent opacity={0.85} />
       </mesh>
-      {/* węzły sieci neuronowej wokół głowy */}
       <points geometry={wezly}>
         <pointsMaterial color={kolorStanu(stan)} size={0.03} transparent opacity={0.7} toneMapped={false} />
       </points>
@@ -117,14 +120,40 @@ function TwarzProceduralna({ stan, poziomUstRef }: WlasciwosciTwarzy): React.JSX
   );
 }
 
+function TwarzGltf(props: WlasciwosciTwarzy & { url: string }): React.JSX.Element {
+  return (
+    <Suspense fallback={null}>
+      <GltfFace
+        url={props.url}
+        stan={props.stan}
+        poziomUstRef={props.poziomUstRef}
+        emocja={props.emocja ?? null}
+        sygnaly={props.sygnaly ?? null}
+      />
+    </Suspense>
+  );
+}
+
 export function NexusFace(props: WlasciwosciTwarzy): React.JSX.Element {
-  // Model glTF (męska głowa z kluczami kształtu) gdy podano adres; w przeciwnym razie twarz proceduralna.
-  if (props.zrodlo === "gltf" && props.modelUrl) {
+  // głowa ARKit; przy błędzie wczytania (sieć, WebGL, model) — powrót do modelu glTF
+  const [bladArkit, setBladArkit] = useState(false);
+  if (props.zrodlo === "arkit" && props.modelUrl && props.sygnaly && !bladArkit) {
     return (
-      <Suspense fallback={<TwarzProceduralna {...props} />}>
-        <GltfFace url={props.modelUrl} stan={props.stan} poziomUstRef={props.poziomUstRef} emocja={props.emocja ?? null} />
-      </Suspense>
+      <AwatarArkit
+        url={props.modelUrl}
+        plec={props.plec ?? "k"}
+        stan={props.stan}
+        emocja={props.emocja ?? null}
+        sygnaly={props.sygnaly}
+        naBlad={(blad) => {
+          console.warn("Nexus Ziko: głowa ARKit niedostępna, twarz glTF", blad);
+          setBladArkit(true);
+          props.naZapas?.();
+        }}
+      />
     );
   }
+  const gltfUrl = props.zrodlo === "gltf" ? props.modelUrl : props.zapasowyModelUrl;
+  if (gltfUrl) return <TwarzGltf {...props} url={gltfUrl} />;
   return <TwarzProceduralna {...props} />;
 }

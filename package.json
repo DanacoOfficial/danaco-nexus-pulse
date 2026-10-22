@@ -30,7 +30,8 @@
   },
   "pnpm": {
     "overrides": {
-      "postcss": ">=8.5.23"
+      "postcss": ">=8.5.23",
+      "@met4citizen/talkinghead>three": "^0.186.1"
     }
   }
 }
