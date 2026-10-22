@@ -14,7 +14,11 @@ Użytkownicy końcowi (przeglądarka, telefon jako PWA); backend `services/api` 
 |---|---|---|---|
 | `package.json` | manifest aplikacji | konto projektu | tak |
 | `README.md` | ten opis | konto projektu | tak |
-| `src/` | kod aplikacji (strony, komponenty, logika; tworzony w fazie F2/F3) | konto projektu | tak |
+| `app/` | strony: rozmowa, historia (`conversations`), ustawienia, konto, pomoc, prywatność, regulamin, o aplikacji, administracja, offline, 404 i błąd | konto projektu | tak |
+| `src/components/` | powłoka aplikacji, formularze konta, panele, Markdown, onboarding, elementy interfejsu | konto projektu | tak |
+| `src/state/` | konteksty: język, konto, powiadomienia, ustawienia | konto projektu | tak |
+| `src/lib/` | klient API, i18n PL/EN, formatowanie, Markdown, skróty klawiszowe, testy (Vitest) | konto projektu | tak |
+| `tests/e2e/` | testy Playwright | konto projektu | tak |
 | `public/` | zasoby statyczne (ikony PWA, manifest; `public/face/` z modelem 3D poza git) | konto projektu | tak |
 
 ## Sprzątanie
