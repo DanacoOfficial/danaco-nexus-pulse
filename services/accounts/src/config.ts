@@ -35,7 +35,7 @@ export const config = {
   limits: {
     loginPerWindow: liczbaEnv("NEXUS_ZIKO_LOGIN_ATTEMPTS", 8),
     loginWindowMinutes: liczbaEnv("NEXUS_ZIKO_LOGIN_WINDOW_MINUTES", 10),
-    registerPerHour: liczbaEnv("NEXUS_ZIKO_REGISTER_PER_HOUR", 6),
+    registerPerHour: liczbaEnv("NEXUS_ZIKO_REGISTER_PER_HOUR", env("NEXUS_ZIKO_STAGE", "staging") === "production" ? 6 : 120),
     writesPerMinute: liczbaEnv("NEXUS_ZIKO_WRITES_PER_MINUTE", 120),
     maxConversationsPerAccount: liczbaEnv("NEXUS_ZIKO_MAX_CONVERSATIONS", 2000),
   },
