@@ -29,6 +29,8 @@ interface StanRozmowy {
   poziomUstRef: { current: number };
   /** ostatni nastrój rozmowy z serwera (mimika, gesty, kolor oczu) z czasem odbioru */
   emocja: (Emocja & { ts: number }) | null;
+  /** komunikat dla użytkownika (błąd serwera, brak mikrofonu) */
+  komunikat: string | null;
   /** płeć asystenta (twarz, głos, formy); zapamiętywana w przeglądarce */
   plec: PlecAsystenta;
   ustawPlec: (plec: PlecAsystenta) => void;
