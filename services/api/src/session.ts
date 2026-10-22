@@ -139,6 +139,8 @@ export class NexusSesja {
       let pelna = "";
       let buforZdania = "";
       let tonWyslany = false;
+      let pierwszeWyslane = false;
+      let blokMowy = "";
       for await (const fragment of strumienOdpowiedzi(this.historia, sygnal)) {
         if (sygnal.aborted) return;
         if (!fragment) continue;
@@ -156,14 +158,26 @@ export class NexusSesja {
             if (ton.intensywnosc > 0) this.wyslij("emocja", ton);
             tonWyslany = true;
           }
-          for (const zdanie of gotowe) this.mow(zdanie, sygnal);
+          for (const zdanie of gotowe) {
+            if (!pierwszeWyslane) {
+              this.mow(zdanie, sygnal);
+              pierwszeWyslane = true;
+              continue;
+            }
+            blokMowy = blokMowy ? `${blokMowy} ${zdanie}` : zdanie;
+            if (blokMowy.length >= config.google.tts.grupaZnakow) {
+              this.mow(blokMowy, sygnal);
+              blokMowy = "";
+            }
+          }
         }
       }
       if (!tonWyslany) {
         const ton = rozpoznajNastroj(pelna, "asystent");
         if (ton.intensywnosc > 0) this.wyslij("emocja", ton);
       }
-      if (buforZdania.trim()) this.mow(buforZdania, sygnal);
+      const reszta = [blokMowy, buforZdania.trim()].filter(Boolean).join(" ");
+      if (reszta) this.mow(reszta, sygnal);
       await this.kolejkaMowy;
 
       this.historia.push({ rola: "asystent", tresc: pelna });
