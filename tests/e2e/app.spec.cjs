@@ -13,6 +13,7 @@ async function register(page, email) {
   await page.getByLabel("Hasło", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Utwórz konto" }).click();
   await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("button", { name: "Pomiń" }).click({ timeout: 8000 }).catch(() => undefined);
 }
 
 test.describe("strony informacyjne", () => {
