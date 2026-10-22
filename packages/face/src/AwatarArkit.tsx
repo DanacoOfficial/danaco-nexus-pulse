@@ -1,14 +1,9 @@
 import type * as React from "react";
-// @nexus-ziko/face — twarz z głowy ARKit (52 klucze ARKit + 14 wizem Oculus, gałki oczne, zęby, język, szkielet) sterowana
-// silnikiem TalkingHead (MIT) w trybie avatarOnly wewnątrz obecnego Canvas R3F: mruganie, sakkady, kontakt wzrokowy,
-// nastroje i oddech daje TalkingHead, a usta — harmonogram wizem z tekstu (czas z dźwięku albo tempo tekstowe).
-// Reakcje: nastrój → mimika, nasłuch → kontakt wzrokowy i pochylenie, myślenie → spojrzenie w górę i w bok, mowa
-// użytkownika → skinienia w pauzach, nowa wiadomość → uniesienie brwi i spojrzenie na rozmówcę. Wygląd: „szklana AI”
-// (szklo.ts), własne światła i otoczenie PMREM.
+// @nexus-ziko/face — głowa ARKit sterowana biblioteką TalkingHead (avatarOnly w Canvas R3F): mimika, wzrok, oddech;
+// usta z harmonogramu wizem, reakcje na rozmowę. Wygląd w szklo.ts.
 import { useEffect, useMemo, useRef } from "react";
 import { type RootState, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { TalkingHead } from "@met4citizen/talkinghead";
@@ -17,8 +12,17 @@ import { stanySwiatla } from "@nexus-ziko/ui";
 import { AKCENT } from "./paleta";
 import { celeMimiki, gestyDlaNastroju, gestyDlaStanu, obrotGestu, type Gest } from "./ekspresja";
 import { pustaProbka } from "./harmonogram";
+import { HeadHalo } from "./HeadHalo";
 import { LipsyncPl, WIZEMY } from "./lipsync-pl";
-import { materialDodatku, materialOka, materialSkory, utworzUniformy, type UniformySzkla } from "./szklo";
+import {
+  createStudioEnvironment,
+  disposeScene,
+  materialDodatku,
+  materialOka,
+  materialSkory,
+  utworzUniformy,
+  type UniformySzkla,
+} from "./szklo";
 import type { GeometriaGlowy, SygnalyTwarzy } from "./sygnaly";
 import { zwolnijAwatar } from "./zwalnianie";
 
@@ -27,11 +31,7 @@ const ostrzez = (blad: unknown): void => console.warn("Nexus Ziko: zwolnienie aw
 /** Model MPFB/ARKit: oczy i szyja w pozie spoczynkowej (metry). */
 const OCZY_MODELU = new THREE.Vector3(0, 1.6515, 0.127);
 const SZYJA_MODELU = new THREE.Vector3(0, 1.496, 0.005);
-/**
- * Awatar zostaje w swoich jednostkach (metry, bez transformacji rodzica): TalkingHead równoważy biodra według obwiedni
- * w przestrzeni świata, więc przesunięty albo przeskalowany rodzic wpada w sprzężenie zwrotne. Reszta sceny (tło)
- * jest dopasowywana do głowy przez UKLAD_TLA_ARKIT: skala 1/5,8 (głowa ≈ 1,5 jednostki tła) i oczy w punkcie oczu tła.
- */
+/** Awatar w metrach bez transformacji rodzica (równoważenie bioder); tło dopasowuje UKLAD_TLA_ARKIT (skala 1/5,8). */
 export const OCZY_ARKIT: [number, number, number] = [OCZY_MODELU.x, OCZY_MODELU.y, OCZY_MODELU.z];
 const SKALA_TLA = 1 / 5.8;
 /** Punkt oczu w układzie tła (dawna scena: głowa ≈ 1,5 jednostki, oczy w (0; 0,25; 0,6)). */
@@ -119,11 +119,14 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
   // otoczenie PMREM (odbicia „szkła”) tylko dla tej twarzy; przywracane przy odmontowaniu
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const otoczenie = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    // studio z pasami światła (cienkie refleksy na szkle) zamiast RoomEnvironment (plama „pokoju” na czole)
+    const studio = createStudioEnvironment(AKCENT);
+    const otoczenie = pmrem.fromScene(studio, 0.02).texture;
+    disposeScene(studio);
     const poprzednie = scene.environment;
     const poprzedniaSila = scene.environmentIntensity;
     scene.environment = otoczenie;
-    scene.environmentIntensity = 0.3;
+    scene.environmentIntensity = 0.8;
     return () => {
       scene.environment = poprzednie;
       scene.environmentIntensity = poprzedniaSila;
@@ -357,8 +360,7 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
     katyGlowy.current.maksPitch = Math.max(katyGlowy.current.maksPitch, Math.abs(kat.pitch));
     katyGlowy.current.maksYawSurowy = Math.max(katyGlowy.current.maksYawSurowy, Math.abs(kat.yawSurowy));
 
-    // --- kadr: kamera łagodnie podąża za szyją (poza ciała TalkingHead nie wypycha głowy z kadru, a ruchy głowy
-    // względem szyi — skinienia, przechylenia — zostają w pełni widoczne). Bazę kadru ustawia KadrKamery. ---
+    // --- kadr: kamera łagodnie podąża za szyją; bazę kadru ustawia KadrKamery ---
     const baza = camera.userData.kadrBaza as THREE.Vector3 | undefined;
     if (baza) {
       h.objectNeck.getWorldPosition(v1).sub(szyjaSpoczynek.current);
@@ -387,6 +389,7 @@ export function AwatarArkit({ url, plec, stan, emocja = null, sygnaly, naBlad, n
       <directionalLight position={[3.2, 2.9, -2.4]} intensity={2.4} color={AKCENT} />
       <directionalLight position={[-3.4, 3.3, -2.2]} intensity={1.5} color="#6fd6ff" />
       <hemisphereLight args={["#9fb8d8", "#1a1410", 0.35]} />
+      <HeadHalo uniforms={uniformy} />
     </group>
   );
 }
@@ -398,11 +401,7 @@ const kol1 = new THREE.Color();
 const kol2 = new THREE.Color();
 const kol3 = new THREE.Color();
 
-/**
- * Spojrzenie w górę i w bok (szukanie myśli): głównie oczy, głowa tylko o kilka stopni; strona losowa.
- * Nie używa `lookAt` TalkingHead — ten liczy cel w pikselach ekranu i obraca tułów (bodyRotateY ≈ ×2,25 na głowie),
- * co na stagingu dawało ok. 70° obrotu przy myśleniu i na początku mowy.
- */
+/** Spojrzenie w górę i w bok (szukanie myśli), głównie oczy; bez `lookAt` TalkingHead (obracał tułów o ok. 70°). */
 function spojrzWBok(h: TalkingHead): void {
   const strona = Math.random() < 0.5 ? -1 : 1;
   const czas = 1400 + Math.random() * 900;
@@ -448,10 +447,7 @@ const qc = new THREE.Quaternion();
 const eo = new THREE.Euler(0, 0, 0, "YXZ");
 const ogr = (v: number, m: number): number => Math.max(-m, Math.min(m, v));
 
-/**
- * Ostatnie słowo o obrocie głowy (po animacji TalkingHead, gestach, rytmie mowy i parallaksie): obrót głowy w świecie
- * względem pozy spoczynkowej (twarz ku +Z, czyli ku kamerze) przycinany do GRANICE_GLOWY przez korektę kości Head.
- */
+/** Ostatnie słowo o obrocie głowy: obrót względem spoczynku przycinany do GRANICE_GLOWY korektą kości Head. */
 function ograniczGlowe(h: TalkingHead, spoczynek: THREE.Quaternion): KatGlowy {
   h.armature?.updateMatrixWorld(true);
   const swiat = h.objectHead.getWorldQuaternion(qa);
@@ -479,11 +475,7 @@ function zawezZakres(wartosci: unknown, min: number, max: number): unknown {
   return wartosci.map((w) => (Array.isArray(w) ? [min, max, ...w.slice(2)] : w));
 }
 
-/**
- * Ruchy ciała TalkingHead w ryzach kadru portretowego: we wszystkich nastrojach tylko poza prosta (bez „turn”, „hip”,
- * „wide”, „side” — obracały tułów nawet o 35°), drobne kołysanie głowy (bodyRotateY ±0,05 ≈ ±6° na głowie), bez
- * obrotów ciała w liniach bazowych nastrojów; sakkady oczu węższe, żeby wzrok wracał do rozmówcy.
- */
+/** Ruchy ciała w ryzach kadru: tylko poza prosta, drobne kołysanie głowy, węższe sakkady oczu. */
 function ograniczRuchyCiala(h: TalkingHead): void {
   const glowaSzablon = {
     name: "head",
@@ -534,16 +526,13 @@ function dodajNastroje(h: TalkingHead): void {
   });
 }
 
-/**
- * Geometria głowy wczytanego modelu w pozie spoczynkowej (po `przygotujModel`, więc z atrybutem `aBind`): oczy z kości,
- * czubek z najwyżej położonego wierzchołka (włosy), broda i szerokość w proporcji do wysokości czubka nad oczami
- * (jak w modelu wzorcowym: czubek 0,135 m, broda 0,125 m, szerokość 0,2 m). Szyja — punkt odniesienia śledzenia.
- */
+/** Geometria głowy w spoczynku: oczy z kości, czubek z najwyższego widocznego wierzchołka, reszta w proporcji. */
 function zmierzGlowe(h: TalkingHead): { glowa: GeometriaGlowy; szyja: THREE.Vector3 } {
   const oczy = h.objectLeftEye.getWorldPosition(new THREE.Vector3()).add(h.objectRightEye.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5);
   let czubek = oczy.y + 0.135;
   h.armature?.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
+    // ukryte siatki (włosy androida bez fryzury) nie wyznaczają czubka głowy
+    if (!(o instanceof THREE.Mesh) || !o.visible) return;
     const a = o.geometry.getAttribute("aBind") as THREE.BufferAttribute | undefined;
     if (!a) return;
     for (let i = 0; i < a.count; i += 1) {
@@ -558,11 +547,7 @@ function zmierzGlowe(h: TalkingHead): { glowa: GeometriaGlowy; szyja: THREE.Vect
   };
 }
 
-/**
- * Pozycje wierzchołków w pozie spoczynkowej w metrach modelu (atrybut `aBind` dla masek materiału). Atrybut `position`
- * po kwantyzacji meshopt jest w układzie zakodowanym (dekodowanie siedzi w macierzach kości), więc liczymy pozycję tak,
- * jak robi to three: skinning na CPU raz, przed pierwszą animacją (kości jeszcze w spoczynku), bez kluczy kształtu.
- */
+/** Pozycje spoczynkowe w metrach (`aBind` dla masek): skinning na CPU raz, bo `position` meshopt jest zakodowany. */
 function dodajPozycjeSpoczynkowe(o: THREE.Mesh): void {
   const g = o.geometry;
   if (g.getAttribute("aBind")) return;
@@ -582,11 +567,19 @@ function dodajPozycjeSpoczynkowe(o: THREE.Mesh): void {
   g.setAttribute("aBind", new THREE.BufferAttribute(dane, 3));
 }
 
+function lowestBindY(o: THREE.Mesh): number {
+  const a = o.geometry.getAttribute("aBind") as THREE.BufferAttribute | undefined;
+  let low = Number.POSITIVE_INFINITY;
+  if (a) for (let i = 0; i < a.count; i += 1) low = Math.min(low, a.getY(i));
+  return low;
+}
+
 /** Materiały „szklanej AI” i obwiednie siatek (popiersie bez nóg nie może obniżyć bioder w TalkingHead). */
 function przygotujModel(h: TalkingHead, u: UniformySzkla): void {
   // modele mają różny wzrost (Ona: oczy 1,65 m, On: 1,75 m) — maski materiału liczone od oczu tego modelu
   h.armature?.updateMatrixWorld(true);
   u.uOczyY.value = h.objectLeftEye.getWorldPosition(new THREE.Vector3()).y;
+  u.uBustBottom.value = Number.POSITIVE_INFINITY;
   h.armature?.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     // TalkingHead równoważy biodra wg dolnej krawędzi modelu — przycięte popiersie musi „sięgać” podłogi (y = 0)
@@ -600,12 +593,19 @@ function przygotujModel(h: TalkingHead, u: UniformySzkla): void {
     dodajPozycjeSpoczynkowe(o);
     let nowy: THREE.Material | null = null;
     if (/high-poly|eye(?!brow|lash)/.test(nazwa)) nowy = materialOka(stary, u);
-    else if (/ponytail|hair|short0|bob0|afro|long0|braid/.test(nazwa)) nowy = materialDodatku(stary, u, true);
+    else if (/ponytail|hair|short0|bob0|afro|long0|braid/.test(nazwa)) {
+      // android ze szklaną czaszką: bez fryzury (płaskie pasma włosów wyglądały jak z gry)
+      o.visible = false;
+      return;
+    }
     else if (/eyebrow|eyelash/.test(nazwa)) nowy = materialDodatku(stary, u, false);
     else if (/teeth|tongue/.test(nazwa)) {
       // zęby i język bez zmian koloru (przyciemnione wyglądały na szare); tylko gładsza powierzchnia
       stary.roughness = 0.32;
-    } else nowy = materialSkory(stary, u);
+    } else {
+      nowy = materialSkory(stary, u);
+      u.uBustBottom.value = Math.min(u.uBustBottom.value, lowestBindY(o));
+    }
     if (nowy) {
       o.material = nowy;
       stary.dispose();

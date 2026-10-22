@@ -1,9 +1,7 @@
 "use client";
 import type * as React from "react";
-// Scena 3D twarzy Nexus Ziko: pełnoekranowy Canvas — tło z głębią (cząstki bokeh, obwody, sieć), głowa AI („szklana”
-// skóra z siecią na krawędziach), postprocessing (głębia ostrości na oczach, bloom, ziarno). Tryb twarzy ze zmiennej
-// NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE: „arkit” (domyślny; głowa ARKit z TalkingHead, usta z wizem) albo „gltf” (model
-// z kluczami kształtu). Płeć bez głowy ARKit i błąd wczytania ARKit → model glTF. Sygnały rozmowy czytane przez ref.
+// Scena 3D twarzy: tło z głębią, głowa AI, postprocessing. Tryb z NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE: „arkit” (domyślny)
+// albo „gltf”; brak lub błąd głowy ARKit → model glTF.
 import { useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Vector3 } from "three";
@@ -25,6 +23,8 @@ import type { Emocja, PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts
 const TRYB = process.env.NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE === "gltf" ? "gltf" : "arkit";
 /** punkt ostrości (oczy) głowy ARKit w świecie sceny */
 const OCZY_ARKIT_V = new Vector3(...OCZY_ARKIT);
+// duża twarz: głowa ok. 2/3 kadru
+const HEAD_FRAME_ARKIT = { wysokoscGlowy: 0.66, szerokoscGlowy: 0.86 };
 
 // Adresy modeli głowy dla płci. Zmienne budowy (next.config), nie kod sztywny.
 const MODELE_GLTF: Record<PlecAsystenta, string> = {
@@ -53,7 +53,7 @@ export function SceneTwarz({
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // płeć, dla której głowa ARKit się nie wczytała — zostaje na modelu glTF do przeładowania strony
   const [bezArkit, setBezArkit] = useState<Partial<Record<PlecAsystenta, boolean>>>({});
-  // geometria głowy ARKit zmierzona na wczytanym modelu (Ona i On mają inny wzrost i fryzurę); do tego czasu wzorcowa
+  // geometria głowy zmierzona na wczytanym modelu; do tego czasu wzorcowa
   const [glowaArkit, setGlowaArkit] = useState<GeometriaGlowy>(GLOWA_ARKIT);
   const gltfUrl = MODELE_GLTF[plec] || MODELE_GLTF.m;
   const arkitUrl = TRYB === "arkit" && !bezArkit[plec] ? MODELE_ARKIT[plec] : "";
@@ -68,9 +68,9 @@ export function SceneTwarz({
       dpr={[1, 1.75]}
     >
       <color attach="background" args={["#05070d"]} />
-      <KadrKamery glowa={zrodlo === "arkit" ? glowaArkit : GLOWA_GLTF} />
+      {zrodlo === "arkit" ? <KadrKamery glowa={glowaArkit} opcje={HEAD_FRAME_ARKIT} /> : <KadrKamery glowa={GLOWA_GLTF} />}
       {zrodlo === "arkit" ? (
-        // głowa ARKit jest w metrach — tło (projektowane dla głowy ≈ 1,5 jednostki) w jej skali, oczy w oczach tła
+        // głowa ARKit w metrach — tło w jej skali
         <group scale={UKLAD_TLA_ARKIT.skala} position={UKLAD_TLA_ARKIT.pozycja}>
           <Tlo stan={stan} />
         </group>

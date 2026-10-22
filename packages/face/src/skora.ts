@@ -279,6 +279,12 @@ export const tloFragment = /* glsl */ `
     kolor += uKolor * exp(-r * r * 9.0) * (0.05 + 0.04 * uIntensywnosc);
     kolor += uAkcent * exp(-pow((vUv.x - 0.9) * 2.2, 2.0)) * 0.035 * (1.0 - r);
     kolor += uKolor * exp(-pow((vUv.x - 0.1) * 2.2, 2.0)) * 0.03 * (1.0 - r);
+    // cyfrowa matryca: gęsta siatka punktów z rzadkimi zapalonymi komórkami (w bokeh głębi ostrości)
+    vec2 g = vUv * vec2(150.0, 86.0);
+    vec2 f = fract(g) - 0.5;
+    float matrixDot = 1.0 - smoothstep(0.06, 0.14, length(f));
+    float lit = step(0.94, fract(sin(dot(floor(g), vec2(12.9898, 78.233))) * 43758.5453));
+    kolor += mix(uKolor, uAkcent, lit * step(0.5, fract(g.x * 0.37))) * matrixDot * (0.01 + 0.06 * lit) * (1.0 - smoothstep(0.15, 0.7, r));
     gl_FragColor = vec4(kolor, 1.0);
   }
 `;
