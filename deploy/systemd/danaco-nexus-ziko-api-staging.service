@@ -6,7 +6,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=danaco-nexus-ziko-api
+User=danaco-nexus-ziko-agent
 Group=danaco-nexus-ziko
 WorkingDirectory=@PROJECT_DIR@/environments/@STAGE@/current/services/api
 Environment=NODE_ENV=production
