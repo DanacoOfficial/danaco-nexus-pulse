@@ -116,7 +116,7 @@ test.describe("konto i historia", () => {
     await expect(page.getByText("Rozmowa zapisana")).toBeVisible({ timeout: 20_000 });
 
     await page.goto("/conversations");
-    const row = page.getByRole("link", { name: /pierwszy miesiąc roku/i }).first();
+    const row = page.getByRole("link", { name: /Odpowiedz jednym krótkim zdaniem/i }).first();
     await expect(row).toBeVisible();
     await row.click();
     await expect(page.getByText("jaki jest pierwszy miesiąc roku?")).toBeVisible();
