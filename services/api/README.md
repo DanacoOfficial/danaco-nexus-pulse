@@ -11,7 +11,9 @@ Aplikacja `apps/web` (WebSocket), brama modelu Danaco, Google STT/TTS, PostgreSQ
 |---|---|---|---|
 | `package.json` | manifest pakietu | konto projektu | tak |
 | `README.md` | ten opis | konto projektu | tak |
-| `src/` | kod pakietu (tworzony w fazie F2/F3) | konto projektu | tak |
+| `src/server.ts`, `src/session.ts` | serwer HTTP/WebSocket i maszyna stanów sesji rozmowy | konto projektu | tak |
+| `src/recorder.ts` | zapis rozmów do usługi kont (adres `NEXUS_ZIKO_ACCOUNTS_URL`, przekazane ciasteczko sesji) | konto projektu | tak |
+| `src/config.ts` | konfiguracja ze zmiennych środowiskowych | konto projektu | tak |
 
 ## Sprzątanie
 Wynik budowy poza repozytorium (`.gitignore`).
