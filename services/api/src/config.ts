@@ -25,6 +25,10 @@ export const config = {
       .map((o) => o.trim())
       .filter(Boolean),
   },
+  accounts: {
+    /** Adres wewnętrzny usługi kont (zapis rozmów zalogowanych użytkowników); staging 9081, produkcja 9071. */
+    url: env("NEXUS_ZIKO_ACCOUNTS_URL", "http://127.0.0.1:9081"),
+  },
   funkcje: {
     glos: flaga("DANACO_NEXUS_ZIKO_FEATURE_VOICE", true),
     tekst: flaga("DANACO_NEXUS_ZIKO_FEATURE_TEXT", true),

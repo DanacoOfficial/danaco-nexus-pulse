@@ -1,8 +1,10 @@
 import type * as React from "react";
 import "@nexus-ziko/ui/tokens.css";
 import "./globals.css";
+import "./app.css";
 import type { Metadata, Viewport } from "next";
 import { Figtree, JetBrains_Mono } from "next/font/google";
+import { AppProviders } from "@/state/providers";
 
 // Krój rodziny Danaco Nexus (logotyp i interfejs): Figtree; dane i kod: JetBrains Mono.
 const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--nexus-font-sans", display: "swap" });
@@ -32,8 +34,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <html lang="pl" className={`${figtree.variable} ${mono.variable}`}>
-      <body>{children}</body>
+    <html lang="pl" suppressHydrationWarning className={`${figtree.variable} ${mono.variable}`}>
+      <body>
+        <AppProviders>{children}</AppProviders>
+      </body>
     </html>
   );
 }

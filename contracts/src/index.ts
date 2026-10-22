@@ -5,8 +5,10 @@
  * Wersja kontraktu; klient i serwer odrzucają niezgodną wersję major.
  * 1.1.0: `glos.fragment` (serwer) niesie tekst zdania do synchronizacji ust; klient zgłasza koniec odtwarzania
  * komunikatem `glos.odtworzono` (stan „mowa” trwa do końca odtwarzania, nie do wysłania ostatniego fragmentu).
+ * 1.2.0: `sesja.start` przyjmuje `conversationId` (wznowienie zapisanej rozmowy) i `settings` (ustawienia rozmowy);
+ * serwer wysyła `conversation.saved`, gdy rozmowa zalogowanego użytkownika została zapisana na koncie.
  */
-export const CONTRACT_VERSION = "1.1.0" as const;
+export const CONTRACT_VERSION = "1.2.0" as const;
 
 /** Tryby rozmowy. */
 export type TrybRozmowy = "glos" | "tekst";
@@ -29,6 +31,18 @@ export interface Emocja {
   zrodlo: "uzytkownik" | "asystent";
 }
 
+/** Ustawienia rozmowy przekazywane przy starcie sesji (z ustawień konta albo wartości domyślne klienta). */
+export interface UstawieniaRozmowy {
+  /** własna instrukcja użytkownika dla asystenta (do 600 znaków) */
+  customInstruction?: string;
+  /** wyszukiwanie w internecie dla tej sesji */
+  webSearch?: boolean;
+  /** zapis rozmowy na koncie (tylko zalogowani) */
+  saveHistory?: boolean;
+  /** szybkość mowy asystenta */
+  speechRate?: "slow" | "normal" | "fast";
+}
+
 /** Koperta każdego komunikatu WebSocket. */
 export interface Koperta<T extends string, D> {
   /** typ komunikatu */
@@ -46,7 +60,10 @@ export interface Koperta<T extends string, D> {
 // --- Klient → serwer ---
 
 export type KomunikatKlienta =
-  | Koperta<"sesja.start", { tryb: TrybRozmowy; jezyk: string; plec?: PlecAsystenta; wznowienieId?: string }>
+  | Koperta<
+      "sesja.start",
+      { tryb: TrybRozmowy; jezyk: string; plec?: PlecAsystenta; wznowienieId?: string; conversationId?: string; settings?: UstawieniaRozmowy }
+    >
   | Koperta<"sesja.plec", { plec: PlecAsystenta }> // zmiana płci asystenta w trakcie sesji (głos, formy)
   | Koperta<"glos.fragment", { audio: string; ostatni: boolean }> // audio: base64 PCM/Opus
   | Koperta<"glos.koniec", Record<string, never>>
@@ -82,6 +99,7 @@ export type KomunikatSerwera =
   | Koperta<"glos.fragment", FragmentGlosu> // TTS na żywo, zdanie po zdaniu
   | Koperta<"glos.timepoints", { visemes: Viseme[] }> // synchronizacja ust
   | Koperta<"emocja", Emocja> // nastrój do mimiki i koloru oczu
+  | Koperta<"conversation.saved", { conversationId: string }> // rozmowa zapisana na koncie użytkownika
   | Koperta<"blad", BladKomunikat>;
 
 /** Znacznik czasu wizemy do synchronizacji ust twarzy 3D. */

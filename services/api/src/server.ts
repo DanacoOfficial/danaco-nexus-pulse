@@ -47,8 +47,8 @@ async function start(): Promise<void> {
   await app.listen({ host: config.http.host, port: config.http.port });
 
   const wss = new WebSocketServer({ server: app.server, path: config.http.wsPath });
-  wss.on("connection", (gniazdo: WebSocket) => {
-    const sesja = new NexusSesja(gniazdo);
+  wss.on("connection", (gniazdo: WebSocket, zadanie) => {
+    const sesja = new NexusSesja(gniazdo, zadanie.headers.cookie);
     gniazdo.on("error-log", (e: unknown) => app.log.error({ err: e }, "błąd sesji"));
     sesja.rozpocznij();
     gniazdo.on("message", (surowe) => {

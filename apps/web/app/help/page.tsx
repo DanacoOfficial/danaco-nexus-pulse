@@ -1,0 +1,53 @@
+"use client";
+import type * as React from "react";
+import { AppShell } from "@/components/AppShell";
+import { Card, Kbd, PageHeader } from "@/components/ui";
+import type { MessageKey } from "@/lib/i18n/core";
+import { SHORTCUTS } from "@/lib/shortcuts";
+import { useI18n } from "@/state/i18n";
+
+const FAQ: readonly { q: MessageKey; a: MessageKey }[] = [
+  { q: "help.faq.q1", a: "help.faq.a1" },
+  { q: "help.faq.q2", a: "help.faq.a2" },
+  { q: "help.faq.q3", a: "help.faq.a3" },
+  { q: "help.faq.q4", a: "help.faq.a4" },
+  { q: "help.faq.q5", a: "help.faq.a5" },
+  { q: "help.faq.q6", a: "help.faq.a6" },
+  { q: "help.faq.q7", a: "help.faq.a7" },
+];
+
+export default function HelpPage(): React.JSX.Element {
+  const { t } = useI18n();
+  return (
+    <AppShell>
+      <PageHeader title={t("help.title")} subtitle={t("help.subtitle")} />
+      <Card>
+        {FAQ.map((item) => (
+          <details key={item.q} className="nz-faq">
+            <summary>{t(item.q)}</summary>
+            <p>{t(item.a)}</p>
+          </details>
+        ))}
+      </Card>
+      <Card>
+        <h2>{t("help.shortcuts.title")}</h2>
+        <dl className="nz-shortcuts">
+          {SHORTCUTS.map((shortcut) => (
+            <div key={shortcut.id}>
+              <dt>
+                {shortcut.keys.split(" ").map((key) => (
+                  <Kbd key={key}>{key}</Kbd>
+                ))}
+              </dt>
+              <dd>{t(shortcut.label)}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+      <Card>
+        <h2>{t("help.contact")}</h2>
+        <p>{t("help.contactText")}</p>
+      </Card>
+    </AppShell>
+  );
+}

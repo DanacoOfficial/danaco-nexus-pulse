@@ -1,62 +1,24 @@
-// services/accounts — HTTP konta i logowanie Nexus Ziko. Sesja jako ciasteczko httpOnly z tokenem w PostgreSQL.
-import Fastify from "fastify";
-import cookie from "@fastify/cookie";
-import { wersja } from "@nexus-ziko/core";
-import type { OdpowiedzZdrowia } from "@nexus-ziko/contracts";
+// services/accounts — uruchomienie usługi kont: nasłuch HTTP i okresowe czyszczenie danych.
+import { buildApp } from "./app.js";
+import { purgeExpired } from "./account-store.js";
 import { config } from "./config.js";
-import { usunSesje, utworzSesje, uzytkownikZSesji, zaloguj, zarejestruj } from "./auth.js";
+import { loginLimiter, registerLimiter, writeLimiter } from "./request-context.js";
 
-const app = Fastify({ logger: true });
-await app.register(cookie, { secret: config.sesja.sekret() });
+const HOUR_MS = 3_600_000;
+const TEN_MINUTES_MS = 600_000;
 
-const opcjeCiasteczka = {
-  httpOnly: true,
-  sameSite: "lax" as const,
-  secure: config.sesja.bezpieczne,
-  path: "/",
-  maxAge: config.sesja.ttlGodziny * 3600,
-};
+const app = await buildApp();
 
-app.get("/api/health", async (): Promise<OdpowiedzZdrowia> => ({
-  status: "ok",
-  wersja: wersja(),
-  etap: config.stage,
-}));
-
-app.post("/api/auth/register", async (req, reply) => {
-  const { email, nazwa, haslo } = (req.body ?? {}) as { email?: string; nazwa?: string; haslo?: string };
-  if (!email || !haslo) return reply.code(400).send({ blad: "brak_danych" });
-  try {
-    const uzytkownik = await zarejestruj(email, nazwa ?? "", haslo);
-    const token = await utworzSesje(uzytkownik.id);
-    return reply.setCookie(config.sesja.nazwaCiasteczka, token, opcjeCiasteczka).send({ uzytkownik });
-  } catch (e) {
-    return reply.code(400).send({ blad: (e as Error).message });
-  }
-});
-
-app.post("/api/auth/login", async (req, reply) => {
-  const { email, haslo } = (req.body ?? {}) as { email?: string; haslo?: string };
-  if (!email || !haslo) return reply.code(400).send({ blad: "brak_danych" });
-  try {
-    const uzytkownik = await zaloguj(email, haslo);
-    const token = await utworzSesje(uzytkownik.id);
-    return reply.setCookie(config.sesja.nazwaCiasteczka, token, opcjeCiasteczka).send({ uzytkownik });
-  } catch {
-    return reply.code(401).send({ blad: "zle_dane" });
-  }
-});
-
-app.post("/api/auth/logout", async (req, reply) => {
-  await usunSesje(req.cookies[config.sesja.nazwaCiasteczka]);
-  return reply.clearCookie(config.sesja.nazwaCiasteczka, { path: "/" }).send({ ok: true });
-});
-
-app.get("/api/auth/me", async (req, reply) => {
-  const uzytkownik = await uzytkownikZSesji(req.cookies[config.sesja.nazwaCiasteczka]);
-  if (!uzytkownik) return reply.code(401).send({ blad: "niezalogowany" });
-  return reply.send({ uzytkownik });
-});
+const purgeTimer = setInterval(() => {
+  void purgeExpired().catch((e: unknown) => app.log.error({ err: e }, "czyszczenie danych"));
+}, HOUR_MS);
+const limiterTimer = setInterval(() => {
+  loginLimiter.sweep();
+  registerLimiter.sweep();
+  writeLimiter.sweep();
+}, TEN_MINUTES_MS);
+purgeTimer.unref();
+limiterTimer.unref();
 
 app
   .listen({ host: config.http.host, port: config.http.port })

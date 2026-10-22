@@ -1,0 +1,118 @@
+// services/accounts — ustawienia konta: schemat, wartości domyślne i oczyszczanie danych od klienta (czysta logika, testowana jednostkowo).
+
+export type Theme = "dark" | "light" | "system";
+export type Language = "pl" | "en";
+export type AssistantGender = "m" | "k";
+export type SpeechRate = "slow" | "normal" | "fast";
+export type ConversationMode = "voice" | "text";
+
+export interface UserSettings {
+  language: Language;
+  theme: Theme;
+  assistantGender: AssistantGender;
+  speechRate: SpeechRate;
+  defaultMode: ConversationMode;
+  webSearch: boolean;
+  saveHistory: boolean;
+  introAnimation: boolean;
+  reducedMotion: boolean;
+  largeText: boolean;
+  highContrast: boolean;
+  autoPlayVoice: boolean;
+  showSources: boolean;
+  showTranscript: boolean;
+  keyboardShortcuts: boolean;
+  /** Dłuższy czas ciszy przed zakończeniem wypowiedzi użytkownika (ms). */
+  silenceMs: number;
+  /** Własna instrukcja dla asystenta (do 600 znaków). */
+  customInstruction: string;
+  /** Zakończenie onboardingu (nie pokazuj ponownie). */
+  onboardingDone: boolean;
+}
+
+export const DEFAULT_SETTINGS: UserSettings = {
+  language: "pl",
+  theme: "dark",
+  assistantGender: "m",
+  speechRate: "normal",
+  defaultMode: "voice",
+  webSearch: true,
+  saveHistory: true,
+  introAnimation: true,
+  reducedMotion: false,
+  largeText: false,
+  highContrast: false,
+  autoPlayVoice: true,
+  showSources: true,
+  showTranscript: true,
+  keyboardShortcuts: true,
+  silenceMs: 900,
+  customInstruction: "",
+  onboardingDone: false,
+};
+
+const THEMES: readonly Theme[] = ["dark", "light", "system"];
+const LANGUAGES: readonly Language[] = ["pl", "en"];
+const GENDERS: readonly AssistantGender[] = ["m", "k"];
+const RATES: readonly SpeechRate[] = ["slow", "normal", "fast"];
+const MODES: readonly ConversationMode[] = ["voice", "text"];
+
+const BOOLEAN_KEYS = [
+  "webSearch",
+  "saveHistory",
+  "introAnimation",
+  "reducedMotion",
+  "largeText",
+  "highContrast",
+  "autoPlayVoice",
+  "showSources",
+  "showTranscript",
+  "keyboardShortcuts",
+  "onboardingDone",
+] as const satisfies readonly (keyof UserSettings)[];
+
+export const MAX_INSTRUCTION_LENGTH = 600;
+export const MIN_SILENCE_MS = 400;
+export const MAX_SILENCE_MS = 3000;
+
+function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+  return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+}
+
+/** Usuwa znaki sterujące (poza nową linią i tabulacją) i przycina tekst instrukcji. */
+export function cleanInstruction(value: unknown): string {
+  if (typeof value !== "string") return "";
+  // eslint-disable-next-line no-control-regex
+  const withoutControl = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  return withoutControl.trim().slice(0, MAX_INSTRUCTION_LENGTH);
+}
+
+/** Pełny obiekt ustawień z dowolnych danych (nieznane pola odrzucone, brakujące uzupełnione z `base`). */
+export function normalizeSettings(input: unknown, base: UserSettings = DEFAULT_SETTINGS): UserSettings {
+  const source = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
+  const result: UserSettings = { ...base };
+  result.language = pick(source.language, LANGUAGES, base.language);
+  result.theme = pick(source.theme, THEMES, base.theme);
+  result.assistantGender = pick(source.assistantGender, GENDERS, base.assistantGender);
+  result.speechRate = pick(source.speechRate, RATES, base.speechRate);
+  result.defaultMode = pick(source.defaultMode, MODES, base.defaultMode);
+  for (const key of BOOLEAN_KEYS) {
+    const value = source[key];
+    if (typeof value === "boolean") result[key] = value;
+  }
+  if (typeof source.silenceMs === "number" && Number.isFinite(source.silenceMs)) {
+    result.silenceMs = Math.min(MAX_SILENCE_MS, Math.max(MIN_SILENCE_MS, Math.round(source.silenceMs)));
+  }
+  if ("customInstruction" in source) result.customInstruction = cleanInstruction(source.customInstruction);
+  return result;
+}
+
+/** Częściowa aktualizacja: nadpisuje tylko pola obecne w `patch`. */
+export function applySettingsPatch(current: UserSettings, patch: unknown): UserSettings {
+  return normalizeSettings(patch, current);
+}
+
+/** Lista pól różniących się między dwoma zestawami (do dziennika zdarzeń; bez wartości instrukcji). */
+export function changedSettingKeys(before: UserSettings, after: UserSettings): string[] {
+  return (Object.keys(after) as (keyof UserSettings)[]).filter((key) => before[key] !== after[key]).map(String);
+}

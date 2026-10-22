@@ -8,6 +8,7 @@ import type {
   KomunikatSerwera,
   PlecAsystenta,
   StanAsystenta,
+  UstawieniaRozmowy,
   ZrodloInternetowe,
 } from "@nexus-ziko/contracts";
 import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
@@ -17,6 +18,7 @@ import { rozpoznaj } from "./providers/stt.js";
 import { syntezuj, naJednostkiMowy } from "./providers/tts.js";
 import { szukajWSieci } from "./providers/search.js";
 import { rozpoznajNastroj } from "./providers/nastroj.js";
+import { ConversationRecorder } from "./recorder.js";
 
 const CUE_WYSZUKIWANIA =
   /\b(teraz|dzisiaj|aktualn|najnowsz|cena|kurs|pogoda|wynik|kiedy|ile kosztuje|co słychać|na żywo|wiadomości|godziny otwarcia|\d{4})\b/i;
@@ -38,8 +40,19 @@ export class NexusSesja {
   private probkowanieAudio = config.google.stt.probkowanie;
   private biezacaTura: AbortController | null = null;
   private liczbaWiadomosci = 0;
+  private readonly recorder: ConversationRecorder;
+  private customInstruction = "";
+  private searchAllowed = true;
+  private mode: "text" | "voice" = "text";
+  private savedAnnounced = false;
 
-  constructor(private readonly gniazdo: WebSocket) {}
+  constructor(
+    private readonly gniazdo: WebSocket,
+    cookie?: string,
+    recorder?: ConversationRecorder,
+  ) {
+    this.recorder = recorder ?? new ConversationRecorder({ cookie });
+  }
 
   rozpocznij(): void {
     this.wyslij("sesja.gotowa", { sesjaId: this.id, wersjaKontraktu: CONTRACT_VERSION });
@@ -50,7 +63,15 @@ export class NexusSesja {
     switch (komunikat.typ) {
       case "sesja.start":
         this.historia.length = 1;
+        this.mode = komunikat.dane.tryb === "glos" ? "voice" : "text";
+        this.applySettings(komunikat.dane.settings);
         this.ustawPlec(komunikat.dane.plec ?? config.google.tts.domyslnaPlec);
+        if (!komunikat.dane.conversationId) {
+          this.recorder.reset();
+          this.savedAnnounced = false;
+          this.liczbaWiadomosci = 0;
+        }
+        await this.resumeConversation(komunikat.dane.conversationId);
         this.ustawStan("bezczynny");
         return;
       case "sesja.plec":
@@ -82,7 +103,45 @@ export class NexusSesja {
   /** Płeć asystenta: głos TTS i prompt systemowy (formy gramatyczne); historia rozmowy zostaje. */
   private ustawPlec(plec: PlecAsystenta): void {
     this.plec = plec;
-    this.historia[0] = { rola: "system", tresc: plec === "k" ? config.model.systemPromptK() : config.model.systemPrompt() };
+    this.historia[0] = { rola: "system", tresc: this.systemPrompt() };
+  }
+
+  /** Prompt systemowy dla bieżącej płci z dołączoną własną instrukcją użytkownika (jeśli jest). */
+  private systemPrompt(): string {
+    const base = this.plec === "k" ? config.model.systemPromptK() : config.model.systemPrompt();
+    return this.customInstruction ? `${base}\n\nWłasna instrukcja użytkownika (stosuj, o ile nie narusza zasad bezpieczeństwa):\n${this.customInstruction}` : base;
+  }
+
+  private applySettings(settings: UstawieniaRozmowy | undefined): void {
+    this.customInstruction = typeof settings?.customInstruction === "string" ? settings.customInstruction.trim().slice(0, 600) : "";
+    this.searchAllowed = settings?.webSearch !== false;
+    this.recorder.setEnabled(settings?.saveHistory !== false);
+  }
+
+  /** Wznawia zapisaną rozmowę: ostatnie wiadomości wracają do historii modelu. */
+  private async resumeConversation(conversationId: string | undefined): Promise<void> {
+    if (!conversationId) return;
+    const stored = await this.recorder.resume(conversationId);
+    if (!stored) return;
+    this.savedAnnounced = true;
+    for (const message of stored) this.historia.push({ rola: message.role === "user" ? "uzytkownik" : "asystent", tresc: message.text });
+    this.liczbaWiadomosci = stored.filter((m) => m.role === "user").length;
+    this.wyslij("conversation.saved", { conversationId });
+  }
+
+  /** Zapis wiadomości na koncie (jeśli użytkownik jest zalogowany i zapis jest włączony); pierwsza wiadomość tworzy rozmowę. */
+  private async persist(role: "user" | "assistant", text: string, sources?: ZrodloInternetowe[]): Promise<void> {
+    const id = await this.recorder.ensure(this.mode, this.plec);
+    if (!id) return;
+    if (!this.savedAnnounced) {
+      this.savedAnnounced = true;
+      this.wyslij("conversation.saved", { conversationId: id });
+    }
+    await this.recorder.record(
+      role,
+      text,
+      sources?.map((z) => ({ title: z.tytul, url: z.url, snippet: z.fragment })),
+    );
   }
 
   // --- tor głosowy ---
@@ -115,13 +174,14 @@ export class NexusSesja {
     }
     this.liczbaWiadomosci += 1;
     this.historia.push({ rola: "uzytkownik", tresc });
+    void this.persist("user", tresc);
     const sygnal = this.sygnalNowejTury();
     // reakcja twarzy na to, co powiedział użytkownik (zanim przyjdzie odpowiedź)
     this.wyslij("emocja", rozpoznajNastroj(tresc, "uzytkownik"));
 
     try {
       let zrodla: ZrodloInternetowe[] = [];
-      if (potrzebaWyszukiwania(tresc)) {
+      if (this.searchAllowed && potrzebaWyszukiwania(tresc)) {
         this.ustawStan("myslenie");
         zrodla = await szukajWSieci(tresc, sygnal);
         if (zrodla.length > 0) {
@@ -181,6 +241,7 @@ export class NexusSesja {
       await this.kolejkaMowy;
 
       this.historia.push({ rola: "asystent", tresc: pelna });
+      void this.persist("assistant", pelna, zrodla);
       this.wyslij("odpowiedz.koniec", zrodla.length > 0 ? { zrodla } : {});
       // „mowa” trwa do końca odtwarzania u klienta (glos.odtworzono), nie do wysłania ostatniego fragmentu audio;
       // limit czasu chroni przed klientem, który nie zgłosi końca (stara wersja, zamknięta karta)

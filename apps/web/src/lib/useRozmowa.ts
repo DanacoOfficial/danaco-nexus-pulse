@@ -11,6 +11,7 @@ import type {
   KonfiguracjaKlienta,
   PlecAsystenta,
   StanAsystenta,
+  UstawieniaRozmowy,
   ZrodloInternetowe,
 } from "@nexus-ziko/contracts";
 import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
@@ -47,6 +48,19 @@ interface StanRozmowy {
   zatrzymajSluchanie: () => void;
   wyslijTekst: (tresc: string) => void;
   przerwij: () => void;
+  /** identyfikator rozmowy zapisanej na koncie (po `conversation.saved`) */
+  conversationId: string | null;
+  /** zaczyna nową rozmowę (czyści widok i historię sesji po stronie serwera) */
+  nowaRozmowa: () => void;
+}
+
+export interface OpcjeRozmowy {
+  /** czekaj z połączeniem do czasu wczytania ustawień konta */
+  ready?: boolean;
+  settings?: UstawieniaRozmowy;
+  conversationId?: string | null;
+  mode?: "glos" | "tekst";
+  gender?: PlecAsystenta | undefined;
 }
 
 const API_BASE = process.env.NEXUS_ZIKO_PUBLIC_API_URL ?? "";
@@ -89,7 +103,11 @@ interface Tura {
 
 const nowaTura = (): Tura => ({ bufor: "", glos: false, tekstowo: false, oczekujace: [], koniec: false, zgloszono: false });
 
-export function useRozmowa(): StanRozmowy {
+export function useRozmowa(options: OpcjeRozmowy = {}): StanRozmowy {
+  const ready = options.ready ?? true;
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const [polaczony, setPolaczony] = useState(false);
   const [stan, setStan] = useState<StanAsystenta>("bezczynny");
   const [slucha, setSlucha] = useState(false);
@@ -202,12 +220,13 @@ export function useRozmowa(): StanRozmowy {
   }, []);
 
   useEffect(() => {
+    if (!ready) return;
     const klient = new KlientGlosu();
     glos.current = klient;
     klient.naKoniecOdtwarzania = () => sprawdzKoniecMowy();
     const anim = requestAnimationFrame(petlaUst);
     let zamkniete = false;
-    plecRef.current = zapamietanaPlec();
+    plecRef.current = optionsRef.current.gender ?? zapamietanaPlec();
     setPlecStan(plecRef.current);
     setPlecGotowa(true);
 
@@ -222,7 +241,14 @@ export function useRozmowa(): StanRozmowy {
         ws.current = g;
         g.onopen = () => {
           setPolaczony(true);
-          wyslij("sesja.start", { tryb: "glos", jezyk: "pl-PL", plec: plecRef.current });
+          const o = optionsRef.current;
+          wyslij("sesja.start", {
+            tryb: o.mode ?? "glos",
+            jezyk: "pl-PL",
+            plec: plecRef.current,
+            ...(o.conversationId ? { conversationId: o.conversationId } : {}),
+            ...(o.settings ? { settings: o.settings } : {}),
+          });
         };
         g.onclose = () => {
           setPolaczony(false);
@@ -306,6 +332,9 @@ export function useRozmowa(): StanRozmowy {
             });
           break;
         }
+        case "conversation.saved":
+          setConversationId(m.dane.conversationId);
+          break;
         case "emocja":
           // nastrój neutralny nie kasuje świeżej (< 8 s) wyraźnej reakcji — twarz wygasza ją sama
           setEmocja((p) => (m.dane.intensywnosc === 0 && p && Date.now() - p.ts < 8000 ? p : { ...m.dane, ts: Date.now() }));
@@ -362,7 +391,7 @@ export function useRozmowa(): StanRozmowy {
   const zatrzymajSluchanie = useCallback(() => {
     glos.current?.zakonczNagrywanie();
     setSlucha(false);
-  }, []);
+  }, [ready]);
 
   const wyslijTekst = useCallback(
     (tresc: string) => {
@@ -401,6 +430,16 @@ export function useRozmowa(): StanRozmowy {
     [wyslij, zacznijTure],
   );
 
+  const nowaRozmowa = useCallback(() => {
+    glos.current?.przerwijOdtwarzanie();
+    zacznijTure();
+    setWiadomosci([]);
+    setTranskrypcja("");
+    setConversationId(null);
+    const o = optionsRef.current;
+    wyslij("sesja.start", { tryb: o.mode ?? "glos", jezyk: "pl-PL", plec: plecRef.current, ...(o.settings ? { settings: o.settings } : {}) });
+  }, [wyslij, zacznijTure]);
+
   // usta mówią z samego tekstu, a serwer już nie jest w „mowie” (brak dźwięku) — dla użytkownika to nadal mowa
   const stanWidoczny: StanAsystenta = mowaLokalna && (stan === "bezczynny" || stan === "myslenie") ? "mowa" : stan;
 
@@ -423,6 +462,8 @@ export function useRozmowa(): StanRozmowy {
       zatrzymajSluchanie,
       wyslijTekst,
       przerwij,
+      conversationId,
+      nowaRozmowa,
     }),
     [
       polaczony,
@@ -441,6 +482,8 @@ export function useRozmowa(): StanRozmowy {
       zatrzymajSluchanie,
       wyslijTekst,
       przerwij,
+      conversationId,
+      nowaRozmowa,
     ],
   );
 }

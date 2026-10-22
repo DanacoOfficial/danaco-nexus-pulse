@@ -1,32 +1,86 @@
 "use client";
 import type * as React from "react";
-// Ekran główny Nexus Ziko: pełnoekranowa twarz 3D jako jedyny bohater, nad nią cienka powłoka interfejsu
-// (marka, stan, przełącznik trybu, mikrofon albo pole tekstowe). Kolor sygnatury świetlnej podąża za stanem rozmowy.
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GranicaBledu } from "@nexus-ziko/face";
 import { stanySwiatla } from "@nexus-ziko/ui";
-import type { StanAsystenta } from "@nexus-ziko/contracts";
-import { SceneTwarz } from "@/components/SceneTwarz";
+import type { StanAsystenta, UstawieniaRozmowy } from "@nexus-ziko/contracts";
 import { AnimacjaWejscia } from "@/components/AnimacjaWejscia";
+import { ShortcutsDialog, UserMenu } from "@/components/AppShell";
+import { Markdown } from "@/components/Markdown";
+import { Onboarding } from "@/components/Onboarding";
+import { SceneTwarz } from "@/components/SceneTwarz";
+import { api } from "@/lib/api";
+import type { MessageKey } from "@/lib/i18n/core";
+import { ShortcutMatcher } from "@/lib/shortcuts";
 import { useRozmowa } from "@/lib/useRozmowa";
+import { useAuth } from "@/state/auth";
+import { useI18n } from "@/state/i18n";
+import { useToast } from "@/state/toast";
 
-const ETYKIETY: Record<StanAsystenta, string> = {
-  bezczynny: "Gotowy",
-  nasluch: "Słucham…",
-  myslenie: "Myślę…",
-  mowa: "Mówię…",
+const STATUS_LABEL: Record<StanAsystenta, MessageKey> = {
+  bezczynny: "status.ready",
+  nasluch: "status.listening",
+  myslenie: "status.thinking",
+  mowa: "status.speaking",
 };
 
-const PODPOWIEDZI = ["Nexus, powiedz mi…", "Hej Nexus", "Pytaj o co chcesz."];
-// animacja wejścia sterowana flagą DANACO_NEXUS_ZIKO_FEATURE_INTRO_ANIMATION (wpinana w budowę przez next.config)
-const INTRO = process.env.NEXT_PUBLIC_NEXUS_ZIKO_INTRO !== "false";
+const INTRO_FLAG = process.env.NEXT_PUBLIC_NEXUS_ZIKO_INTRO !== "false";
 
-export default function Strona(): React.JSX.Element {
-  const r = useRozmowa();
-  const [weszlo, setWeszlo] = useState(!INTRO);
-  const [tryb, setTryb] = useState<"glos" | "tekst">("glos");
-  const [pole, setPole] = useState("");
-  const zwoj = useRef<HTMLDivElement>(null);
+interface Entry {
+  conversationId: string | null;
+  fresh: boolean;
+}
+
+function readEntry(): Entry {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("c");
+  return { conversationId: id && /^[0-9a-f-]{36}$/i.test(id) ? id : null, fresh: params.has("new") };
+}
+
+export default function HomePage(): React.JSX.Element {
+  const { t } = useI18n();
+  const { status, user, settings, updateSettings } = useAuth();
+  const toast = useToast();
+  const router = useRouter();
+  const [entry, setEntry] = useState<Entry | null>(null);
+  const [mode, setMode] = useState<"glos" | "tekst">("glos");
+  const [text, setText] = useState("");
+  const [introDone, setIntroDone] = useState(!INTRO_FLAG);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [rated, setRated] = useState<Record<number, 1 | -1>>({});
+  const scroll = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const modeInitialised = useRef(false);
+
+  useEffect(() => {
+    setEntry(readEntry());
+  }, []);
+
+  useEffect(() => {
+    if (status === "loading" || modeInitialised.current) return;
+    modeInitialised.current = true;
+    setMode(settings.defaultMode === "text" ? "tekst" : "glos");
+    if (!settings.introAnimation) setIntroDone(true);
+  }, [status, settings.defaultMode, settings.introAnimation]);
+
+  const conversationSettings = useMemo<UstawieniaRozmowy>(
+    () => ({
+      customInstruction: settings.customInstruction,
+      webSearch: settings.webSearch,
+      saveHistory: settings.saveHistory && status === "authenticated",
+      speechRate: settings.speechRate,
+    }),
+    [settings.customInstruction, settings.webSearch, settings.saveHistory, settings.speechRate, status],
+  );
+
+  const r = useRozmowa({
+    ready: status !== "loading" && entry !== null,
+    settings: conversationSettings,
+    conversationId: entry?.conversationId ?? null,
+    mode,
+    gender: settings.assistantGender,
+  });
 
   useEffect(() => {
     const s = stanySwiatla[r.stan];
@@ -36,18 +90,40 @@ export default function Strona(): React.JSX.Element {
   }, [r.stan]);
 
   useEffect(() => {
-    zwoj.current?.scrollTo({ top: zwoj.current.scrollHeight, behavior: "smooth" });
+    scroll.current?.scrollTo({ top: scroll.current.scrollHeight, behavior: "smooth" });
   }, [r.wiadomosci]);
 
-  const podpowiedz = useMemo(() => {
-    if (r.komunikat && !r.slucha && r.stan === "bezczynny") return r.komunikat;
-    if (r.slucha) return "Słucham — mów.";
-    if (r.stan === "mowa") return "Dotknij, aby przerwać.";
-    if (r.stan === "myslenie") return "Sprawdzam i myślę…";
-    return PODPOWIEDZI[0];
-  }, [r.slucha, r.stan, r.komunikat]);
+  const matcher = useMemo(() => new ShortcutMatcher(), []);
+  useEffect(() => {
+    if (!settings.keyboardShortcuts) return;
+    const onKey = (event: KeyboardEvent): void => {
+      const id = matcher.match({ key: event.key, ctrlKey: event.ctrlKey, metaKey: event.metaKey, altKey: event.altKey, shiftKey: event.shiftKey, target: event.target as HTMLElement | null });
+      if (id === "focus-input") {
+        event.preventDefault();
+        setMode("tekst");
+        setTimeout(() => input.current?.focus(), 0);
+      } else if (id === "toggle-mic" && mode === "glos") {
+        event.preventDefault();
+        micClick();
+      } else if (id === "new-conversation") startNew();
+      else if (id === "open-history") router.push("/conversations");
+      else if (id === "open-settings") router.push("/settings");
+      else if (id === "show-help") setHelpOpen(true);
+      else if (id === "escape" && r.stan === "mowa") r.przerwij();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [matcher, settings.keyboardShortcuts, mode, r.stan, r.slucha]);
 
-  function klikMikrofon(): void {
+  const hint = useMemo(() => {
+    if (r.komunikat && !r.slucha && r.stan === "bezczynny") return r.komunikat;
+    if (r.slucha) return t("home.hint.listening");
+    if (r.stan === "mowa") return t("home.hint.speaking");
+    if (r.stan === "myslenie") return t("home.hint.thinking");
+    return t("home.hint.default");
+  }, [r.slucha, r.stan, r.komunikat, t]);
+
+  function micClick(): void {
     if (r.stan === "mowa") {
       r.przerwij();
       return;
@@ -56,21 +132,43 @@ export default function Strona(): React.JSX.Element {
     else void r.startSluchania();
   }
 
-  function wyslijPole(): void {
-    r.wyslijTekst(pole);
-    setPole("");
+  function send(): void {
+    r.wyslijTekst(text);
+    setText("");
   }
+
+  function startNew(): void {
+    r.nowaRozmowa();
+    setRated({});
+    if (window.location.search) window.history.replaceState(null, "", "/");
+  }
+
+  async function rate(index: number, rating: 1 | -1): Promise<void> {
+    setRated((current) => ({ ...current, [index]: rating }));
+    try {
+      await api.sendFeedback({ rating, ...(r.conversationId ? { conversationId: r.conversationId } : {}) });
+      toast.show(t("home.feedback.thanks"), "success");
+    } catch {
+      setRated((current) => {
+        const next = { ...current };
+        delete next[index];
+        return next;
+      });
+    }
+  }
+
+  const showOnboarding = status !== "loading" && !settings.onboardingDone && introDone;
+  const saveState = status !== "authenticated" ? "anonymous" : r.conversationId ? "saved" : settings.saveHistory ? "pending" : "off";
 
   return (
     <>
-      {/* twarz 3D dopiero po odczycie zapamiętanej płci (inaczej startowała z płcią domyślną i od razu się wymieniała) */}
       {r.plecGotowa && (
         <GranicaBledu nazwa="scenie 3D">
           <SceneTwarz stan={r.stan} plec={r.plec} poziomUstRef={r.poziomUstRef} sygnaly={r.sygnaly} emocja={r.emocja} />
         </GranicaBledu>
       )}
       <div className="nexus-aura" />
-      {!weszlo && <AnimacjaWejscia onKoniec={() => setWeszlo(true)} />}
+      {!introDone && <AnimacjaWejscia onKoniec={() => setIntroDone(true)} />}
 
       <div className="nexus-powloka">
         <header className="nexus-gora">
@@ -81,51 +179,77 @@ export default function Strona(): React.JSX.Element {
             </span>
           </div>
           <div className="nexus-gora-prawa">
-            <div className="nexus-przelacznik nexus-przelacznik--maly" role="radiogroup" aria-label="Płeć asystenta">
-              <button data-aktywny={r.plec === "m"} onClick={() => r.ustawPlec("m")} role="radio" aria-checked={r.plec === "m"}>
-                On
+            <div className="nexus-przelacznik nexus-przelacznik--maly" role="radiogroup" aria-label={t("home.genderLabel")}>
+              <button
+                data-aktywny={r.plec === "m"}
+                onClick={() => {
+                  r.ustawPlec("m");
+                  void updateSettings({ assistantGender: "m" });
+                }}
+                role="radio"
+                aria-checked={r.plec === "m"}
+              >
+                {t("home.genderMale")}
               </button>
-              <button data-aktywny={r.plec === "k"} onClick={() => r.ustawPlec("k")} role="radio" aria-checked={r.plec === "k"}>
-                Ona
+              <button
+                data-aktywny={r.plec === "k"}
+                onClick={() => {
+                  r.ustawPlec("k");
+                  void updateSettings({ assistantGender: "k" });
+                }}
+                role="radio"
+                aria-checked={r.plec === "k"}
+              >
+                {t("home.genderFemale")}
               </button>
             </div>
-            <span className="nexus-stan-znacznik">
+            <span className="nexus-stan-znacznik" aria-live="polite">
               <i className="nexus-stan-kropka" />
-              {r.polaczony ? ETYKIETY[r.stan] : "Łączę…"}
+              {r.polaczony ? t(STATUS_LABEL[r.stan]) : t("status.connecting")}
             </span>
-            <a className="nexus-konto" href="/konto">
-              Konto
+            <button type="button" className="nexus-ikona-przycisk" onClick={startNew} aria-label={t("nav.newConversation")} title={t("nav.newConversation")}>
+              +
+            </button>
+            <a className="nexus-konto" href="/conversations">
+              {t("nav.conversations")}
             </a>
+            <div className="nexus-uzytkownik">
+              <UserMenu />
+            </div>
           </div>
         </header>
 
-        <div />
+        <div className="nexus-status-zapisu" data-stan={saveState} role="status">
+          {saveState === "saved" && t("home.saved")}
+          {saveState === "off" && t("home.notSaved")}
+          {saveState === "anonymous" && user === null && status === "anonymous" && <a href="/konto">{t("home.signInToSave")}</a>}
+        </div>
 
         <footer className="nexus-dol">
-          <div className="nexus-przelacznik" role="tablist" aria-label="Tryb rozmowy">
+          <div className="nexus-przelacznik" role="tablist" aria-label={t("nav.home")}>
             {r.funkcje.glos && (
-              <button data-aktywny={tryb === "glos"} onClick={() => setTryb("glos")} role="tab">
-                Głos
+              <button data-aktywny={mode === "glos"} onClick={() => setMode("glos")} role="tab" aria-selected={mode === "glos"}>
+                {t("home.modeVoice")}
               </button>
             )}
             {r.funkcje.tekst && (
-              <button data-aktywny={tryb === "tekst"} onClick={() => setTryb("tekst")} role="tab">
-                Tekst
+              <button data-aktywny={mode === "tekst"} onClick={() => setMode("tekst")} role="tab" aria-selected={mode === "tekst"}>
+                {t("home.modeText")}
               </button>
             )}
           </div>
 
-          {tryb === "tekst" && r.wiadomosci.length > 0 && (
-            <div className="nexus-rozmowa" ref={zwoj}>
+          {r.wiadomosci.length > 0 && (mode === "tekst" || settings.showTranscript) && (
+            <div className="nexus-rozmowa" ref={scroll} aria-live="polite">
               {r.wiadomosci.map((w, i) => (
                 <div key={i} className="nexus-bania" data-rola={w.rola}>
-                  {w.tresc}
-                  {w.zrodla && w.zrodla.length > 0 && (
+                  {w.rola === "asystent" ? <Markdown text={w.tresc} /> : w.tresc}
+                  {settings.showSources && w.zrodla && w.zrodla.length > 0 && (
                     <div className="nexus-zrodla">
-                      Źródła:{" "}
+                      {t("home.sources")}:{" "}
                       {w.zrodla.map((z, j) => (
                         <span key={j}>
-                          <a href={z.url} target="_blank" rel="noreferrer">
+                          <a href={z.url} target="_blank" rel="noreferrer noopener">
                             {z.tytul || z.url}
                           </a>
                           {j < w.zrodla!.length - 1 ? ", " : ""}
@@ -133,42 +257,52 @@ export default function Strona(): React.JSX.Element {
                       ))}
                     </div>
                   )}
+                  {w.rola === "asystent" && r.stan === "bezczynny" && (
+                    <div className="nexus-oceny" role="group" aria-label={t("home.feedback.up")}>
+                      <button type="button" data-aktywny={rated[i] === 1} disabled={rated[i] !== undefined} onClick={() => void rate(i, 1)} aria-label={t("home.feedback.up")} title={t("home.feedback.up")}>
+                        ▲
+                      </button>
+                      <button type="button" data-aktywny={rated[i] === -1} disabled={rated[i] !== undefined} onClick={() => void rate(i, -1)} aria-label={t("home.feedback.down")} title={t("home.feedback.down")}>
+                        ▼
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           )}
 
-          {r.transkrypcja && <div className="nexus-podpowiedz">„{r.transkrypcja}"</div>}
+          {r.transkrypcja && settings.showTranscript && <div className="nexus-podpowiedz">„{r.transkrypcja}"</div>}
 
-          {tryb === "glos" ? (
+          {mode === "glos" ? (
             <>
-              <button
-                className="nexus-mikrofon"
-                data-slucha={r.slucha}
-                onClick={klikMikrofon}
-                aria-label={r.slucha ? "Zatrzymaj słuchanie" : "Mów do Nexusa"}
-              >
+              <button className="nexus-mikrofon" data-slucha={r.slucha} onClick={micClick} aria-label={r.slucha ? t("home.micStop") : t("home.micStart")}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <rect x="9" y="3" width="6" height="12" rx="3" />
                   <path d="M5 11a7 7 0 0 0 14 0M12 18v3" strokeLinecap="round" />
                 </svg>
               </button>
-              <div className="nexus-podpowiedz">{podpowiedz}</div>
+              <div className="nexus-podpowiedz">{hint}</div>
             </>
           ) : (
             <div className="nexus-tekst">
               <input
-                value={pole}
-                onChange={(e) => setPole(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && wyslijPole()}
-                placeholder="Napisz do Nexusa…"
-                aria-label="Wiadomość tekstowa"
+                ref={input}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                onKeyDown={(event) => event.key === "Enter" && send()}
+                placeholder={t("home.textPlaceholder")}
+                aria-label={t("home.textLabel")}
+                maxLength={4000}
               />
-              <button onClick={wyslijPole}>Wyślij</button>
+              <button onClick={send}>{t("home.send")}</button>
             </div>
           )}
         </footer>
       </div>
+
+      <Onboarding open={showOnboarding} onFinish={() => void updateSettings({ onboardingDone: true })} />
+      <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );
 }
