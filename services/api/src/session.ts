@@ -33,8 +33,9 @@ export class NexusSesja {
   private plec: PlecAsystenta = config.google.tts.domyslnaPlec;
   private readonly historia: Wiadomosc[] = [{ rola: "system", tresc: config.model.systemPrompt }];
   private fragmentyAudio: string[] = [];
-  private kodowanieAudio = "WEBM_OPUS";
-  private probkowanieAudio = 48000;
+  // Klient wysyła surowe PCM 16-bit mono (LINEAR16) w kawałkach; częstotliwość z NEXUS_ZIKO_STT_SAMPLE_RATE.
+  private kodowanieAudio = "LINEAR16";
+  private probkowanieAudio = config.google.stt.probkowanie;
   private biezacaTura: AbortController | null = null;
   private liczbaWiadomosci = 0;
 
@@ -84,7 +85,8 @@ export class NexusSesja {
   // --- tor głosowy ---
 
   private async zakonczGlos(): Promise<void> {
-    const audio = this.fragmentyAudio.join("");
+    // każdy kawałek jest osobno zakodowany base64 — sklejamy bajty, nie napisy
+    const audio = Buffer.concat(this.fragmentyAudio.map((f) => Buffer.from(f, "base64"))).toString("base64");
     this.fragmentyAudio = [];
     if (!audio) return;
     try {
@@ -151,14 +153,15 @@ export class NexusSesja {
             if (ton.intensywnosc > 0) this.wyslij("emocja", ton);
             tonWyslany = true;
           }
-          for (const zdanie of gotowe) await this.mow(zdanie, sygnal);
+          for (const zdanie of gotowe) this.mow(zdanie, sygnal);
         }
       }
       if (!tonWyslany) {
         const ton = rozpoznajNastroj(pelna, "asystent");
         if (ton.intensywnosc > 0) this.wyslij("emocja", ton);
       }
-      if (buforZdania.trim()) await this.mow(buforZdania, sygnal);
+      if (buforZdania.trim()) this.mow(buforZdania, sygnal);
+      await this.kolejkaMowy;
 
       this.historia.push({ rola: "asystent", tresc: pelna });
       this.wyslij("odpowiedz.koniec", zrodla.length > 0 ? { zrodla } : {});
@@ -175,16 +178,20 @@ export class NexusSesja {
     }
   }
 
-  private async mow(tekst: string, sygnal: AbortSignal): Promise<void> {
+  private kolejkaMowy: Promise<void> = Promise.resolve();
+
+  /** Zleca syntezę zdania od razu (bez czekania na poprzednie), a fragmenty audio wysyła w kolejności zdań. */
+  private mow(tekst: string, sygnal: AbortSignal): void {
     if (sygnal.aborted || !config.funkcje.glos) return;
-    try {
-      const fragment = await syntezuj(tekst, sygnal, this.plec === "k" ? config.google.tts.glosK : config.google.tts.glos);
+    const synteza = syntezuj(tekst, sygnal, this.plec === "k" ? config.google.tts.glosK : config.google.tts.glos).catch(
+      () => null, // brak głosu nie przerywa rozmowy — tekst i tak dociera do klienta
+    );
+    this.kolejkaMowy = this.kolejkaMowy.then(async () => {
+      const fragment = await synteza;
       if (sygnal.aborted || !fragment) return;
       this.ustawStan("mowa");
       this.wyslij("glos.fragment", { audio: fragment.audioBase64, probkowanie: fragment.probkowanie });
-    } catch {
-      // brak głosu nie przerywa rozmowy — tekst i tak dociera do klienta
-    }
+    });
   }
 
   // --- sterowanie ---

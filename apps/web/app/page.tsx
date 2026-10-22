@@ -39,11 +39,12 @@ export default function Strona(): React.JSX.Element {
   }, [r.wiadomosci]);
 
   const podpowiedz = useMemo(() => {
+    if (r.komunikat && !r.slucha && r.stan === "bezczynny") return r.komunikat;
     if (r.slucha) return "Słucham — mów.";
     if (r.stan === "mowa") return "Dotknij, aby przerwać.";
     if (r.stan === "myslenie") return "Sprawdzam i myślę…";
     return PODPOWIEDZI[0];
-  }, [r.slucha, r.stan]);
+  }, [r.slucha, r.stan, r.komunikat]);
 
   function klikMikrofon(): void {
     if (r.stan === "mowa") {

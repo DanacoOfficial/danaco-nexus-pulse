@@ -65,6 +65,8 @@ export function useRozmowa(): StanRozmowy {
   const [funkcje, setFunkcje] = useState({ glos: true, tekst: true, wyszukiwanie: true });
   const [plec, setPlecStan] = useState<PlecAsystenta>(DOMYSLNA_PLEC);
   const [emocja, setEmocja] = useState<(Emocja & { ts: number }) | null>(null);
+  // komunikat dla użytkownika (błąd serwera, brak mikrofonu); znika przy kolejnej próbie
+  const [komunikat, setKomunikat] = useState<string | null>(null);
   const plecRef = useRef<PlecAsystenta>(DOMYSLNA_PLEC);
 
   const ws = useRef<WebSocket | null>(null);
@@ -156,6 +158,7 @@ export function useRozmowa(): StanRozmowy {
         case "blad":
           buforOdpowiedzi.current = "";
           setStan("bezczynny");
+          setKomunikat(m.dane.opis);
           break;
       }
     }
@@ -174,13 +177,26 @@ export function useRozmowa(): StanRozmowy {
     // mówienie w trakcie odpowiedzi przerywa mowę asystenta (barge-in)
     glos.current.przerwijOdtwarzanie();
     setSlucha(true);
-    await glos.current.nagrywaj({
-      naFragment: (audio) => wyslij("glos.fragment", { audio, ostatni: false }),
-      naKoniec: () => {
-        wyslij("glos.koniec", {});
-        setSlucha(false);
-      },
-    });
+    setKomunikat(null);
+    try {
+      await glos.current.nagrywaj({
+        naFragment: (audio) => wyslij("glos.fragment", { audio, ostatni: false }),
+        naKoniec: () => {
+          wyslij("glos.koniec", {});
+          setSlucha(false);
+        },
+      });
+    } catch (blad) {
+      setSlucha(false);
+      const nazwa = (blad as { name?: string }).name;
+      setKomunikat(
+        nazwa === "NotAllowedError"
+          ? "Brak zgody na mikrofon — zezwól na mikrofon w ustawieniach przeglądarki."
+          : nazwa === "NotFoundError"
+            ? "Nie znaleziono mikrofonu."
+            : "Nie udało się włączyć mikrofonu.",
+      );
+    }
   }, [wyslij]);
 
   const zatrzymajSluchanie = useCallback(() => {
@@ -228,6 +244,7 @@ export function useRozmowa(): StanRozmowy {
       funkcje,
       poziomUstRef,
       emocja,
+      komunikat,
       plec,
       ustawPlec,
       startSluchania,

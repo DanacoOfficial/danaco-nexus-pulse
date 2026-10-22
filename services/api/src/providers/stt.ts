@@ -41,7 +41,7 @@ export async function rozpoznaj(
     body: JSON.stringify(cialo),
     signal: sygnal,
   });
-  if (!odp.ok) throw new Error(`STT: HTTP ${odp.status}`);
+  if (!odp.ok) throw new Error(`STT: HTTP ${odp.status} ${(await odp.text()).slice(0, 300)}`);
   const dane = (await odp.json()) as {
     results?: Array<{ alternatives?: Array<{ transcript?: string; confidence?: number }> }>;
   };

@@ -19,6 +19,19 @@ export function naJednostkiMowy(tekst: string): string[] {
     .filter((z) => z.length > 0);
 }
 
+/** Tekst do przeczytania na głos: bez znaczników Markdown, emoji, adresów i wypunktowań (lektor czytałby je dosłownie). */
+export function doMowy(tekst: string): string {
+  return tekst
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`#>~|]+/g, "")
+    .replace(/^\s*(?:[-•]|\d+[.)])\s+/gm, "")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Syntezuje pojedynczą jednostkę mowy. Pusty wynik, gdy klucz nieobecny (usługa działa, głos wyłączony miękko). */
 export async function syntezuj(
   tekst: string,
@@ -26,7 +39,8 @@ export async function syntezuj(
   glos: string = config.google.tts.glos,
 ): Promise<FragmentMowy | null> {
   const klucz = config.google.key();
-  if (!klucz || !tekst.trim()) return null;
+  tekst = doMowy(tekst);
+  if (!klucz || !tekst) return null;
 
   const url = new URL("https://texttospeech.googleapis.com/v1/text:synthesize");
   url.searchParams.set("key", klucz);
@@ -36,7 +50,7 @@ export async function syntezuj(
     audioConfig: {
       audioEncoding: "OGG_OPUS",
       sampleRateHertz: config.google.tts.probkowanie,
-      speakingRate: 1.0,
+      speakingRate: config.google.tts.tempo,
     },
   };
   const odp = await fetch(url, {
