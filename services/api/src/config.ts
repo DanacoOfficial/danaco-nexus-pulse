@@ -36,9 +36,10 @@ export const config = {
     token: () => sekretOpcjonalny("NEXUS_ZIKO_MODEL_GATEWAY_TOKEN_FILE"),
     nazwa: env("NEXUS_ZIKO_MODEL_NAME", ""),
     maxTokens: liczbaEnv("NEXUS_ZIKO_MODEL_MAX_TOKENS", 2048),
-    // prompty rozmowy wyłącznie ze zmiennych środowiskowych (zero kodu sztywnego); poniżej tylko krótki neutralny zapas
-    systemPrompt: () => env("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT", "Jesteś Nexus Ziko, asystent AI z męskim głosem; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos."),
-    systemPromptK: () => env("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT_F", "Jesteś Nexus Ziko, asystentka AI z kobiecym głosem; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos."),
+    // prompt rozmowy z pliku w konfiguracji konta usługi (zmienne *_FILE, czytane przy każdej sesji — zmiana pliku działa bez restartu);
+    // zmienna z samą treścią i krótki neutralny zapas tylko awaryjnie
+    systemPrompt: () => sekretOpcjonalny("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT_FILE") || env("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT", "Jesteś Nexus Ziko, asystent AI z męskim głosem; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos."),
+    systemPromptK: () => sekretOpcjonalny("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT_F_FILE") || env("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT_F", "Jesteś Nexus Ziko, asystentka AI z kobiecym głosem; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos."),
   },
   google: {
     keyFile: env("NEXUS_ZIKO_GOOGLE_KEY_FILE", ""),
