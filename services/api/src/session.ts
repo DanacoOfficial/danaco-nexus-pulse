@@ -31,7 +31,7 @@ export class NexusSesja {
   private seq = 0;
   private stan: StanAsystenta = "bezczynny";
   private plec: PlecAsystenta = config.google.tts.domyslnaPlec;
-  private readonly historia: Wiadomosc[] = [{ rola: "system", tresc: config.model.systemPrompt }];
+  private readonly historia: Wiadomosc[] = [{ rola: "system", tresc: config.model.systemPrompt() }];
   private fragmentyAudio: string[] = [];
   // Klient wysyła surowe PCM 16-bit mono (LINEAR16) w kawałkach; częstotliwość z NEXUS_ZIKO_STT_SAMPLE_RATE.
   private kodowanieAudio = "LINEAR16";
@@ -82,7 +82,7 @@ export class NexusSesja {
   /** Płeć asystenta: głos TTS i prompt systemowy (formy gramatyczne); historia rozmowy zostaje. */
   private ustawPlec(plec: PlecAsystenta): void {
     this.plec = plec;
-    this.historia[0] = { rola: "system", tresc: plec === "k" ? config.model.systemPromptK : config.model.systemPrompt };
+    this.historia[0] = { rola: "system", tresc: plec === "k" ? config.model.systemPromptK() : config.model.systemPrompt() };
   }
 
   // --- tor głosowy ---

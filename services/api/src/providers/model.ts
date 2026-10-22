@@ -18,7 +18,7 @@ function naGatewayFormat(wiadomosci: Wiadomosc[]): unknown {
   const konwersacja = wiadomosci
     .filter((w) => w.rola !== "system")
     .map((w) => ({ role: mapaRol[w.rola], content: w.tresc }));
-  const system = wiadomosci.find((w) => w.rola === "system")?.tresc ?? config.model.systemPrompt;
+  const system = wiadomosci.find((w) => w.rola === "system")?.tresc ?? config.model.systemPrompt();
   if (PROTOKOL === "openai-chat") {
     return {
       model: config.model.nazwa || undefined,
