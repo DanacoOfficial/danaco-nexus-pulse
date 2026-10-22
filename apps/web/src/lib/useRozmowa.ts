@@ -358,7 +358,7 @@ export function useRozmowa(options: OpcjeRozmowy = {}): StanRozmowy {
       ws.current?.close();
       klient.zamknij();
     };
-  }, [petlaUst, wyslij, harmonogram, sygnaly, zacznijTure, zdanieOdpowiedzi, sprawdzKoniecMowy, oznaczMowe, mowTekstem]);
+  }, [ready, petlaUst, wyslij, harmonogram, sygnaly, zacznijTure, zdanieOdpowiedzi, sprawdzKoniecMowy, oznaczMowe, mowTekstem]);
 
   const startSluchania = useCallback(async () => {
     if (!glos.current) return;
@@ -391,7 +391,7 @@ export function useRozmowa(options: OpcjeRozmowy = {}): StanRozmowy {
   const zatrzymajSluchanie = useCallback(() => {
     glos.current?.zakonczNagrywanie();
     setSlucha(false);
-  }, [ready]);
+  }, []);
 
   const wyslijTekst = useCallback(
     (tresc: string) => {
