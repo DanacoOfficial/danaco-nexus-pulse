@@ -68,8 +68,8 @@ export const config = {
     tts: {
       tempo: liczbaEnv("NEXUS_ZIKO_TTS_SPEAKING_RATE", 1.05),
       model: env("NEXUS_ZIKO_TTS_MODEL", "pl-PL-Chirp3-HD"),
-      glos: env("NEXUS_ZIKO_TTS_VOICE", "pl-PL-Chirp3-HD-Charon"),
-      glosK: env("NEXUS_ZIKO_TTS_VOICE_F", "pl-PL-Chirp3-HD-Kore"),
+      glos: env("NEXUS_ZIKO_TTS_VOICE", "pl-PL-Chirp3-HD-Achird"),
+      glosK: env("NEXUS_ZIKO_TTS_VOICE_F", "pl-PL-Chirp3-HD-Sulafat"),
       domyslnaPlec: env("NEXUS_ZIKO_DEFAULT_GENDER", "m") === "k" ? ("k" as const) : ("m" as const),
       probkowanie: liczbaEnv("NEXUS_ZIKO_TTS_SAMPLE_RATE", 24000),
       streaming: flaga("NEXUS_ZIKO_TTS_STREAMING", true),
