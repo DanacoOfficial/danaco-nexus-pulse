@@ -63,6 +63,21 @@ const SZUM = /* glsl */ `
   // rozpad popiersia: pełne od szyi w górę, niżej coraz rzadsze cząstki; przy wejściu narasta z szumu
   float zanikPopiersia() { float z = smoothstep(uOczyY - 0.27, uOczyY - 0.14, vBind.y); return z * z; }
   float ziarnoPopiersia() { return hashZ(floor(vBind * 240.0)); }
+  // ścieżki obwodu drukowanego: siatka komórek z poziomymi i pionowymi liniami, polami lutowniczymi i pierścieniami; impuls biegnie po liniach
+  float obwod(vec2 uv, float skala, float t) {
+    vec2 g = uv * skala;
+    vec2 id = floor(g);
+    vec2 f = fract(g);
+    float h = hashZ(vec3(id, 1.0));
+    float h2 = hashZ(vec3(id, 7.0));
+    float poziom = step(abs(f.y - 0.5), 0.07) * step(h, 0.58);
+    float pion = step(abs(f.x - 0.5), 0.07) * step(0.42, h);
+    float r = length(f - 0.5);
+    float pole = (1.0 - smoothstep(0.1, 0.15, r)) * step(0.8, h2);
+    float pierscien = (smoothstep(0.15, 0.17, r) - smoothstep(0.19, 0.21, r)) * step(0.8, h2);
+    float puls = pow(0.5 + 0.5 * sin(t * 1.7 + h * 40.0 + (id.x - id.y) * 0.8), 6.0);
+    return max(poziom, pion) * (0.55 + 1.1 * puls) + pole * 1.5 + pierscien * 0.9;
+  }
 `;
 
 function wstrzyknijWierzcholki(shader: THREE.WebGLProgramParametersWithUniforms): void {
@@ -97,17 +112,17 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
   m.alphaMap = null;
   // jednostronnie: przez „dziury” rozpadu popiersia nie może prześwitywać tylna ścianka tej samej powłoki
   m.side = THREE.FrontSide;
-  m.roughness = 0.56;
+  m.roughness = 0.34;
   m.metalness = 0;
-  m.sheen = 0.22;
+  m.sheen = 0.5;
   m.sheenColor = new THREE.Color("#a9dcff");
   m.sheenRoughness = 0.55;
-  m.clearcoat = 0.15;
-  m.clearcoatRoughness = 0.38;
-  m.iridescence = 0.06;
+  m.clearcoat = 0.3;
+  m.clearcoatRoughness = 0.12;
+  m.iridescence = 0.2;
   m.iridescenceIOR = 1.3;
-  m.specularIntensity = 0.45;
-  m.envMapIntensity = 0.7;
+  m.specularIntensity = 0.3;
+  m.envMapIntensity = 0.85;
   m.onBeforeCompile = (shader) => {
     podepnijUniformy(shader, u);
     wstrzyknijWierzcholki(shader);
@@ -115,7 +130,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
       .replace("#include <common>", `#include <common>\n${SZUM}`)
       .replace("#include <clipping_planes_fragment>", ROZPAD)
       // lekki chłód „szkła” w kolorze skóry (bez zmiany odcienia ust i oczu)
-      .replace("#include <color_fragment>", "#include <color_fragment>\n  diffuseColor.rgb *= vec3(0.94, 0.975, 1.03);")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), 0.35) * vec3(0.72, 0.86, 1.0);")
       .replace(
         "#include <emissivemap_fragment>",
         /* glsl */ `#include <emissivemap_fragment>
@@ -132,8 +147,19 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
     float tyl = 1.0 - smoothstep(0.0, 0.05, vBind.z);
     float maska = max(max(skronie, czolo), max(szyja, tyl));
     // tylko ku krawędziom sylwetki: od frontu skóra czysta, sieć prześwituje tam, gdzie powierzchnia ucieka od widza
-    maska *= smoothstep(0.12, 0.7, 1.0 - ndv);
+    maska = max(maska * smoothstep(0.12, 0.7, 1.0 - ndv), 0.18);
     vec3 swiatlo = vec3(0.0);
+    // obwody drukowane pod szklaną skórą na całej głowie i szyi, mniej gęste na ustach i powiekach
+    {
+      float bok = smoothstep(0.045, 0.09, ax);
+      vec2 uvO = mix(vBind.xy, vBind.zy, bok);
+      float lustro = 1.0 - smoothstep(0.0, 0.05, abs(vBind.y - uOczyY + 0.06)) * 0.0;
+      float usta = smoothstep(-0.075, -0.045, dy) * (1.0 - smoothstep(-0.015, 0.01, dy)) * (1.0 - bok);
+      float obw = obwod(uvO + vec2(0.0, uCzas * 0.004), 62.0, uCzas) + 0.6 * obwod(uvO * 1.7 + 3.1, 62.0, uCzas + 2.0);
+      obw = min(obw, 1.6) * (0.22 + 0.6 * smoothstep(0.1, 0.55, 1.0 - ndv + 0.25)) * (1.0 - 0.85 * usta) * lustro;
+      vec3 kolorObw = mix(mix(uKolor, vec3(0.7, 0.95, 1.0), 0.3), uAkcent, smoothstep(-0.2, 0.7, normal.x) * 0.85);
+      swiatlo += kolorObw * obw * (0.42 + 0.7 * uIntensywnosc);
+    }
     if (maska > 0.01) {
       vec3 w1 = woronojZ(vBind * 90.0);
       vec3 w2 = woronojZ(vBind * 190.0 + 17.0);
@@ -148,7 +174,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
       swiatlo += kolorSieci * siec * (1.0 + 1.1 * uIntensywnosc);
     }
     // szklany obrys: chłodna poświata na sylwetce
-    swiatlo += uKolor * fres * (0.4 + 0.4 * uIntensywnosc);
+    swiatlo += mix(uKolor, vec3(0.8, 0.95, 1.0), 0.4) * fres * (1.1 + 0.6 * uIntensywnosc);
     // iskry na krawędzi rozpadu popiersia
     float brzeg = (1.0 - smoothstep(0.0, 0.18, zanikP - ziarnoP)) * (1.0 - step(0.999, zanikP));
     swiatlo += mix(uKolor, uAkcent, ziarnoP) * brzeg * 1.4;
@@ -219,7 +245,9 @@ export function materialOka(stary: THREE.MeshStandardMaterial, u: UniformySzkla)
       )
       .replace(
         "#include <emissivemap_fragment>",
-        `#include <emissivemap_fragment>\n  {\n${teczowka}\n    float prom = 0.75 + 0.25 * sin(uCzas * 2.6 + dT * 90.0);\n    totalEmissiveRadiance += uOczyKolor * teczowka * uOczySila * prom;\n  }`,
+        `#include <emissivemap_fragment>\n  {\n${teczowka}\n    float prom = 0.75 + 0.25 * sin(uCzas * 2.6 + dT * 90.0);\n    vec3 zar = mix(uOczyKolor, vec3(1.0, 0.78, 0.45), 0.55);
+    float aureola = 1.0 - smoothstep(${TECZOWKI.r}, ${TECZOWKI.r * 1.5}, dT);
+    totalEmissiveRadiance += zar * (teczowka * 3.2 + aureola * 0.5) * (0.6 + uOczySila) * prom;\n  }`,
       );
   };
   m.customProgramCacheKey = () => "nexus-oko";
