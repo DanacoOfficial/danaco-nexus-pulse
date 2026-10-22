@@ -277,7 +277,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
     float forehead = smoothstep(0.05, 0.1, dy);
     float cheeks = smoothstep(0.35, 0.7, abs(ang)) * smoothstep(-0.11, -0.06, dy) * (1.0 - smoothstep(-0.03, 0.0, dy));
     float cluster = valueNoise(uvH * 34.0);
-    float zone = clamp(max(max(temples, forehead), cheeks) * 0.8 + glassZone, 0.0, 1.0);
+    float zone = clamp(max(max(temples, forehead), cheeks) * 0.8 + glassZone + faceMask * 0.3, 0.0, 1.0);
     zone *= 0.55 + 0.75 * cluster;
     // hierarchia: najgęściej na czaszce, szyja słabiej, klatka i bark tylko ślad (bohaterem jest głowa)
     float bodyFade = mix(0.25, 1.0, smoothstep(-0.27, -0.09, dy));
@@ -304,13 +304,13 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
 
     // sieć neuronowa na powierzchni szkła (tylko w strefach — oszczędność na środku twarzy)
     vec2 web = vec2(0.0);
-    float webZone = clamp(glassZone * 0.9 + temples * 0.5 + forehead * 0.4, 0.0, 1.0) * step(-0.24, dy);
+    float webZone = clamp(glassZone * 0.9 + faceMask * 0.4 + temples * 0.5 + forehead * 0.4, 0.0, 1.0) * step(-0.24, dy);
     if (webZone > 0.02) web = neuralWeb(uvH * 52.0, t, aaWeb) * webZone;
 
     // --- materiał bazowy: maska = chłodne odbarwione szkło z fakturą skóry; czaszka = ciemne szkło ---
     float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
     // porcelanowo-szklana maska: jasna, chłodna, z przygaszonym kontrastem tekstury (usta i bruzdy nadal czytelne)
-    vec3 maskAlbedo = vec3(0.6, 0.67, 0.75) * (0.62 + 0.6 * lum);
+    vec3 maskAlbedo = vec3(0.4, 0.49, 0.6) * (0.55 + 0.55 * lum);
     vec3 glassAlbedo = vec3(0.012, 0.02, 0.032);
     diffuseColor.rgb = mix(glassAlbedo, maskAlbedo, faceMask);
     // ścieżki i układy na masce lekko ciemniejsze (wtopione w szkło)
@@ -353,7 +353,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
       // ogranicznik jasności: ostre odblaski świateł punktowych nie przepełniają bufora half-float (czarne plamki w bloomie)
       .replace("#include <opaque_fragment>", "outgoingLight = min(outgoingLight, vec3(6.0));\n#include <opaque_fragment>");
   };
-  m.customProgramCacheKey = () => "nexus-skora-szklo-2";
+  m.customProgramCacheKey = () => "nexus-skora-szklo-3";
   return m;
 }
 

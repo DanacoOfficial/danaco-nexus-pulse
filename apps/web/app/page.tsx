@@ -47,6 +47,11 @@ export default function HomePage(): React.JSX.Element {
   const [mode, setMode] = useState<"glos" | "tekst">("glos");
   const [text, setText] = useState("");
   const [introDone, setIntroDone] = useState(!INTRO_FLAG);
+  // wprowadzenie nie zasłania twarzy przy pierwszej wizycie; otwiera je Pomoc (adres z ?wprowadzenie)
+  const [introRequested, setIntroRequested] = useState(false);
+  useEffect(() => {
+    setIntroRequested(new URLSearchParams(window.location.search).has("wprowadzenie"));
+  }, []);
   const [helpOpen, setHelpOpen] = useState(false);
   const [rated, setRated] = useState<Record<number, 1 | -1>>({});
   const scroll = useRef<HTMLDivElement>(null);
@@ -157,7 +162,7 @@ export default function HomePage(): React.JSX.Element {
     }
   }
 
-  const showOnboarding = status !== "loading" && !settings.onboardingDone && introDone;
+  const showOnboarding = introRequested && introDone;
   const saveState = status !== "authenticated" ? "anonymous" : r.conversationId ? "saved" : settings.saveHistory ? "pending" : "off";
 
   return (
@@ -301,7 +306,11 @@ export default function HomePage(): React.JSX.Element {
         </footer>
       </div>
 
-      <Onboarding open={showOnboarding} onFinish={() => void updateSettings({ onboardingDone: true })} />
+      <Onboarding open={showOnboarding} onFinish={() => {
+          setIntroRequested(false);
+          window.history.replaceState(null, "", "/");
+          void updateSettings({ onboardingDone: true });
+        }} />
       <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );

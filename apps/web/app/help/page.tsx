@@ -1,7 +1,7 @@
 "use client";
 import type * as React from "react";
 import { AppShell } from "@/components/AppShell";
-import { Card, Kbd, PageHeader } from "@/components/ui";
+import { Card, Kbd, LinkButton, PageHeader } from "@/components/ui";
 import type { MessageKey } from "@/lib/i18n/core";
 import { SHORTCUTS } from "@/lib/shortcuts";
 import { useI18n } from "@/state/i18n";
@@ -28,6 +28,11 @@ export default function HelpPage(): React.JSX.Element {
             <p>{t(item.a)}</p>
           </details>
         ))}
+      </Card>
+      <Card>
+        <h2>{t("help.intro.title")}</h2>
+        <p>{t("help.intro.text")}</p>
+        <LinkButton href="/?wprowadzenie">{t("help.intro.open")}</LinkButton>
       </Card>
       <Card>
         <h2>{t("help.shortcuts.title")}</h2>
