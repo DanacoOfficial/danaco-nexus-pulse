@@ -13,9 +13,9 @@ Environment=NODE_ENV=production
 Environment=NEXUS_ZIKO_STAGE=@STAGE@
 EnvironmentFile=-/etc/danaco/secrets/danaco-nexus-ziko/@STAGE@/service.env
 # poświadczenie bramy modelu dla tej jednostki (root, plik 0600 konta jednostki); miejsce = przypisanie w assignments.json
-ExecStartPre=+/usr/local/sbin/danaco-model-gateway issue-unit-credential %n --place danaco-nexus-ziko/api
-ExecStopPost=+/usr/local/sbin/danaco-model-gateway revoke-unit-credential %n
-Environment=NEXUS_ZIKO_MODEL_GATEWAY_TOKEN_FILE=/run/danaco-model-gateway/clients/%n
+ExecStartPre=+/usr/local/sbin/danaco-api-gateway issue-unit-credential %n --place danaco-nexus-ziko/api
+ExecStopPost=+/usr/local/sbin/danaco-api-gateway revoke-unit-credential %n
+Environment=NEXUS_ZIKO_API_GATEWAY_TOKEN_FILE=/run/danaco-api-gateway/clients/%n
 ExecStart=/usr/bin/node @PROJECT_DIR@/environments/@STAGE@/current/services/api/dist/server.js
 Restart=on-failure
 RestartSec=3
@@ -24,7 +24,7 @@ NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
-ReadOnlyPaths=/run/danaco-model-gateway/clients
+ReadOnlyPaths=/run/danaco-api-gateway/clients
 ReadWritePaths=@PROJECT_DIR@/environments/@STAGE@/data @PROJECT_DIR@/environments/@STAGE@/logs /run/danaco-nexus-ziko-@STAGE@
 ProtectKernelTunables=yes
 ProtectControlGroups=yes

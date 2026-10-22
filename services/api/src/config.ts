@@ -32,8 +32,8 @@ export const config = {
     pamiec: flaga("DANACO_NEXUS_ZIKO_FEATURE_MEMORY", false),
   },
   model: {
-    gatewayUrl: env("NEXUS_ZIKO_MODEL_GATEWAY_URL", ""),
-    token: () => sekretOpcjonalny("NEXUS_ZIKO_MODEL_GATEWAY_TOKEN_FILE"),
+    gatewayUrl: env("NEXUS_ZIKO_API_GATEWAY_URL", ""),
+    token: () => sekretOpcjonalny("NEXUS_ZIKO_API_GATEWAY_TOKEN_FILE"),
     nazwa: env("NEXUS_ZIKO_MODEL_NAME", ""),
     maxTokens: liczbaEnv("NEXUS_ZIKO_MODEL_MAX_TOKENS", 2048),
     // prompt rozmowy z pliku w konfiguracji konta usługi (zmienne *_FILE, czytane przy każdej sesji — zmiana pliku działa bez restartu);
