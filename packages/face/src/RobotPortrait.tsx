@@ -122,7 +122,7 @@ const FRAGMENT = /* glsl */ `
     vec2 dm = uv - uMouthAt;
     float mouthBand = blob(dm, vec2(0.12, 0.04));
     float jaw = smoothstep(uMouthAt.y + 0.02, uMouthAt.y - 0.10, uv.y) * exp(-pow((uv.x - uMouthAt.x) / 0.22, 2.0));
-    uv.y += uMouth * ((0.040 * jaw + 0.014 * mouthBand) * (1.0 - uSprites) + 0.004 * mouthBand * uSprites);
+    uv.y += uMouth * (0.024 * jaw + 0.008 * mouthBand);
     uv.x = uMouthAt.x + dm.x / (1.0 + uWide * 0.16 * blob(dm, vec2(0.14, 0.05)));
     float corner = exp(-pow((abs(dm.x) - 0.05) / 0.03, 2.0)) * exp(-pow(dm.y / 0.025, 2.0));
     uv.y -= uSmile * 0.016 * corner;
@@ -138,19 +138,6 @@ const FRAGMENT = /* glsl */ `
 
 
     if (uSprites > 0.5) {
-      vec2 rp = (uvP - uMouthRect.xy) / uMouthRect.zw;
-      vec2 fe = smoothstep(0.0, 0.16, rp) * smoothstep(1.0, 0.84, rp);
-      float fm = fe.x * fe.y;
-      float fi = clamp(uMouth, 0.0, 1.0) * (uMouthGrid.z - 1.0);
-      float f0 = floor(fi);
-      float f1 = min(f0 + 1.0, uMouthGrid.z - 1.0);
-      float ft = fi - f0;
-      vec2 a0 = vec2((mod(f0, uMouthGrid.x) + rp.x) / uMouthGrid.x, 1.0 - (floor(f0 / uMouthGrid.x) + 1.0 - rp.y) / uMouthGrid.y);
-      vec2 a1 = vec2((mod(f1, uMouthGrid.x) + rp.x) / uMouthGrid.x, 1.0 - (floor(f1 / uMouthGrid.x) + 1.0 - rp.y) / uMouthGrid.y);
-      vec3 s0 = texture2D(uMouthAtlas, clamp(a0, 0.001, 0.999)).rgb;
-      vec3 s1 = texture2D(uMouthAtlas, clamp(a1, 0.001, 0.999)).rgb;
-      col = mix(col, mix(s0, s1, ft), fm * smoothstep(0.0, 0.08, uMouth));
-
       vec2 re = (uvP - uEyeRect.xy) / uEyeRect.zw;
       vec2 fe2 = smoothstep(0.0, 0.14, re) * smoothstep(1.0, 0.86, re);
       float fb = fe2.x * fe2.y;
@@ -168,7 +155,7 @@ const FRAGMENT = /* glsl */ `
 
     vec2 mc = vec2(uMouthAt.x, uMouthAt.y - 0.007 * uMouth);
     float opening = exp(-pow((uv.x - mc.x) / (0.05 + 0.02 * uWide), 2.0) - pow((uv.y - mc.y) / (0.003 + 0.013 * uMouth), 2.0));
-    col = mix(col, vec3(0.09, 0.02, 0.03), clamp(opening * smoothstep(0.08, 0.4, uMouth) * 0.92 * (1.0 - uSprites), 0.0, 1.0));
+    col = mix(col, vec3(0.09, 0.02, 0.03), clamp(opening * smoothstep(0.08, 0.4, uMouth) * 0.6, 0.0, 1.0));
 
     float orange = smoothstep(0.35, 0.8, col.r - col.b) * step(0.45, col.r);
     float cyan = smoothstep(0.25, 0.7, col.b - col.r) * step(0.4, col.g);
