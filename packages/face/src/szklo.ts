@@ -306,7 +306,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
 
     // sieć neuronowa na powierzchni szkła (tylko w strefach — oszczędność na środku twarzy)
     vec2 web = vec2(0.0);
-    float webZone = clamp(glassZone * 0.9 + faceMask * 0.4 + temples * 0.5 + forehead * 0.4, 0.0, 1.0) * step(-0.24, dy);
+    float webZone = clamp(glassZone * 0.9 + faceMask * 0.85 + temples * 0.5 + forehead * 0.4, 0.0, 1.0) * step(-0.24, dy);
     if (webZone > 0.02) web = neuralWeb(uvH * 52.0, t, aaWeb) * webZone;
 
     // --- materiał bazowy: maska = chłodne odbarwione szkło z fakturą skóry; czaszka = ciemne szkło ---
@@ -339,7 +339,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
     robotGlow += mix(cool, warm, step(0.72, bus.z)) * bus.y * zone * (glassZone + faceMask * 0.4) * 0.7;
     robotGlow += (cool * chip.x * 0.8 + warm * chip.y * 0.9) * zone * (glassZone + faceMask * 0.4);
     // sieć neuronowa na powierzchni: cienkie linie i iskrzące węzły
-    robotGlow += (cool * web.x * 0.6 + mix(vec3(0.9, 0.97, 1.0), warm, step(0.6, hash21(floor(uvH * 52.0)))) * web.y * 2.4) * boost * bodyFade;
+    robotGlow += (cool * web.x * 0.9 + mix(vec3(0.9, 0.97, 1.0), warm, step(0.35, hash21(floor(uvH * 52.0)))) * web.y * 3.6) * boost * bodyFade;
     // rozproszenie światła we wnętrzu szkła, delikatny chłód pod maską i cienki obrys
     float rim = pow(1.0 - ndv, 4.5);
     robotGlow += uKolor * glassZone * (0.03 + 0.06 * fres) * boost;
@@ -355,7 +355,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
       // ogranicznik jasności: ostre odblaski świateł punktowych nie przepełniają bufora half-float (czarne plamki w bloomie)
       .replace("#include <opaque_fragment>", "outgoingLight = min(outgoingLight, vec3(6.0));\n#include <opaque_fragment>");
   };
-  m.customProgramCacheKey = () => "nexus-skora-szklo-6";
+  m.customProgramCacheKey = () => "nexus-skora-szklo-7";
   return m;
 }
 
