@@ -33,25 +33,46 @@ a_canvas.paste(alpha_s, (x0, y0))
 a = np.asarray(a_canvas, dtype=np.float32) / 255.0
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 cx = W / 2.0
-row = a[y0 + 12]
+ccol = a[:, int(W / 2 - 0.06 * W) : int(W / 2 + 0.06 * W)].max(axis=1)
+yt = int(np.argmax(ccol > 0.5))
+base = yt + 36
+row = a[yt + 14]
 cols = np.where(row > 0.5)[0]
 x_l, x_r = (cols.min(), cols.max()) if len(cols) else (int(0.3 * W), int(0.7 * W))
-hw = (x_r - x_l) / 2.0
+hw = (x_r - x_l) / 2.0 * 1.04
 cx = (x_l + x_r) / 2.0
-hc = int(min(y0 - 6, 0.78 * hw))
+hc = int(min(base - 6, 0.80 * hw))
 arr = np.asarray(canvas, dtype=np.float32).copy()
-mirror = arr[y0 + 1 : y0 + 1 + hc][::-1]
-mirror = np.asarray(Image.fromarray(mirror.astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2)), dtype=np.float32)
-ty = (yy - y0) / float(hc)
+lum0 = arr[yt + 4 : base].mean(axis=2)
+wgt = (a[yt + 4 : base] * (lum0 < float(__import__("os").environ.get("THR", "95"))))[..., None]
+colmean = (arr[yt + 4 : base] * wgt).sum(axis=0) / np.maximum(wgt.sum(axis=0), 1e-3)
+glob_mean = (arr[yt + 4 : base] * wgt).sum(axis=(0, 1)) / max(float(wgt.sum()), 1e-3)
+has = (wgt.sum(axis=0) > 3.0)
+colmean = np.where(has, colmean, glob_mean)
+colmean = np.asarray(Image.fromarray(colmean[None].astype(np.uint8).repeat(5, axis=0)).filter(ImageFilter.GaussianBlur(70)), dtype=np.float32)[2]
+rng = np.random.default_rng(7)
+tot = base
+grain = rng.normal(0.0, 1.0, (tot, W))
+grain = np.asarray(Image.fromarray(np.clip(grain * 40 + 128, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1)), dtype=np.float32) - 128.0
+streak = rng.normal(0.0, 1.0, (1, W))
+streak = np.asarray(Image.fromarray(np.clip(streak * 40 + 128, 0, 255).astype(np.uint8).repeat(tot, axis=0)).filter(ImageFilter.GaussianBlur(1.6)), dtype=np.float32) - 128.0
+fill = colmean[None, :, :] + (grain * 0.5 + streak * 0.5)[..., None] * 0.45
+ty = (yy - base) / float(hc)
 ell = np.clip(1.0 - (((xx - cx) / hw) ** 2 + ty ** 2), 0.0, 1.0)
-crown = np.clip(ell * 7.0, 0.0, 1.0)
+crown = np.clip(ell * 3.0, 0.0, 1.0)
 crown = crown * crown * (3 - 2 * crown)
-crown_mask = crown * (yy < y0 + 4)
-arr[y0 - hc : y0] = mirror
-shade_top = np.clip(1.0 - 0.45 * np.clip(-ty, 0, 1) ** 2, 0.0, 1.0)
-arr = np.where((yy < y0)[..., None], arr * shade_top[..., None], arr)
-a_final = np.maximum(a, crown_mask)
-a_final = np.where(yy < y0, crown_mask, a_final)
+crown_mask = crown * (yy < base)
+y_a = base - tot
+fullfill = np.zeros_like(arr)
+fullfill[y_a:base] = fill
+shade_top = np.clip(1.0 - 0.5 * np.clip(-ty, 0, 1) ** 2, 0.0, 1.0)[..., None]
+cm = (yy < base)[..., None]
+under = np.where(cm, fullfill * shade_top, arr)
+fade = np.clip((yy - yt) / 40.0, 0.0, 1.0)
+fade = fade * fade * (3 - 2 * fade)
+a_h = np.where(yy < base, a * fade, a)
+arr = np.where(cm, arr * a_h[..., None] + under * (1.0 - a_h[..., None]), arr)
+a_final = np.maximum(a_h, crown_mask)
 canvas = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 mult = np.ones_like(a)
 
