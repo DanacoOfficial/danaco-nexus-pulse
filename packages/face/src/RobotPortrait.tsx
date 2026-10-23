@@ -6,7 +6,6 @@ import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Emocja, StanAsystenta } from "@nexus-ziko/contracts";
 import { celeMimiki, type Gest, gestyDlaNastroju, gestyDlaStanu, mikroRuch, Mruganie, obrotGestu } from "./ekspresja";
-import { pustaProbka } from "./harmonogram";
 import type { SygnalyTwarzy } from "./sygnaly";
 
 const VERTEX = /* glsl */ `
@@ -246,7 +245,6 @@ export function RobotPortrait({
   const lastState = useRef<StanAsystenta | null>(null);
   const lastEmotionTs = useRef(0);
   const blink = useRef(new Mruganie());
-  const visemes = useRef(pustaProbka());
   const pose = useRef({ mouth: 0, wide: 0, smile: 0, brow: 0, roll: 0, lookX: 0, lookY: 0, gazeX: 0, gazeY: 0, shiftX: 0, shiftY: 0 });
   const gaze = useRef({ x: 0, y: 0, nextAt: 1.2 });
   const pointer = useRef(new THREE.Vector2());
@@ -258,6 +256,12 @@ export function RobotPortrait({
     map.anisotropy = 4;
     depth.colorSpace = THREE.NoColorSpace;
     flow.colorSpace = THREE.NoColorSpace;
+    for (const data of [depth, flow]) {
+      data.generateMipmaps = false;
+      data.minFilter = THREE.LinearFilter;
+      data.magFilter = THREE.LinearFilter;
+      data.needsUpdate = true;
+    }
     bg.colorSpace = THREE.SRGBColorSpace;
     mouthAtlas.colorSpace = THREE.SRGBColorSpace;
     eyeAtlas.colorSpace = THREE.SRGBColorSpace;
@@ -332,13 +336,10 @@ export function RobotPortrait({
     const targets = celeMimiki(current, e, e ? (now - e.ts) / 1000 : 99);
     const harm = signals.harmonogram;
     const talking = current === "mowa" || harm.aktywny(now);
-    const p = harm.probka(now, visemes.current);
-    const harmOpen = harm.otwarcie(now);
-    const audioOpen = Math.min(1, levelRef.current * 1.5);
-    const fallback = current === "mowa" && !signals.mowiAudio() && harmOpen === 0 ? 0.25 + 0.3 * Math.abs(Math.sin(t * 9)) : 0;
+    const audioOpen = signals.mowiAudio() ? Math.min(1, levelRef.current * 1.8) : 0;
     const demoSpeech = Math.sin(t * 0.9) > -0.3;
-    const open = demo ? (demoSpeech ? 0.15 + 0.85 * Math.abs(Math.sin(t * 8.3)) : 0) : Math.min(1, Math.max(harmOpen, audioOpen, fallback) + targets.zuchwa);
-    const wide = demo ? Math.sin(t * 5.1) : (p.I + p.E + p.SS * 0.5) * 0.9 - (p.U + p.O + p.PP * 0.5) * 0.9;
+    const open = demo ? (demoSpeech ? 0.15 + 0.85 * Math.abs(Math.sin(t * 8.3)) : 0) : Math.min(1, audioOpen + targets.zuchwa);
+    const wide = demo ? Math.sin(t * 5.1) : 0;
     const s = pose.current;
     s.mouth = approach(s.mouth, open, 22, delta);
     s.wide = approach(s.wide, Math.max(-1, Math.min(1, wide)), 18, delta);
