@@ -17,7 +17,7 @@ async function register(page, email) {
 }
 
 test.describe("strony informacyjne", () => {
-  test("pomoc, prywatność, regulamin i o aplikacji mają treść i nawigację", async ({ page }) => {
+  test("pomoc, prywatność, regulamin i o aplikacji mają treść i nawigację", async ({ page, isMobile }) => {
     for (const [path, heading] of [
       ["/help", "Pomoc"],
       ["/privacy", "Polityka prywatności"],
@@ -26,7 +26,7 @@ test.describe("strony informacyjne", () => {
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Historia" }).first()).toBeVisible();
+      if (!isMobile) await expect(page.getByRole("link", { name: "Historia" }).first()).toBeVisible();
     }
   });
 

@@ -318,7 +318,7 @@ export function Pagination({ page, pages, onChange }: { page: number; pages: num
   );
 }
 
-export function Menu({ label, children, align = "right" }: { label: React.ReactNode; children: React.ReactNode; align?: "left" | "right" }): React.JSX.Element {
+export function Menu({ label, ariaLabel, children, align = "right" }: { label: React.ReactNode; ariaLabel?: string; children: React.ReactNode; align?: "left" | "right" }): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -338,7 +338,7 @@ export function Menu({ label, children, align = "right" }: { label: React.ReactN
   }, [open]);
   return (
     <div className="nz-menu" ref={root}>
-      <button type="button" className="nz-menu-trigger" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button type="button" className="nz-menu-trigger" aria-label={ariaLabel} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         {label}
       </button>
       {open && (

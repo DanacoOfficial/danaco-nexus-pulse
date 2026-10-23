@@ -82,6 +82,7 @@ export function UserMenu(): React.JSX.Element {
   }
   return (
     <Menu
+      ariaLabel={user.name}
       label={
         <>
           <Avatar name={user.name} size={30} />
