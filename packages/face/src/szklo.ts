@@ -226,14 +226,14 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
   m.alphaMap = null;
   // jednostronnie: przez „dziury” rozpadu popiersia nie może prześwitywać tylna ścianka tej samej powłoki
   m.side = THREE.FrontSide;
-  m.roughness = 0.3;
+  m.roughness = 0.5;
   m.metalness = 0;
   m.sheen = 0;
   m.iridescence = 0;
   // szklana powłoka: ostre, cienkie odbicia pasów światła studia (bez plamy „pokoju” na czole)
-  m.clearcoat = 0.75;
-  m.clearcoatRoughness = 0.2;
-  m.specularIntensity = 0.55;
+  m.clearcoat = 0.12;
+  m.clearcoatRoughness = 0.4;
+  m.specularIntensity = 0.4;
   m.envMapIntensity = 1;
   m.onBeforeCompile = (shader) => {
     podepnijUniformy(shader, u);
@@ -277,8 +277,10 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
     float forehead = smoothstep(0.05, 0.1, dy);
     float cheeks = smoothstep(0.35, 0.7, abs(ang)) * smoothstep(-0.11, -0.06, dy) * (1.0 - smoothstep(-0.03, 0.0, dy));
     float cluster = valueNoise(uvH * 34.0);
-    float zone = clamp(max(max(temples, forehead), cheeks) * 0.8 + glassZone + faceMask * 0.3, 0.0, 1.0);
+    float zone = clamp(max(max(temples, forehead), cheeks) * 0.8 + glassZone + faceMask * 0.5, 0.0, 1.0);
     zone *= 0.55 + 0.75 * cluster;
+    float sideBias = mix(0.25, 1.0, smoothstep(-0.05, 0.55, ang));
+    zone *= mix(1.0, sideBias, faceMask);
     // hierarchia: najgęściej na czaszce, szyja słabiej, klatka i bark tylko ślad (bohaterem jest głowa)
     float bodyFade = mix(0.25, 1.0, smoothstep(-0.27, -0.09, dy));
     zone *= bodyFade;
@@ -312,12 +314,12 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
     // porcelanowo-szklana maska: jasna, chłodna, z przygaszonym kontrastem tekstury (usta i bruzdy nadal czytelne)
     vec3 maskAlbedo = vec3(0.4, 0.49, 0.6) * (0.55 + 0.55 * lum);
     vec3 glassAlbedo = vec3(0.012, 0.02, 0.032);
-    diffuseColor.rgb = mix(glassAlbedo, maskAlbedo, faceMask);
+    diffuseColor.rgb = mix(glassAlbedo, diffuseColor.rgb * vec3(1.0, 0.97, 0.94), faceMask);
     // ścieżki i układy na masce lekko ciemniejsze (wtopione w szkło)
     // ścieżki wytrawione pod porcelaną na całej masce (słabo w środku twarzy, mocniej ku skroniom i policzkom)
     float etch = fine.x * (0.15 + 0.85 * zone);
     diffuseColor.rgb *= max(1.0 - faceMask * (bus.x * zone * 0.3 + etch * 0.22) - seam * 0.6, 0.2);
-    roughnessFactor = mix(0.2, 0.36, faceMask) + seam * 0.3;
+    roughnessFactor = mix(0.2, 0.55, faceMask) + seam * 0.2;
 
     // szwy paneli wgłębione (wypukłość w metrach)
     normal = bumpFromHeight(-vViewPosition, normal, -seam * 0.00035 + faceMask * (valueNoise(uvH * 380.0) - 0.5) * 0.00018);
@@ -337,7 +339,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
     robotGlow += mix(cool, warm, step(0.72, bus.z)) * bus.y * zone * (glassZone + faceMask * 0.4) * 0.7;
     robotGlow += (cool * chip.x * 0.8 + warm * chip.y * 0.9) * zone * (glassZone + faceMask * 0.4);
     // sieć neuronowa na powierzchni: cienkie linie i iskrzące węzły
-    robotGlow += (cool * web.x * 0.3 + mix(vec3(0.9, 0.97, 1.0), warm, step(0.6, hash21(floor(uvH * 52.0)))) * web.y * 1.4) * boost * bodyFade;
+    robotGlow += (cool * web.x * 0.6 + mix(vec3(0.9, 0.97, 1.0), warm, step(0.6, hash21(floor(uvH * 52.0)))) * web.y * 2.4) * boost * bodyFade;
     // rozproszenie światła we wnętrzu szkła, delikatny chłód pod maską i cienki obrys
     float rim = pow(1.0 - ndv, 4.5);
     robotGlow += uKolor * glassZone * (0.03 + 0.06 * fres) * boost;
@@ -353,7 +355,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
       // ogranicznik jasności: ostre odblaski świateł punktowych nie przepełniają bufora half-float (czarne plamki w bloomie)
       .replace("#include <opaque_fragment>", "outgoingLight = min(outgoingLight, vec3(6.0));\n#include <opaque_fragment>");
   };
-  m.customProgramCacheKey = () => "nexus-skora-szklo-4";
+  m.customProgramCacheKey = () => "nexus-skora-szklo-6";
   return m;
 }
 
@@ -431,7 +433,7 @@ export function materialOka(stary: THREE.MeshStandardMaterial, u: UniformySzkla)
     ${lens}
     // twardówka: ciemne szkło grafitowe; tęczówka: prawie czarna baza pod emisją
     vec3 sclera = vec3(0.07, 0.085, 0.1) + vec3(0.03, 0.06, 0.08) * (1.0 - smoothstep(1.0, 2.2, qR));
-    diffuseColor.rgb = mix(sclera, vec3(0.02, 0.018, 0.016), irisM);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.9, 0.0);
   }`,
       )
       .replace(
@@ -456,17 +458,17 @@ export function materialOka(stary: THREE.MeshStandardMaterial, u: UniformySzkla)
     float ticks = step(0.5, fract(angE * 36.0 / 6.2832)) * (1.0 - smoothstep(0.0, 0.05 + aaE, abs(qR - 0.84)));
     float pulse = 0.85 + 0.15 * sin(t * 2.6);
     float power = (0.55 + uOczySila) * pulse;
-    vec3 e = hot * (core * 3.2 + pupilRing * 0.9);
-    e += amber * amberBand * fibers * (0.5 + 0.5 * blades) * 1.15;
-    e += cool * (limbal * 0.9 + ticks * 0.35);
+    vec3 e = hot * (core * 0.0 + pupilRing * 0.0);
+    e += amber * amberBand * fibers * 0.55;
+    e += cool * limbal * 0.6 + hot * core * 0.9;
     // poświata wokół tęczówki na szkle twardówki
-    e += amber * (1.0 - smoothstep(1.0, 1.6, qR)) * (1.0 - irisM) * 0.25;
+    e += vec3(0.0);
     totalEmissiveRadiance += e * power;
   }`,
       )
       .replace("#include <opaque_fragment>", "outgoingLight = min(outgoingLight, vec3(6.0));\n#include <opaque_fragment>");
   };
-  m.customProgramCacheKey = () => "nexus-oko-2";
+  m.customProgramCacheKey = () => "nexus-oko-4";
   return m;
 }
 
