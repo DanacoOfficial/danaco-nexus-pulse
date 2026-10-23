@@ -320,7 +320,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
     roughnessFactor = mix(0.2, 0.36, faceMask) + seam * 0.3;
 
     // szwy paneli wgłębione (wypukłość w metrach)
-    normal = bumpFromHeight(-vViewPosition, normal, -seam * 0.00035);
+    normal = bumpFromHeight(-vViewPosition, normal, -seam * 0.00035 + faceMask * (valueNoise(uvH * 380.0) - 0.5) * 0.00018);
 
     // --- emisja ---
     float key = smoothstep(-0.3, 0.75, normal.x);
@@ -353,7 +353,7 @@ export function materialSkory(stary: THREE.MeshStandardMaterial, u: UniformySzkl
       // ogranicznik jasności: ostre odblaski świateł punktowych nie przepełniają bufora half-float (czarne plamki w bloomie)
       .replace("#include <opaque_fragment>", "outgoingLight = min(outgoingLight, vec3(6.0));\n#include <opaque_fragment>");
   };
-  m.customProgramCacheKey = () => "nexus-skora-szklo-3";
+  m.customProgramCacheKey = () => "nexus-skora-szklo-4";
   return m;
 }
 
