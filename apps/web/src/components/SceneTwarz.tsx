@@ -26,7 +26,7 @@ import type { Emocja, PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts
 const MODE_ENV = process.env.NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE;
 const TRYB = MODE_ENV === "gltf" ? "gltf" : "arkit";
 const PORTRAIT = MODE_ENV === "portret";
-const ASSET_VERSION = "v17";
+const ASSET_VERSION = "v18";
 const withVersion = (url: string): string => `${url}?${ASSET_VERSION}`;
 
 const PORTRAIT_URLS: Record<PlecAsystenta, [string, string, string, string]> = {
