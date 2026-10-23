@@ -1,88 +1,82 @@
-"""Iteracja 12 (korona wlosow z odbicia): iteracja 11: postac pomniejszona (miejsce nad glowa), plynne zanikanie wlosow u gory, osobne tlo."""
-import sys
-
+"""Iteracja 14: prawdziwa korona wlosow z inpaintingu (ip-man.png) zamiast syntetycznej elipsy; geometria twarzy bez zmian."""
 import numpy as np
 from PIL import Image, ImageFilter
+from rembg import new_session, remove
 
-name = sys.argv[1]
-scale = float(sys.argv[2]) if len(sys.argv) > 2 else 0.80
-
+name = "man"
 W, H = 2688, 1536
-head = Image.open(f"up/neuron10-{name}-x4.png").convert("RGB").resize((W, H), Image.LANCZOS)
-alpha = Image.open(f"alfa-final-{name}.png").convert("L").resize((W, H), Image.BICUBIC)
-bg = Image.open(f"bgout/{name}.png").convert("RGB").resize((W, H), Image.LANCZOS)
-hole = Image.open(f"alfa-szer-{name}.png").convert("L").resize((W, H), Image.BICUBIC)
-hole = hole.point(lambda v: 255 if v > 100 else 0).filter(ImageFilter.MaxFilter(51)).filter(ImageFilter.GaussianBlur(28))
-m = np.asarray(hole, dtype=np.float32)[..., None] / 255.0
-bg_arr0 = np.asarray(bg, dtype=np.float32)
-shifted = np.roll(bg_arr0, -int(0.36 * W), axis=1)
-bg = Image.fromarray(np.clip(bg_arr0 * (1 - m) + shifted * m, 0, 255).astype(np.uint8))
-bg.save(f"tlo-{name}-pelne.png")
+SCALE = 0.80
+X0, SEAM, NEW = 322, 220, 220  # polozenie wycinka w neuron10, wiersz oryginalnego czubka w ip, wysokosc dodanego pasa (1x)
+CC = 0.14 / 204.0  # kompresja pionowa korony, by zmiescic sie w zapasie nad kadrem
+F0, F1 = 60, 140  # miekkie przejscie ip -> oryginal (wiersze oryginalu, 1x)
 
-sw, sh = int(W * scale), int(H * scale)
-head_s = head.resize((sw, sh), Image.LANCZOS)
-alpha_s = alpha.resize((sw, sh), Image.BICUBIC)
-x0 = (W - sw) // 2
+ip = Image.open("ip-man.png").convert("RGB").resize((700, 640), Image.LANCZOS)
+ipa = np.asarray(ip, dtype=np.float32)
+sess = new_session("isnet-general-use")
+ip_alpha = np.asarray(remove(ip, session=sess, only_mask=True), dtype=np.float32)
+
+rows = NEW + F1  # wiersze ext 1x: 0..NEW-1 nad oryginalem, potem do F1 pod czubkiem oryginalu
+ye = np.arange(rows, dtype=np.float32)
+e_out = (NEW - ye)  # odleglosc nad czubkiem oryginalu (ujemna = pod)
+e_src = np.where(e_out > 0, (1 - np.sqrt(np.maximum(1 - 4 * CC * np.clip(e_out, 0, None), 0.0))) / (2 * CC), e_out)
+e_src = np.where(e_out > 1 / (2 * CC) * 0 + 186.0, 220.0 - 0.0, e_src)
+r = np.clip(SEAM - e_src, 0, 639)
+r0 = np.floor(r).astype(int)
+r1 = np.minimum(r0 + 1, 639)
+fr = (r - r0)[:, None, None]
+ext_rgb = ipa[r0] * (1 - fr) + ipa[r1] * fr
+fa = (r - r0)[:, None]
+ext_a = ip_alpha[r0] * (1 - fa) + ip_alpha[r1] * fa
+
+head = Image.open("up/neuron10-man-x4.png").convert("RGB").resize((W, H), Image.LANCZOS)
+head_a = np.asarray(head, dtype=np.float32)
+alpha0 = np.asarray(Image.open("alfa-final-man.png").convert("L").resize((W, H), Image.BICUBIC), dtype=np.float32)
+
+# pas ip (1x, 700 szeroki) -> 2x, wstawiony w kolumny X0*2.. ; poza pasem kopiujemy brzeg
+strip = Image.fromarray(np.clip(ext_rgb, 0, 255).astype(np.uint8)).resize((1400, rows * 2), Image.LANCZOS)
+strip = strip.filter(ImageFilter.UnsharpMask(radius=1.6, percent=40, threshold=2))
+strip_a = Image.fromarray(np.clip(ext_a, 0, 255).astype(np.uint8)).resize((1400, rows * 2), Image.BICUBIC)
+S = np.asarray(strip, dtype=np.float32)
+SA = np.asarray(strip_a, dtype=np.float32)
+
+EH = H + NEW * 2
+ext_h = np.zeros((EH, W, 3), dtype=np.float32)
+ext_ha = np.zeros((EH, W), dtype=np.float32)
+ext_h[NEW * 2 :] = head_a
+ext_ha[NEW * 2 :] = alpha0
+# tlo poza pasem: kolor brzegowy pasa
+left = np.repeat(S[:, :1, :], X0 * 2, axis=1)
+right = np.repeat(S[:, -1:, :], W - X0 * 2 - 1400, axis=1)
+full = np.concatenate([left, S, right], axis=1)
+fulla = np.concatenate([np.zeros((rows * 2, X0 * 2), np.float32), SA, np.zeros((rows * 2, W - X0 * 2 - 1400), np.float32)], axis=1)
+y = np.arange(rows * 2, dtype=np.float32)
+t = np.clip((y - (NEW + F0) * 2) / ((F1 - F0) * 2), 0, 1)
+w = (1 - t * t * (3 - 2 * t))[:, None]
+seg = slice(0, rows * 2)
+ext_h[seg] = full * w[..., None] + ext_h[seg] * (1 - w[..., None])
+ext_ha[seg] = fulla * w + ext_ha[seg] * (1 - w)
+ext_ha = np.asarray(Image.fromarray(np.clip(ext_ha, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32)
+
+Image.fromarray(np.clip(ext_h, 0, 255).astype(np.uint8)).save("ext14-man.png")
+Image.fromarray(ext_ha.astype(np.uint8)).save("ext14-alfa-man.png")
+
+# kompozycja jak w iteracji 12, ale z pasem korony; oryginalna czesc zachowuje polozenie (y0 = H - sh)
+sw, sh = int(W * SCALE), int(H * SCALE)
 y0 = H - sh
-
+shw, shh = sw, int(EH * SCALE)
+yy0 = y0 - int(NEW * 2 * SCALE)
+head_s = Image.fromarray(np.clip(ext_h, 0, 255).astype(np.uint8)).resize((shw, shh), Image.LANCZOS)
+alpha_s = Image.fromarray(ext_ha.astype(np.uint8)).resize((shw, shh), Image.BICUBIC)
+x0 = (W - sw) // 2
 canvas = Image.new("RGB", (W, H), (0, 0, 0))
-canvas.paste(head_s, (x0, y0))
+canvas.paste(head_s, (x0, yy0))
 a_canvas = Image.new("L", (W, H), 0)
-a_canvas.paste(alpha_s, (x0, y0))
+a_canvas.paste(alpha_s, (x0, yy0))
 
-a = np.asarray(a_canvas, dtype=np.float32) / 255.0
-yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-cx = W / 2.0
-ccol = a[:, int(W / 2 - 0.06 * W) : int(W / 2 + 0.06 * W)].max(axis=1)
-yt = int(np.argmax(ccol > 0.5))
-base = yt + 36
-row = a[yt + 14]
-cols = np.where(row > 0.5)[0]
-x_l, x_r = (cols.min(), cols.max()) if len(cols) else (int(0.3 * W), int(0.7 * W))
-hw = (x_r - x_l) / 2.0 * 1.0
-cx = (x_l + x_r) / 2.0
-hc = int(min(base - 6, 0.80 * hw))
-arr = np.asarray(canvas, dtype=np.float32).copy()
-lum0 = arr[yt + 4 : base].mean(axis=2)
-wgt = (a[yt + 4 : base] * (lum0 < float(__import__("os").environ.get("THR", "95"))))[..., None]
-colmean = (arr[yt + 4 : base] * wgt).sum(axis=0) / np.maximum(wgt.sum(axis=0), 1e-3)
-glob_mean = (arr[yt + 4 : base] * wgt).sum(axis=(0, 1)) / max(float(wgt.sum()), 1e-3)
-has = (wgt.sum(axis=0) > 3.0)
-colmean = np.where(has, colmean, glob_mean)
-colmean = np.asarray(Image.fromarray(colmean[None].astype(np.uint8).repeat(5, axis=0)).filter(ImageFilter.GaussianBlur(70)), dtype=np.float32)[2]
-rng = np.random.default_rng(7)
-tot = base
-grain = rng.normal(0.0, 1.0, (tot, W))
-grain = np.asarray(Image.fromarray(np.clip(grain * 40 + 128, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1)), dtype=np.float32) - 128.0
-streak = rng.normal(0.0, 1.0, (1, W))
-streak = np.asarray(Image.fromarray(np.clip(streak * 40 + 128, 0, 255).astype(np.uint8).repeat(tot, axis=0)).filter(ImageFilter.GaussianBlur(1.6)), dtype=np.float32) - 128.0
-fill = colmean[None, :, :] + (grain * 0.5 + streak * 0.08)[..., None] * 0.45
-ty = (yy - base) / float(hc)
-ell = np.clip(1.0 - (((xx - cx) / hw) ** 2 + ty ** 2), 0.0, 1.0)
-crown = np.clip(ell * 1.8, 0.0, 1.0)
-crown = crown * crown * (3 - 2 * crown)
-crown_mask = crown * (yy < base)
-y_a = base - tot
-fullfill = np.zeros_like(arr)
-fullfill[y_a:base] = fill
-shade_top = np.clip(1.0 - 0.5 * np.clip(-ty, 0, 1) ** 2, 0.0, 1.0)[..., None]
-cm = (yy < base)[..., None]
-under = np.where(cm, fullfill * shade_top, arr)
-fade = np.clip((yy - yt) / 40.0, 0.0, 1.0)
-fade = fade * fade * (3 - 2 * fade)
-a_h = np.where(yy < base, a * fade, a)
-arr = np.where(cm, arr * a_h[..., None] + under * (1.0 - a_h[..., None]), arr)
-a_final = np.maximum(a_h, crown_mask)
-canvas = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
-mult = np.ones_like(a)
-
-dark = np.array([8.0, 10.0, 18.0], dtype=np.float32)
-head_arr = np.asarray(canvas, dtype=np.float32)
-shade = np.ones_like(mult)[..., None]
-head_arr = dark * (1 - shade) + head_arr * shade
-bg_arr = np.asarray(bg, dtype=np.float32)
-out = bg_arr * (1 - a_final[..., None]) + head_arr * a_final[..., None]
-
-Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(f"neuron12-{name}.png")
-Image.fromarray(np.clip(a_final * 255, 0, 255).astype(np.uint8)).resize((1344, 768), Image.LANCZOS).save(f"alfa12-{name}.png")
-print("ok", name, x0, y0)
+bg = np.asarray(Image.open("tlo-man-pelne.png").convert("RGB").resize((W, H), Image.LANCZOS), dtype=np.float32)
+a = np.asarray(a_canvas, dtype=np.float32)[..., None] / 255.0
+out = bg * (1 - a) + np.asarray(canvas, dtype=np.float32) * a
+Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save("neuron14-man.png")
+Image.fromarray(np.clip(a[..., 0] * 255, 0, 255).astype(np.uint8)).resize((1344, 768), Image.LANCZOS).save("alfa14-man.png")
+top = np.where(a[..., 0] > 0.5)[0].min()
+print("ok", x0, yy0, "czubek wlosow y=", int(top))
