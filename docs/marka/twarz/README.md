@@ -41,9 +41,9 @@ Sesje budowy twarzy (studio `design-studio-3d`), `packages/face`, `deploy/steps/
 ## Sprzątanie
 Nic nie przyrasta; modele i rendery leżą w `build/face-3d` projektu.
 
-## Kadrowanie, usta i korona (v18)
+## Kadrowanie, usta i korona (v21)
 
 - Tło dopasowuje się do szerokości ekranu (cover), a głowa przy ekranach szerszych niż obraz źródłowy do wysokości (`fitUv` w `RobotPortrait.tsx`), dzięki czemu na ekranie 2,63:1 czubek głowy nie wypada z kadru.
 - Usta (v20): odtwarzana sekwencja 48 klatek wypowiedzi z LivePortrait (atlas 8x6, ping-pong, 12,5 klatki/s), widoczna tylko gdy gra głos (bramka z poziomu dźwięku). Atlas buduje `tools/twarz/atlas-sekwencji-ust.py`. Ruch nie zależy od głosek. Wcześniejsze podejścia (odkształcenie zdjęcia, szczelina w shaderze, wybór klatek wg głośności) odrzucone jako nienaturalne; szczelina została w shaderze jako kod rezerwowy przy `uMouth`.
-- Czubek głowy był ucięty w obrazie źródłowym; korona jest dorabiana skryptem `tools/twarz/korona-wlosow.py` (warstwa pod włosami, parametr środowiska `THR` dobiera próg jasności włosów).
+- Czubek głowy męskiej był ucięty w obrazie źródłowym. Od v21 korona to prawdziwe włosy dorysowane inpaintingiem (Z-Image-Turbo w studiu projektowym, maska na górnym pasie 220 wierszy nad kadrem), a `tools/twarz/korona-wlosow.py` wkleja ten pas nad oryginał: płynne przejście, kompresja pionowa 14 proc., aby czubek mieścił się w kadrze, alfa z rembg. Położenie twarzy nie zmienia się, więc znaczniki i atlasy ust i oczu pozostają ważne. Wersja żeńska bez zmian.
 - Tryby podglądu bez backendu: `?demo` (mowa na przemian), `?demo=talk` (stała mowa), `?demo=open` (usta stale otwarte).
