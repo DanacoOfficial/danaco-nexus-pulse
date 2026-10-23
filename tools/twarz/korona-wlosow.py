@@ -39,7 +39,7 @@ base = yt + 36
 row = a[yt + 14]
 cols = np.where(row > 0.5)[0]
 x_l, x_r = (cols.min(), cols.max()) if len(cols) else (int(0.3 * W), int(0.7 * W))
-hw = (x_r - x_l) / 2.0 * 1.04
+hw = (x_r - x_l) / 2.0 * 0.9
 cx = (x_l + x_r) / 2.0
 hc = int(min(base - 6, 0.80 * hw))
 arr = np.asarray(canvas, dtype=np.float32).copy()
@@ -56,7 +56,7 @@ grain = rng.normal(0.0, 1.0, (tot, W))
 grain = np.asarray(Image.fromarray(np.clip(grain * 40 + 128, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1)), dtype=np.float32) - 128.0
 streak = rng.normal(0.0, 1.0, (1, W))
 streak = np.asarray(Image.fromarray(np.clip(streak * 40 + 128, 0, 255).astype(np.uint8).repeat(tot, axis=0)).filter(ImageFilter.GaussianBlur(1.6)), dtype=np.float32) - 128.0
-fill = colmean[None, :, :] + (grain * 0.5 + streak * 0.5)[..., None] * 0.45
+fill = colmean[None, :, :] + (grain * 0.5 + streak * 0.08)[..., None] * 0.45
 ty = (yy - base) / float(hc)
 ell = np.clip(1.0 - (((xx - cx) / hw) ** 2 + ty ** 2), 0.0, 1.0)
 crown = np.clip(ell * 3.0, 0.0, 1.0)
