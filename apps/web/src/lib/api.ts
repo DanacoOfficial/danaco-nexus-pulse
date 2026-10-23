@@ -23,7 +23,6 @@ export class ApiError extends Error {
 export interface UserSettings {
   language: "pl" | "en";
   theme: "dark" | "light" | "system";
-  assistantGender: "m" | "k";
   speechRate: "slow" | "normal" | "fast";
   defaultMode: "voice" | "text";
   webSearch: boolean;
@@ -44,7 +43,6 @@ export interface UserSettings {
 export const DEFAULT_SETTINGS: UserSettings = {
   language: "pl",
   theme: "dark",
-  assistantGender: "m",
   speechRate: "normal",
   defaultMode: "voice",
   webSearch: true,
@@ -81,7 +79,6 @@ export interface ConversationSummary {
   messageCount: number;
   preview: string;
   mode: "text" | "voice";
-  gender: "m" | "k" | null;
 }
 
 export interface MessageSource {
@@ -244,7 +241,7 @@ export const api = {
     request<{ id: string }>("POST", "/api/auth/feedback", { body: input }),
   listConversations: (query: { q?: string; archived?: boolean; limit?: number; offset?: number }) =>
     request<{ items: ConversationSummary[]; total: number }>("GET", "/api/auth/conversations", { query }),
-  createConversation: (input: { title?: string; mode?: "text" | "voice"; gender?: "m" | "k" }) =>
+  createConversation: (input: { title?: string; mode?: "text" | "voice" }) =>
     request<{ conversation: ConversationSummary }>("POST", "/api/auth/conversations", { body: input }),
   getConversation: (id: string, signal?: AbortSignal) =>
     request<{ conversation: ConversationDetail }>("GET", `/api/auth/conversations/${id}`, signal ? { signal } : {}),

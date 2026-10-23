@@ -42,8 +42,7 @@ export const config = {
     maxTokens: liczbaEnv("NEXUS_ZIKO_MODEL_MAX_TOKENS", 2048),
     // prompt rozmowy z pliku w konfiguracji konta usługi (zmienne *_FILE, czytane przy każdej sesji — zmiana pliku działa bez restartu);
     // zmienna z samą treścią i krótki neutralny zapas tylko awaryjnie
-    systemPrompt: () => sekretOpcjonalny("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT_FILE") || env("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT", "Jesteś Nexus Ziko, asystent AI z męskim głosem; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos."),
-    systemPromptK: () => sekretOpcjonalny("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT_F_FILE") || env("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT_F", "Jesteś Nexus Ziko, asystentka AI z kobiecym głosem; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos."),
+    systemPrompt: () => sekretOpcjonalny("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT_FILE") || env("NEXUS_ZIKO_MODEL_SYSTEM_PROMPT", "Jesteś Nexus Ziko, asystent głosowy AI; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos."),
   },
   google: {
     keyFile: env("NEXUS_ZIKO_GOOGLE_KEY_FILE", ""),
@@ -59,8 +58,6 @@ export const config = {
       grupaZnakow: liczbaEnv("NEXUS_ZIKO_TTS_GROUP_CHARS", 160),
       model: env("NEXUS_ZIKO_TTS_MODEL", "pl-PL-Chirp3-HD"),
       glos: env("NEXUS_ZIKO_TTS_VOICE", "pl-PL-Chirp3-HD-Achird"),
-      glosK: env("NEXUS_ZIKO_TTS_VOICE_F", "pl-PL-Chirp3-HD-Sulafat"),
-      domyslnaPlec: env("NEXUS_ZIKO_DEFAULT_GENDER", "m") === "k" ? ("k" as const) : ("m" as const),
       probkowanie: liczbaEnv("NEXUS_ZIKO_TTS_SAMPLE_RATE", 24000),
       streaming: flaga("NEXUS_ZIKO_TTS_STREAMING", true),
     },

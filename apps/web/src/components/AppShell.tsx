@@ -21,10 +21,10 @@ const NAV: readonly NavItem[] = [
 
 export function Brand(): React.JSX.Element {
   return (
-    <a className="nz-brand" href="/" aria-label="Nexus Ziko">
+    <a className="nz-brand" href="/" aria-label="Nexus Pulse">
       <img src="/ikony/sygnet.svg" alt="" width={26} height={26} />
       <span>
-        nexus <b>ziko</b>
+        nexus <b>pulse</b>
       </span>
     </a>
   );

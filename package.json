@@ -2,7 +2,7 @@
   "name": "nexus-ziko",
   "version": "0.1.0",
   "private": true,
-  "description": "Nexus Ziko — głosowy asystent AI z animowaną twarzą 3D (monorepo)",
+  "description": "Nexus Ziko — głosowy asystent AI z animowanym wizualizatorem głosu (monorepo)",
   "packageManager": "pnpm@9.12.0",
   "engines": {
     "node": ">=20.11.0",

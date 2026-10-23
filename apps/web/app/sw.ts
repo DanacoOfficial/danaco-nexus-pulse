@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// Service worker PWA Nexus Ziko (Serwist). Automatyczna aktualizacja: nowa wersja przejmuje od razu (skipWaiting +
+// Service worker PWA Nexus Pulse (Serwist). Automatyczna aktualizacja: nowa wersja przejmuje od razu (skipWaiting +
 // clientsClaim), a reloadOnOnline (konfiguracja) odświeża po powrocie sieci. Precache generuje Serwist z budowy.
 import { defaultCache } from "@serwist/next/worker";
 import { Serwist, type PrecacheEntry, type SerwistGlobalConfig } from "serwist";

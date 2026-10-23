@@ -28,11 +28,10 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
     const count = await zapytar(req.auth!.accountId);
     if (count >= config.limits.maxConversationsPerAccount) return reply.code(409).send({ blad: "limit_rozmow" });
-    const input = (req.body ?? {}) as { title?: unknown; mode?: unknown; gender?: unknown };
+    const input = (req.body ?? {}) as { title?: unknown; mode?: unknown };
     const created = await conversations.createConversation(req.auth!.accountId, {
       title: typeof input.title === "string" ? cleanTitle(input.title) : undefined,
       mode: input.mode === "voice" ? "voice" : "text",
-      gender: input.gender === "m" || input.gender === "k" ? input.gender : null,
     });
     return reply.code(201).send({ conversation: created });
   });

@@ -1,5 +1,5 @@
 /* @nexus-ziko/ui — zmienne CSS identyfikacji (odwzorowanie tokens.ts). Importowane globalnie w apps/web.
-   Rodzina Danaco Nexus: neutralne i akcent Iris wspólne; paleta własna Ziko (Grafit-cyjan) w sygnaturze stanów. */
+   Rodzina Danaco Nexus: neutralne i akcent Iris wspólne; paleta własna Pulse (czerwień nagrywania, fiolet, lód, bursztyn). */
 :root {
   --nexus-void: #0d0f17;
   --nexus-abyss: #191b25;
@@ -10,17 +10,16 @@
   --nexus-iris: #7b5cff;
   --nexus-iris-fill: #754df7;
 
-  --nexus-lod: #7fefff;
-  --nexus-cyan: #3fb6c9;
-  --nexus-stal: #3c5a66;
-  --nexus-antracyt: #141b22;
+  --nexus-rec: #ff3d5a;
+  --nexus-ice-blue: #4ddcff;
+  --nexus-amber: #ffb14a;
 
   --nexus-ok: #44c384;
   --nexus-ostrzezenie: #df9728;
   --nexus-blad: #fe758b;
 
   /* gradient znaku — wyłącznie znak, ikona, ekran startowy */
-  --nexus-gradient-znaku: linear-gradient(135deg, #7fefff 0%, #3fb6c9 32%, #3c5a66 66%, #141b22 100%);
+  --nexus-gradient-znaku: linear-gradient(135deg, #ffb14a 0%, #ff3d5a 45%, #7b5cff 100%);
 
   --nexus-font-display: "Figtree", system-ui, sans-serif;
   --nexus-font-sans: "Figtree", "Inter", system-ui, sans-serif;
@@ -43,7 +42,7 @@
   --nexus-time-slow: 600ms;
 
   /* sygnatura świetlna bieżącego stanu rozmowy — ustawiana dynamicznie przez aplikację */
-  --nexus-state-color: var(--nexus-cyan);
+  --nexus-state-color: var(--nexus-iris);
   --nexus-state-intensity: 0.3;
 }
 

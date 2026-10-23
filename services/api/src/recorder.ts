@@ -68,17 +68,17 @@ export class ConversationRecorder {
   }
 
   /** Tworzy rozmowę przy pierwszej wiadomości (jednorazowo, równoległe wywołania czekają na ten sam wynik). */
-  async ensure(mode: "text" | "voice", gender: "m" | "k"): Promise<string | null> {
+  async ensure(mode: "text" | "voice"): Promise<string | null> {
     if (!this.active) return null;
     if (this.conversationId) return this.conversationId;
-    this.creating ??= this.create(mode, gender).finally(() => {
+    this.creating ??= this.create(mode).finally(() => {
       this.creating = null;
     });
     return this.creating;
   }
 
-  private async create(mode: "text" | "voice", gender: "m" | "k"): Promise<string | null> {
-    const response = await this.call("POST", "/api/auth/conversations", { mode, gender });
+  private async create(mode: "text" | "voice"): Promise<string | null> {
+    const response = await this.call("POST", "/api/auth/conversations", { mode });
     if (!response?.ok) return null;
     const data = (await response.json().catch(() => null)) as { conversation?: { id?: string } } | null;
     this.conversationId = data?.conversation?.id ?? null;

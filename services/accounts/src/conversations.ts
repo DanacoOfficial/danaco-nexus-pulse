@@ -14,7 +14,6 @@ export interface ConversationSummary {
   messageCount: number;
   preview: string;
   mode: "text" | "voice";
-  gender: "m" | "k" | null;
 }
 
 export interface MessageRecord {
@@ -39,11 +38,10 @@ interface ConversationRow {
   liczba_wiadomosci: number;
   podglad: string;
   tryb: "tekst" | "glos";
-  plec: "m" | "k" | null;
 }
 
 const ISO = `"YYYY-MM-DD"T"HH24:MI:SS.MS"Z"`;
-const CONVERSATION_COLUMNS = `r.id, r.tytul, r.przypieta, r.zarchiwizowana, r.liczba_wiadomosci, r.podglad, r.tryb, r.plec,
+const CONVERSATION_COLUMNS = `r.id, r.tytul, r.przypieta, r.zarchiwizowana, r.liczba_wiadomosci, r.podglad, r.tryb,
   to_char(r.utworzono at time zone 'UTC', '${ISO}') as utworzono,
   to_char(r.zmieniono at time zone 'UTC', '${ISO}') as zmieniono`;
 
@@ -58,24 +56,22 @@ function toSummary(row: ConversationRow): ConversationSummary {
     messageCount: row.liczba_wiadomosci,
     preview: row.podglad,
     mode: row.tryb === "glos" ? "voice" : "text",
-    gender: row.plec,
   };
 }
 
 export interface CreateConversationInput {
   title?: string | undefined;
   mode?: "text" | "voice" | undefined;
-  gender?: "m" | "k" | null | undefined;
 }
 
 export async function createConversation(accountId: string, input: CreateConversationInput = {}): Promise<ConversationSummary> {
   const result = await zapytaj<ConversationRow>(
-    `insert into rozmowy (id, konto_id, tytul, tryb, plec)
-     values ($1, $2, $3, $4, $5)
-     returning id, tytul, przypieta, zarchiwizowana, liczba_wiadomosci, podglad, tryb, plec,
+    `insert into rozmowy (id, konto_id, tytul, tryb)
+     values ($1, $2, $3, $4)
+     returning id, tytul, przypieta, zarchiwizowana, liczba_wiadomosci, podglad, tryb,
        to_char(utworzono at time zone 'UTC', '${ISO}') as utworzono,
        to_char(zmieniono at time zone 'UTC', '${ISO}') as zmieniono`,
-    [randomUUID(), accountId, cleanTitle(input.title), input.mode === "voice" ? "glos" : "tekst", input.gender ?? null],
+    [randomUUID(), accountId, cleanTitle(input.title), input.mode === "voice" ? "glos" : "tekst"],
   );
   return toSummary(result.rows[0]!);
 }

@@ -1,4 +1,4 @@
-// Kontrakt komunikatów Nexus Ziko — jedno źródło prawdy typów klient↔serwer (WebSocket) oraz API.
+// Kontrakt komunikatów Nexus Pulse — jedno źródło prawdy typów klient↔serwer (WebSocket) oraz API.
 // Zmiana typu danych, komunikatu albo kodu błędu zaczyna się tutaj; klient i serwer importują z tego pakietu.
 
 /**
@@ -7,29 +7,15 @@
  * komunikatem `glos.odtworzono` (stan „mowa” trwa do końca odtwarzania, nie do wysłania ostatniego fragmentu).
  * 1.2.0: `sesja.start` przyjmuje `conversationId` (wznowienie zapisanej rozmowy) i `settings` (ustawienia rozmowy);
  * serwer wysyła `conversation.saved`, gdy rozmowa zalogowanego użytkownika została zapisana na koncie.
+ * 2.0.0: usunięte `plec`, `sesja.plec`, `emocja`, `glos.timepoints` i tekst w `glos.fragment` (zakres: wyłącznie głos).
  */
-export const CONTRACT_VERSION = "1.2.0" as const;
+export const CONTRACT_VERSION = "2.0.0" as const;
 
 /** Tryby rozmowy. */
 export type TrybRozmowy = "glos" | "tekst";
 
-/** Stan asystenta — steruje też sygnaturą świetlną twarzy 3D. */
+/** Stan asystenta — steruje animacją wizualizatora głosu. */
 export type StanAsystenta = "bezczynny" | "nasluch" | "myslenie" | "mowa";
-
-/** Płeć asystenta: twarz, głos i formy gramatyczne odpowiedzi (m = męska, k = żeńska). */
-export type PlecAsystenta = "m" | "k";
-
-/** Nastrój rozmowy — steruje mimiką, gestami i kolorem oczu twarzy (alarm = czerwone oczy). */
-export type Nastroj = "neutralny" | "radosc" | "zaskoczenie" | "namysl" | "powaga" | "alarm" | "smutek";
-
-/** Komunikat o nastroju: reakcja na wypowiedź użytkownika albo ton odpowiedzi asystenta. */
-export interface Emocja {
-  nastroj: Nastroj;
-  /** siła 0..1 */
-  intensywnosc: number;
-  /** skąd: reakcja na pytanie użytkownika albo ton odpowiedzi */
-  zrodlo: "uzytkownik" | "asystent";
-}
 
 /** Ustawienia rozmowy przekazywane przy starcie sesji (z ustawień konta albo wartości domyślne klienta). */
 export interface UstawieniaRozmowy {
@@ -62,9 +48,8 @@ export interface Koperta<T extends string, D> {
 export type KomunikatKlienta =
   | Koperta<
       "sesja.start",
-      { tryb: TrybRozmowy; jezyk: string; plec?: PlecAsystenta; wznowienieId?: string; conversationId?: string; settings?: UstawieniaRozmowy }
+      { tryb: TrybRozmowy; jezyk: string; wznowienieId?: string; conversationId?: string; settings?: UstawieniaRozmowy }
     >
-  | Koperta<"sesja.plec", { plec: PlecAsystenta }> // zmiana płci asystenta w trakcie sesji (głos, formy)
   | Koperta<"glos.fragment", { audio: string; ostatni: boolean }> // audio: base64 PCM/Opus
   | Koperta<"glos.koniec", Record<string, never>>
   | Koperta<"tekst.wiadomosc", { tresc: string }>
@@ -73,13 +58,11 @@ export type KomunikatKlienta =
   | Koperta<"glos.odtworzono", Record<string, never>>
   | Koperta<"sesja.ack", { seq: number }>;
 
-/** Fragment mowy asystenta (TTS): jedno zdanie audio i jego tekst (wizemy ust liczone po stronie klienta). */
+/** Fragment mowy asystenta (TTS): jedno zdanie audio. */
 export interface FragmentGlosu {
   /** audio base64 (OGG/Opus) */
   audio: string;
   probkowanie: number;
-  /** tekst zdania wypowiedzianego w tym fragmencie (lip-sync z tekstu; czas = długość audio) */
-  tekst?: string;
 }
 
 // --- Serwer → klient ---
@@ -97,18 +80,8 @@ export type KomunikatSerwera =
   | Koperta<"odpowiedz.fragment", { tekst: string }> // strumień tokenów modelu
   | Koperta<"odpowiedz.koniec", { zrodla?: ZrodloInternetowe[] }>
   | Koperta<"glos.fragment", FragmentGlosu> // TTS na żywo, zdanie po zdaniu
-  | Koperta<"glos.timepoints", { visemes: Viseme[] }> // synchronizacja ust
-  | Koperta<"emocja", Emocja> // nastrój do mimiki i koloru oczu
   | Koperta<"conversation.saved", { conversationId: string }> // rozmowa zapisana na koncie użytkownika
   | Koperta<"blad", BladKomunikat>;
-
-/** Znacznik czasu wizemy do synchronizacji ust twarzy 3D. */
-export interface Viseme {
-  /** symbol wizemy (np. AA, E, I, O, U, MBP, FV, L, WQ, sil) */
-  symbol: string;
-  /** czas rozpoczęcia w sekundach od początku wypowiedzi */
-  czas: number;
-}
 
 // --- Błędy ---
 

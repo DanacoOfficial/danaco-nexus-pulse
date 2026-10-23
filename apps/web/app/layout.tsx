@@ -11,10 +11,10 @@ const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--nexus-fo
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--nexus-font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Nexus Ziko — Nexus, powiedz mi…",
-  description: "Twoja AI, która ma twarz i głos. Pytaj o co chcesz.",
+  title: "Nexus Pulse — Twój głos. Żywa odpowiedź.",
+  description: "Rozmawiaj głosem z AI. Animacja reaguje na każde słowo.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Nexus Ziko" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Nexus Pulse" },
   icons: {
     icon: [
       { url: "/ikony/favicon.svg", type: "image/svg+xml" },

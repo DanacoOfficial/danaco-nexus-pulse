@@ -1,8 +1,7 @@
 #!/bin/bash
 # deploy/steps/build ŹRÓDŁO WYJŚCIE — budowa wydania projektu danaco-nexus-ziko.
 # ŹRÓDŁO: drzewo commita (git archive); WYJŚCIE: pusty katalog wydania. Do wydania trafia tylko to, co potrzebne
-# do uruchomienia oraz deploy/. Budowa nie pisze poza WYJŚCIE i $TMPDIR; ciężkie zasoby 3D wchodzą jako artefakt
-# z build/ projektu (nie z repozytorium). Krok działa z konta wywołującego (SUDO_USER), nie jako root.
+# do uruchomienia oraz deploy/. Budowa nie pisze poza WYJŚCIE i $TMPDIR. Krok działa z konta wywołującego (SUDO_USER), nie jako root.
 set -euo pipefail
 ZRODLO=$1 WYJSCIE=$2
 
@@ -11,24 +10,6 @@ ZRODLO=$1 WYJSCIE=$2
 command -v pnpm >/dev/null || { echo "build: brak pnpm w PATH" >&2; exit 1; }
 # Pamięć podręczna narzędzi (Turbo, pnpm) w katalogu źródła: pod sudo dziedziczone XDG_CACHE_HOME wskazuje konto root.
 export XDG_CACHE_HOME="$ZRODLO/.cache" TURBO_CACHE_DIR="$ZRODLO/.turbo" TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1
-
-# Tryb twarzy produktu: portret 2,5D (fotorealistyczny obraz z mapą głębi i przepływem światła); zmienna nadpisuje.
-export NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE="${NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE:-portret}"
-
-# Adres modelu twarzy wpinany w budowę web tylko wtedy, gdy artefakt build/face-3d projektu istnieje.
-if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/glowa.glb" ]; then
-  export NEXUS_ZIKO_FACE_MODEL_URL="${NEXUS_ZIKO_FACE_MODEL_URL:-/face/glowa.glb}"
-fi
-if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/glowa-k.glb" ]; then
-  export NEXUS_ZIKO_FACE_MODEL_URL_F="${NEXUS_ZIKO_FACE_MODEL_URL_F:-/face/glowa-k.glb}"
-fi
-# Głowy ARKit (TalkingHead, tryb NEXUS_ZIKO_FACE_MODE=arkit — domyślny): Ona i On, gdy artefakty istnieją.
-if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/ona-arkit.glb" ]; then
-  export NEXUS_ZIKO_FACE_ARKIT_URL_F="${NEXUS_ZIKO_FACE_ARKIT_URL_F:-/face/ona-arkit.glb}"
-fi
-if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/on-arkit.glb" ]; then
-  export NEXUS_ZIKO_FACE_ARKIT_URL="${NEXUS_ZIKO_FACE_ARKIT_URL:-/face/on-arkit.glb}"
-fi
 
 # Budowa aplikacji i usług w katalogu źródła (zależności nie trafiają do wydania).
 ( cd "$ZRODLO" && corepack enable >/dev/null 2>&1 || true
@@ -55,12 +36,6 @@ for u in api accounts; do
     [ -f "$WYJSCIE/services/$u/dist/server.js" ] || { echo "build: brak dist/server.js usługi $u po pnpm deploy" >&2; exit 1; }
   fi
 done
-
-# Zasób twarzy 3D dołączany z artefaktu budowy projektu (build/face-3d), gdy istnieje.
-if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -d "$DANACO_PROJECT_DIR/build/face-3d/dist" ]; then
-  mkdir -p "$WEB_APP/public/face"
-  cp -a "$DANACO_PROJECT_DIR/build/face-3d/dist/." "$WEB_APP/public/face/"
-fi
 
 # Migracje baz i kontrakty potrzebne w czasie uruchomienia.
 for katalog in databases contracts deploy tools; do

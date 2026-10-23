@@ -1,7 +1,7 @@
 # packages/voice (@nexus-ziko/voice) — klient audio
 
 ## Cel
-Nagrywanie mikrofonu, VAD, strumieniowanie do backendu, analiza wizemów do synchronizacji ust, odtwarzanie strumienia TTS.
+Nagrywanie mikrofonu, VAD, strumieniowanie do backendu, analiza poziomu i widma głosu dla wizualizatora, odtwarzanie strumienia TTS.
 
 ## Kto korzysta
 Aplikacja `apps/web`.

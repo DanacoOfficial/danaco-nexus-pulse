@@ -41,7 +41,7 @@ describe("sesja: stan mowy do końca odtwarzania", () => {
     vi.useRealTimers();
   });
 
-  it("glos.fragment niesie tekst zdania, a „mowa” trwa do glos.odtworzono", async () => {
+  it("glos.fragment niesie dźwięk, a „mowa” trwa do glos.odtworzono", async () => {
     const { gniazdo, wyslane } = atrapaGniazda();
     const sesja = new NexusSesja(gniazdo as never);
     sesja.rozpocznij();
@@ -50,7 +50,7 @@ describe("sesja: stan mowy do końca odtwarzania", () => {
     await vi.waitFor(() => expect(wyslane.some((m) => m.typ === "odpowiedz.koniec")).toBe(true));
     const glosy = wyslane.filter((m) => m.typ === "glos.fragment");
     expect(glosy.length).toBeGreaterThan(0);
-    for (const g of glosy) expect(g.typ === "glos.fragment" && g.dane.tekst && g.dane.tekst.length > 0).toBe(true);
+    for (const g of glosy) expect(g.typ === "glos.fragment" && g.dane.audio.length > 0).toBe(true);
     expect(stany(wyslane).at(-1)).toBe("mowa");
 
     await sesja.obsluz(koperta("glos.odtworzono", {}));

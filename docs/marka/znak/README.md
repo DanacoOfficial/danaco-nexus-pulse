@@ -1,8 +1,8 @@
-# docs/marka/znak — generator pakietu znaku Nexus Ziko
+# docs/marka/znak — generator pakietu znaku Nexus Pulse
 
 ## Cel
-Jedno źródło prawdy geometrii znaku „Spojrzenie" (litera „z" wokół punktu „Twoja AI", kafel-superelipsa, gradient
-Grafit-cyjan, logotyp Figtree, hasło „Nexus, powiedz mi…"). Poprawka trafia do generatora, nie do plików
+Jedno źródło prawdy geometrii znaku „Puls głosu” (kropka nagrywania w pierścieniu 32 zaokrąglonych słupków o obwiedni fali mowy, kafel,
+gradient bursztyn–czerwień–iris, logotyp Figtree, hasło „Twój głos. Żywa odpowiedź.”). Poprawka trafia do generatora, nie do plików
 wynikowych; pakiet odtwarza się jednym poleceniem z korzenia repozytorium: `python3 docs/marka/znak/generuj.py`
 (wymaga `resvg` i kroju Figtree w fontconfig).
 

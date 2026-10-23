@@ -47,7 +47,6 @@ export const funkcje = {
   konta: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_ACCOUNTS", true),
   pamiec: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_MEMORY", false),
   pwaAutoupdate: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_PWA_AUTOUPDATE", true),
-  twarz3d: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_FACE_3D", true),
   animacjaWejscia: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_INTRO_ANIMATION", true),
 };
 

@@ -2,14 +2,12 @@
 
 export type Theme = "dark" | "light" | "system";
 export type Language = "pl" | "en";
-export type AssistantGender = "m" | "k";
 export type SpeechRate = "slow" | "normal" | "fast";
 export type ConversationMode = "voice" | "text";
 
 export interface UserSettings {
   language: Language;
   theme: Theme;
-  assistantGender: AssistantGender;
   speechRate: SpeechRate;
   defaultMode: ConversationMode;
   webSearch: boolean;
@@ -33,7 +31,6 @@ export interface UserSettings {
 export const DEFAULT_SETTINGS: UserSettings = {
   language: "pl",
   theme: "dark",
-  assistantGender: "m",
   speechRate: "normal",
   defaultMode: "voice",
   webSearch: true,
@@ -53,7 +50,6 @@ export const DEFAULT_SETTINGS: UserSettings = {
 
 const THEMES: readonly Theme[] = ["dark", "light", "system"];
 const LANGUAGES: readonly Language[] = ["pl", "en"];
-const GENDERS: readonly AssistantGender[] = ["m", "k"];
 const RATES: readonly SpeechRate[] = ["slow", "normal", "fast"];
 const MODES: readonly ConversationMode[] = ["voice", "text"];
 
@@ -93,7 +89,6 @@ export function normalizeSettings(input: unknown, base: UserSettings = DEFAULT_S
   const result: UserSettings = { ...base };
   result.language = pick(source.language, LANGUAGES, base.language);
   result.theme = pick(source.theme, THEMES, base.theme);
-  result.assistantGender = pick(source.assistantGender, GENDERS, base.assistantGender);
   result.speechRate = pick(source.speechRate, RATES, base.speechRate);
   result.defaultMode = pick(source.defaultMode, MODES, base.defaultMode);
   for (const key of BOOLEAN_KEYS) {

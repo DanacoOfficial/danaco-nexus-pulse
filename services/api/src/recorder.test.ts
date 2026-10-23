@@ -24,7 +24,7 @@ describe("ConversationRecorder", () => {
     const { fetchImpl, calls } = createFetch({});
     const recorder = new ConversationRecorder({ cookie: undefined, fetchImpl, baseUrl: "http://accounts" });
     expect(recorder.active).toBe(false);
-    expect(await recorder.ensure("text", "m")).toBeNull();
+    expect(await recorder.ensure("text")).toBeNull();
     expect(await recorder.record("user", "hej")).toBe(false);
     expect(calls).toHaveLength(0);
   });
@@ -35,7 +35,7 @@ describe("ConversationRecorder", () => {
       [`POST /api/auth/conversations/${CONVERSATION}/messages`]: { status: 201, json: { message: {} } },
     });
     const recorder = new ConversationRecorder({ cookie: "nexus_ziko_sesja=abc", fetchImpl, baseUrl: "http://accounts/" });
-    const [first, second] = await Promise.all([recorder.ensure("voice", "k"), recorder.ensure("voice", "k")]);
+    const [first, second] = await Promise.all([recorder.ensure("voice"), recorder.ensure("voice")]);
     expect(first).toBe(CONVERSATION);
     expect(second).toBe(CONVERSATION);
     expect(calls.filter((c) => c.method === "POST" && c.url.endsWith("/api/auth/conversations"))).toHaveLength(1);
@@ -43,13 +43,13 @@ describe("ConversationRecorder", () => {
     const messageCall = calls.find((c) => c.url.endsWith("/messages"));
     expect(messageCall?.headers.cookie).toBe("nexus_ziko_sesja=abc");
     expect(messageCall?.body).toMatchObject({ role: "user", text: "Cześć" });
-    expect(calls[0]?.body).toEqual({ mode: "voice", gender: "k" });
+    expect(calls[0]?.body).toEqual({ mode: "voice" });
   });
 
   it("does not record empty text or when disabled", async () => {
     const { fetchImpl, calls } = createFetch({ "POST /api/auth/conversations": { status: 201, json: { conversation: { id: CONVERSATION } } } });
     const recorder = new ConversationRecorder({ cookie: "c=1", fetchImpl });
-    await recorder.ensure("text", "m");
+    await recorder.ensure("text");
     expect(await recorder.record("assistant", "   ")).toBe(false);
     recorder.setEnabled(false);
     expect(recorder.active).toBe(false);
@@ -62,7 +62,7 @@ describe("ConversationRecorder", () => {
       throw new Error("offline");
     }) as unknown as typeof fetch;
     const recorder = new ConversationRecorder({ cookie: "c=1", fetchImpl });
-    expect(await recorder.ensure("text", "m")).toBeNull();
+    expect(await recorder.ensure("text")).toBeNull();
     expect(await recorder.resume(CONVERSATION)).toBeNull();
   });
 

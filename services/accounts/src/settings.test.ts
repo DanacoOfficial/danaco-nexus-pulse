@@ -9,17 +9,16 @@ describe("normalizeSettings", () => {
   });
 
   it("rejects values outside allowed enumerations", () => {
-    const result = normalizeSettings({ theme: "neon", language: "de", assistantGender: "x", speechRate: "warp", defaultMode: "dream" });
+    const result = normalizeSettings({ theme: "neon", language: "de", speechRate: "warp", defaultMode: "dream" });
     expect(result.theme).toBe(DEFAULT_SETTINGS.theme);
     expect(result.language).toBe(DEFAULT_SETTINGS.language);
-    expect(result.assistantGender).toBe(DEFAULT_SETTINGS.assistantGender);
     expect(result.speechRate).toBe(DEFAULT_SETTINGS.speechRate);
     expect(result.defaultMode).toBe(DEFAULT_SETTINGS.defaultMode);
   });
 
   it("accepts valid values", () => {
-    const result = normalizeSettings({ theme: "light", language: "en", assistantGender: "k", speechRate: "fast", defaultMode: "text", webSearch: false });
-    expect(result).toMatchObject({ theme: "light", language: "en", assistantGender: "k", speechRate: "fast", defaultMode: "text", webSearch: false });
+    const result = normalizeSettings({ theme: "light", language: "en", speechRate: "fast", defaultMode: "text", webSearch: false });
+    expect(result).toMatchObject({ theme: "light", language: "en", speechRate: "fast", defaultMode: "text", webSearch: false });
   });
 
   it("ignores non-boolean values for toggles", () => {

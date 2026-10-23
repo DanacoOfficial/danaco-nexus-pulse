@@ -6,7 +6,6 @@ import type {
   KodBledu,
   KomunikatKlienta,
   KomunikatSerwera,
-  PlecAsystenta,
   StanAsystenta,
   UstawieniaRozmowy,
   ZrodloInternetowe,
@@ -17,7 +16,6 @@ import { strumienOdpowiedzi, type Wiadomosc } from "./providers/model.js";
 import { rozpoznaj } from "./providers/stt.js";
 import { syntezuj, naJednostkiMowy } from "./providers/tts.js";
 import { szukajWSieci } from "./providers/search.js";
-import { rozpoznajNastroj } from "./providers/nastroj.js";
 import { ConversationRecorder } from "./recorder.js";
 
 const CUE_WYSZUKIWANIA =
@@ -32,7 +30,6 @@ export class NexusSesja {
   private readonly id = randomUUID();
   private seq = 0;
   private stan: StanAsystenta = "bezczynny";
-  private plec: PlecAsystenta = config.google.tts.domyslnaPlec;
   private readonly historia: Wiadomosc[] = [{ rola: "system", tresc: config.model.systemPrompt() }];
   private fragmentyAudio: string[] = [];
   // Klient wysyła surowe PCM 16-bit mono (LINEAR16) w kawałkach; częstotliwość z NEXUS_ZIKO_STT_SAMPLE_RATE.
@@ -65,7 +62,6 @@ export class NexusSesja {
         this.historia.length = 1;
         this.mode = komunikat.dane.tryb === "glos" ? "voice" : "text";
         this.applySettings(komunikat.dane.settings);
-        this.ustawPlec(komunikat.dane.plec ?? config.google.tts.domyslnaPlec);
         if (!komunikat.dane.conversationId) {
           this.recorder.reset();
           this.savedAnnounced = false;
@@ -73,9 +69,6 @@ export class NexusSesja {
         }
         await this.resumeConversation(komunikat.dane.conversationId);
         this.ustawStan("bezczynny");
-        return;
-      case "sesja.plec":
-        this.ustawPlec(komunikat.dane.plec);
         return;
       case "glos.fragment":
         this.ustawStan("nasluch");
@@ -100,20 +93,15 @@ export class NexusSesja {
     this.przerwij();
   }
 
-  /** Płeć asystenta: głos TTS i prompt systemowy (formy gramatyczne); historia rozmowy zostaje. */
-  private ustawPlec(plec: PlecAsystenta): void {
-    this.plec = plec;
-    this.historia[0] = { rola: "system", tresc: this.systemPrompt() };
-  }
-
-  /** Prompt systemowy dla bieżącej płci z dołączoną własną instrukcją użytkownika (jeśli jest). */
+  /** Prompt systemowy z dołączoną własną instrukcją użytkownika (jeśli jest). */
   private systemPrompt(): string {
-    const base = this.plec === "k" ? config.model.systemPromptK() : config.model.systemPrompt();
+    const base = config.model.systemPrompt();
     return this.customInstruction ? `${base}\n\nWłasna instrukcja użytkownika (stosuj, o ile nie narusza zasad bezpieczeństwa):\n${this.customInstruction}` : base;
   }
 
   private applySettings(settings: UstawieniaRozmowy | undefined): void {
     this.customInstruction = typeof settings?.customInstruction === "string" ? settings.customInstruction.trim().slice(0, 600) : "";
+    this.historia[0] = { rola: "system", tresc: this.systemPrompt() };
     this.searchAllowed = settings?.webSearch !== false;
     this.recorder.setEnabled(settings?.saveHistory !== false);
   }
@@ -131,7 +119,7 @@ export class NexusSesja {
 
   /** Zapis wiadomości na koncie (jeśli użytkownik jest zalogowany i zapis jest włączony); pierwsza wiadomość tworzy rozmowę. */
   private async persist(role: "user" | "assistant", text: string, sources?: ZrodloInternetowe[]): Promise<void> {
-    const id = await this.recorder.ensure(this.mode, this.plec);
+    const id = await this.recorder.ensure(this.mode);
     if (!id) return;
     if (!this.savedAnnounced) {
       this.savedAnnounced = true;
@@ -176,8 +164,6 @@ export class NexusSesja {
     this.historia.push({ rola: "uzytkownik", tresc });
     void this.persist("user", tresc);
     const sygnal = this.sygnalNowejTury();
-    // reakcja twarzy na to, co powiedział użytkownik (zanim przyjdzie odpowiedź)
-    this.wyslij("emocja", rozpoznajNastroj(tresc, "uzytkownik"));
 
     try {
       let zrodla: ZrodloInternetowe[] = [];
@@ -198,7 +184,6 @@ export class NexusSesja {
       this.ustawStan("myslenie");
       let pelna = "";
       let buforZdania = "";
-      let tonWyslany = false;
       let pierwszeWyslane = false;
       let blokMowy = "";
       for await (const fragment of strumienOdpowiedzi(this.historia, sygnal)) {
@@ -211,13 +196,6 @@ export class NexusSesja {
         if (zdania.length > 1) {
           const gotowe = zdania.slice(0, -1);
           buforZdania = zdania[zdania.length - 1] ?? "";
-          if (!tonWyslany) {
-            // ton odpowiedzi z pierwszych zdań — twarz zmienia wyraz, zanim skończy mówić; neutralny ton nie
-            // kasuje reakcji na pytanie użytkownika (klient wygasza nastrój sam)
-            const ton = rozpoznajNastroj(gotowe.join(" "), "asystent");
-            if (ton.intensywnosc > 0) this.wyslij("emocja", ton);
-            tonWyslany = true;
-          }
           for (const zdanie of gotowe) {
             if (!pierwszeWyslane) {
               this.mow(zdanie, sygnal);
@@ -231,10 +209,6 @@ export class NexusSesja {
             }
           }
         }
-      }
-      if (!tonWyslany) {
-        const ton = rozpoznajNastroj(pelna, "asystent");
-        if (ton.intensywnosc > 0) this.wyslij("emocja", ton);
       }
       const reszta = [blokMowy, buforZdania.trim()].filter(Boolean).join(" ");
       if (reszta) this.mow(reszta, sygnal);
@@ -285,7 +259,7 @@ export class NexusSesja {
   /** Zleca syntezę zdania od razu (bez czekania na poprzednie), a fragmenty audio wysyła w kolejności zdań. */
   private mow(tekst: string, sygnal: AbortSignal): void {
     if (sygnal.aborted || !config.funkcje.glos) return;
-    const synteza = syntezuj(tekst, sygnal, this.plec === "k" ? config.google.tts.glosK : config.google.tts.glos).catch(
+    const synteza = syntezuj(tekst, sygnal, config.google.tts.glos).catch(
       () => null, // brak głosu nie przerywa rozmowy — tekst i tak dociera do klienta
     );
     this.kolejkaMowy = this.kolejkaMowy.then(async () => {
@@ -293,8 +267,7 @@ export class NexusSesja {
       if (sygnal.aborted || !fragment) return;
       this.ustawStan("mowa");
       this.znakiMowyWTurze += fragment.tekst.length;
-      // tekst zdania razem z dźwiękiem: klient liczy z niego wizemy ust, a czas bierze z długości audio
-      this.wyslij("glos.fragment", { audio: fragment.audioBase64, probkowanie: fragment.probkowanie, tekst: fragment.tekst });
+      this.wyslij("glos.fragment", { audio: fragment.audioBase64, probkowanie: fragment.probkowanie });
     });
   }
 

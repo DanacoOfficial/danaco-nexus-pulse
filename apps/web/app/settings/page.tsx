@@ -74,17 +74,6 @@ export default function SettingsPage(): React.JSX.Element {
                 ]}
               />
             </Row>
-            <Row title={t("settings.assistantGender")}>
-              <Segmented
-                label={t("settings.assistantGender")}
-                value={settings.assistantGender}
-                onChange={(value) => void updateSettings({ assistantGender: value })}
-                options={[
-                  { value: "m", label: t("settings.assistantGender.m") },
-                  { value: "k", label: t("settings.assistantGender.k") },
-                ]}
-              />
-            </Row>
             <Switch checked={settings.keyboardShortcuts} onChange={(value) => void updateSettings({ keyboardShortcuts: value })} label={t("settings.keyboardShortcuts")} />
           </Card>
         </TabPanel>

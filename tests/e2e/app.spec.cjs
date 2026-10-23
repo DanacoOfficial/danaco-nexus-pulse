@@ -1,4 +1,4 @@
-// Testy e2e funkcji aplikacji Nexus Ziko: konto (rejestracja, siła hasła, wylogowanie), ustawienia, historia rozmów,
+// Testy e2e funkcji aplikacji Nexus Pulse: konto (rejestracja, siła hasła, wylogowanie), ustawienia, historia rozmów,
 // eksport, strony informacyjne, dostęp administratora. Dane testowe: konto z unikalnym adresem e-mail na uruchomienie.
 const { test, expect } = require("@playwright/test");
 
@@ -22,7 +22,7 @@ test.describe("strony informacyjne", () => {
       ["/help", "Pomoc"],
       ["/privacy", "Polityka prywatności"],
       ["/terms", "Regulamin"],
-      ["/about", "O Nexus Ziko"],
+      ["/about", "O Nexus Pulse"],
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
@@ -112,7 +112,7 @@ test.describe("konto i historia", () => {
     const field = page.getByLabel("Wiadomość tekstowa");
     await field.fill("Odpowiedz jednym krótkim zdaniem: jaki jest pierwszy miesiąc roku?");
     await field.press("Enter");
-    await expect(page.locator(".nexus-bania")).toHaveCount(2, { timeout: 60_000 });
+    await expect(page.locator(".pulse-bubble")).toHaveCount(2, { timeout: 60_000 });
     await expect(page.getByText("Rozmowa zapisana")).toBeVisible({ timeout: 20_000 });
 
     await page.goto("/conversations");

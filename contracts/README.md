@@ -6,7 +6,7 @@ i tekstowy), wizemy do synchronizacji ust, kody błędów i typy API. Zmiana typ
 się tutaj; aplikacja i usługi importują z tego pakietu.
 
 ## Kto korzysta
-`apps/web`, `services/api`, `services/accounts`, pakiety `voice` i `face`.
+`apps/web`, `services/api`, `services/accounts`, pakiety `voice` i `viz`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

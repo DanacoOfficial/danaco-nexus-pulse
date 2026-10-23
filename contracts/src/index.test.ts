@@ -7,24 +7,21 @@ describe("kontrakt", () => {
     expect(CONTRACT_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  it("wersja 1.1 jest zgodna wstecz z 1.0 (ten sam major)", () => {
-    const [major, minor] = CONTRACT_VERSION.split(".").map(Number);
-    expect(major).toBe(1);
-    expect(minor).toBeGreaterThanOrEqual(1);
+  it("wersja major to 2 (zakres wyłącznie głosowy)", () => {
+    const [major] = CONTRACT_VERSION.split(".").map(Number);
+    expect(major).toBe(2);
   });
 
-  it("glos.fragment serwera niesie tekst zdania do synchronizacji ust", () => {
+  it("glos.fragment serwera niesie samo audio zdania", () => {
     const m: KomunikatSerwera = {
       typ: "glos.fragment",
       id: "a",
       seq: 1,
       ts: 0,
-      dane: { audio: "T2dnUw==", probkowanie: 24000, tekst: "Dzień dobry." },
+      dane: { audio: "T2dnUw==", probkowanie: 24000 },
     };
-    expect(m.typ === "glos.fragment" && m.dane.tekst).toBe("Dzień dobry.");
+    expect(m.typ === "glos.fragment" && m.dane.audio).toBe("T2dnUw==");
     expectTypeOf<Extract<KomunikatSerwera, { typ: "glos.fragment" }>["dane"]>().toEqualTypeOf<FragmentGlosu>();
-    // tekst opcjonalny: serwer w wersji 1.0 wysyłał sam dźwięk
-    expectTypeOf<{ audio: string; probkowanie: number }>().toMatchTypeOf<FragmentGlosu>();
   });
 
   it("klient zgłasza koniec odtwarzania mowy komunikatem glos.odtworzono", () => {

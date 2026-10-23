@@ -1,4 +1,5 @@
-/* Nexus Ziko — system interfejsu aplikacji (strony poza ekranem rozmowy): powłoka, karty, formularze, tabele, okna, motywy. */
+/* Nexus Pulse — system interfejsu aplikacji (strony poza ekranem rozmowy): powłoka, karty, formularze, tabele, okna, motywy.
+   Akcent: czerwień nagrywania → fiolet rodziny (gradient --nz-fill); wypełnienia z białym tekstem zawsze na --nz-fill. */
 :root {
   --nz-bg: #0d0f17;
   --nz-surface: #151824;
@@ -6,17 +7,19 @@
   --nz-line: #2a2e3d;
   --nz-text: #f4f6fc;
   --nz-muted: #a3a8b8;
-  --nz-accent: #7fefff;
-  --nz-accent-strong: #3fb6c9;
-  --nz-on-accent: #04141a;
-  --nz-iris: #8d74ff;
+  --nz-accent: #aa9cff;
+  --nz-accent-strong: #7b5cff;
+  --nz-on-accent: #ffffff;
+  --nz-fill: linear-gradient(135deg, #e11d48 0%, #6d4aff 100%);
+  --nz-rec: #ff3d5a;
+  --nz-iris: #7b5cff;
   --nz-ok: #44c384;
   --nz-warn: #df9728;
   --nz-danger: #ff7a90;
   --nz-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-  --nz-radius: 14px;
+  --nz-radius: 18px;
   --nz-font: var(--nexus-font-sans, "Figtree", system-ui, sans-serif);
-  --nz-focus: 0 0 0 3px rgba(127, 239, 255, 0.45);
+  --nz-focus: 0 0 0 3px rgba(170, 156, 255, 0.55);
 }
 
 :root[data-theme="light"] {
@@ -26,15 +29,15 @@
   --nz-line: #d8dde9;
   --nz-text: #12151f;
   --nz-muted: #565d70;
-  --nz-accent: #0b7d92;
-  --nz-accent-strong: #0a6577;
+  --nz-accent: #5a3fe0;
+  --nz-accent-strong: #5a3fe0;
   --nz-on-accent: #ffffff;
   --nz-iris: #5a3fe0;
   --nz-ok: #1c8a58;
   --nz-warn: #a86a00;
   --nz-danger: #c4243f;
   --nz-shadow: 0 12px 32px rgba(20, 30, 60, 0.12);
-  --nz-focus: 0 0 0 3px rgba(11, 125, 146, 0.4);
+  --nz-focus: 0 0 0 3px rgba(90, 63, 224, 0.4);
 }
 
 :root[data-high-contrast="true"] {
@@ -72,7 +75,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(1200px 500px at 70% -10%, color-mix(in srgb, var(--nz-accent) 9%, transparent), transparent 60%), var(--nz-bg);
+  background: radial-gradient(900px 420px at 12% -8%, rgba(225, 29, 72, 0.10), transparent 62%), radial-gradient(1000px 460px at 88% -10%, rgba(123, 92, 255, 0.13), transparent 62%), var(--nz-bg);
   color: var(--nz-text);
   font-family: var(--nz-font);
   position: relative;
@@ -88,7 +91,7 @@
   position: absolute;
   left: 12px;
   top: -60px;
-  background: var(--nz-accent);
+  background: var(--nz-fill);
   color: var(--nz-on-accent) !important;
   padding: 10px 16px;
   border-radius: 10px;
@@ -238,8 +241,9 @@
 }
 
 .nz-card {
-  background: var(--nz-surface);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nz-surface) 94%, white), var(--nz-surface));
   border: 1px solid var(--nz-line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -26px rgba(0, 0, 0, 0.7);
   border-radius: var(--nz-radius);
   padding: clamp(16px, 2.6vw, 26px);
   margin-bottom: 18px;
@@ -300,13 +304,14 @@
 }
 
 .nz-button[data-variant="primary"] {
-  background: var(--nz-accent);
+  background: var(--nz-fill);
   color: var(--nz-on-accent) !important;
   border-color: transparent;
+  box-shadow: 0 8px 24px -10px rgba(225, 29, 72, 0.7);
 }
 
 .nz-button[data-variant="primary"]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--nz-accent) 88%, white);
+  filter: brightness(1.12);
 }
 
 .nz-button[data-variant="danger"] {
@@ -490,7 +495,7 @@
 }
 
 .nz-segmented button[data-active="true"] {
-  background: var(--nz-accent);
+  background: var(--nz-fill);
   color: var(--nz-on-accent);
 }
 
@@ -601,7 +606,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--nz-accent);
+  background: var(--nz-rec);
   flex: none;
 }
 
@@ -1381,93 +1386,40 @@
   }
 }
 
-.nexus-ikona-przycisk {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(10, 14, 22, 0.55);
-  color: var(--nexus-ice, #f9fafe);
-  font: 600 1.2rem/1 var(--nexus-font-sans, system-ui);
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-}
-
-.nexus-ikona-przycisk:hover {
-  border-color: var(--nexus-lod, #7fefff);
-}
-
-.nexus-uzytkownik {
+.pulse-user {
   display: inline-flex;
   --nz-surface: #151824;
   --nz-surface-2: #1b1f2e;
   --nz-line: #2a2e3d;
   --nz-text: #f4f6fc;
   --nz-muted: #a3a8b8;
-  --nz-accent: #7fefff;
-  --nz-accent-strong: #3fb6c9;
-  --nz-on-accent: #04141a;
   --nz-danger: #ff7a90;
   --nz-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   color: var(--nz-text);
   font-family: var(--nexus-font-sans, system-ui);
 }
 
-.nexus-uzytkownik a {
+.pulse-user a {
   color: inherit;
   text-decoration: none;
 }
 
-.nexus-uzytkownik .nz-menu-trigger {
+.pulse-user .nz-menu-trigger {
   color: #f9fafe;
+  background: rgba(20, 20, 34, 0.55);
+  backdrop-filter: blur(14px);
 }
 
-.nexus-status-zapisu {
-  min-height: 22px;
-  text-align: center;
-  font-size: 0.82rem;
-  color: var(--nexus-mist, #9a9ea9);
-  pointer-events: none;
-}
-
-.nexus-status-zapisu a {
-  pointer-events: auto;
-  color: var(--nexus-lod, #7fefff);
+.pulse-save a {
+  color: var(--nz-accent);
   text-decoration: underline;
 }
 
-.nexus-status-zapisu[data-stan="saved"] {
+.pulse-save[data-state="saved"] {
   color: var(--nexus-ok, #44c384);
 }
 
-.nexus-oceny {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-  justify-content: flex-end;
-}
-
-.nexus-oceny button {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: transparent;
-  color: var(--nexus-mist, #9a9ea9);
-  border-radius: 999px;
-  width: 28px;
-  height: 24px;
-  font-size: 0.7rem;
-  cursor: pointer;
-}
-
-.nexus-oceny button[data-aktywny="true"] {
-  color: var(--nexus-lod, #7fefff);
-  border-color: var(--nexus-lod, #7fefff);
-}
-
-.nexus-oceny button:disabled:not([data-aktywny="true"]) {
-  opacity: 0.35;
-}
-
-.nexus-bania .nz-markdown p {
+.pulse-bubble .nz-markdown p {
   margin: 0 0 6px;
 }
 
@@ -1499,5 +1451,5 @@
 
 .nz-steps li[data-done="true"],
 .nz-steps li[data-active="true"] {
-  background: var(--nz-accent);
+  background: var(--nz-fill);
 }

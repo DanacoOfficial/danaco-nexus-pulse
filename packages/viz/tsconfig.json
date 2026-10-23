@@ -3,9 +3,8 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "jsx": "react-jsx",
-    "types": ["react"]
+    "lib": ["ES2022","DOM","DOM.Iterable"],
+    "types": []
   },
   "include": ["src"]
 }

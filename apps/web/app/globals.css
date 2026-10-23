@@ -1,392 +1,603 @@
-/* Nexus Ziko — style globalne aplikacji. Kierunek: pełnoekranowa twarz jako jedyny bohater, kinowa czerń, jeden
-   świetlny akcent sterowany stanem rozmowy, powściągliwość. Tokeny i baza w @nexus-ziko/ui/tokens.css. */
+/* Nexus Pulse — ekran rozmowy. Kierunek: wizualizator głosu jako jedyny bohater na kinowej czerni, jedna sygnatura
+   barwna sterowana stanem rozmowy (nagrywanie = czerwień, myślenie = fiolet, mowa = lód), szkło zamiast kart.
+   Tokeny i baza w @nexus-ziko/ui/tokens.css. */
 
 body {
   overflow: hidden;
   height: 100dvh;
+  background: #07080d;
 }
 
-.nexus-scena {
+/* --- wizualizator ----------------------------------------------------------------------------------------- */
+.pulse-orb {
   position: fixed;
   inset: 0;
   z-index: 0;
+  background: #07080d;
 }
 
-/* delikatna poświata stanu w tle sceny */
-.nexus-aura {
-  position: fixed;
+.pulse-orb-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* zapas bez WebGL: ten sam motyw w CSS */
+.pulse-orb-fallback {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: min(60vw, 60vh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.pulse-orb-fallback i {
+  position: absolute;
   inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    60% 60% at 50% 42%,
-    color-mix(in srgb, var(--nexus-state-color) calc(var(--nexus-state-intensity) * 10%), transparent),
-    transparent 70%
-  );
-  transition: background var(--nexus-time-slow) ease;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--nexus-state-color) 70%, transparent);
+  animation: pulse-ripple 3.2s ease-out infinite;
+}
+.pulse-orb-fallback i:nth-child(2) {
+  animation-delay: 1.05s;
+}
+.pulse-orb-fallback i:nth-child(3) {
+  animation-delay: 2.1s;
+}
+.pulse-orb-fallback b {
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #ff8a9b, #ff3d5a 55%, #e0183f);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--nexus-state-color) 55%, transparent);
+  animation: pulse-breathe 3s ease-in-out infinite;
+}
+@keyframes pulse-ripple {
+  from {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes pulse-breathe {
+  50% {
+    transform: scale(1.07);
+  }
 }
 
-.nexus-powloka {
+/* --- powłoka ---------------------------------------------------------------------------------------------- */
+.pulse-shell {
   position: relative;
   z-index: 1;
   height: 100dvh;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+  display: flex;
+  flex-direction: column;
   pointer-events: none;
 }
-
-.nexus-powloka > * {
+.pulse-shell > * {
   pointer-events: auto;
 }
 
-.nexus-gora {
+.pulse-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--nexus-space-lg);
+  gap: var(--nexus-space-md);
+  padding: 14px clamp(14px, 3vw, 32px);
+  background: linear-gradient(to bottom, rgba(7, 8, 13, 0.85), rgba(7, 8, 13, 0));
 }
 
-.nexus-marka {
+.pulse-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--nexus-space-sm);
-  font-family: var(--nexus-font-display);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  font-size: 1.15rem;
-  color: var(--nexus-mist);
-}
-.nexus-marka img {
-  border-radius: 8px;
-}
-.nexus-marka b {
+  gap: 10px;
   color: var(--nexus-ice);
-  font-weight: 700;
+  text-decoration: none;
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+}
+.pulse-brand b {
+  font-weight: 800;
+}
+.pulse-brand-text {
+  font-weight: 500;
+  color: var(--nexus-mist);
+}
+.pulse-brand-text b {
+  color: var(--nexus-ice);
 }
 
-.nexus-stan-znacznik {
+.pulse-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pulse-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--nexus-space-sm);
-  font-size: 0.8rem;
-  color: var(--nexus-mist);
-  font-family: var(--nexus-font-mono);
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--nexus-ice);
+  background: rgba(20, 20, 34, 0.55);
+  border: 1px solid color-mix(in srgb, var(--nexus-state-color) 38%, rgba(255, 255, 255, 0.08));
+  backdrop-filter: blur(14px);
+  transition: border-color 400ms;
 }
-.nexus-stan-kropka {
+.pulse-chip-dot {
   width: 8px;
   height: 8px;
-  border-radius: var(--nexus-radius-pelny);
+  border-radius: 50%;
   background: var(--nexus-state-color);
-  box-shadow: 0 0 12px var(--nexus-state-color);
+  box-shadow: 0 0 10px var(--nexus-state-color);
+}
+.pulse-chip[data-state="nasluch"] .pulse-chip-dot,
+.pulse-chip[data-state="mowa"] .pulse-chip-dot {
+  animation: pulse-blink 1s ease-in-out infinite;
+}
+@keyframes pulse-blink {
+  50% {
+    opacity: 0.35;
+  }
 }
 
-.nexus-dol {
+.pulse-icon-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(20, 20, 34, 0.55);
+  backdrop-filter: blur(14px);
+  color: var(--nexus-ice);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 150ms, transform 150ms;
+}
+.pulse-icon-button:hover {
+  border-color: var(--nexus-state-color);
+  transform: scale(1.06);
+}
+
+.pulse-link {
+  color: var(--nexus-ice);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 8px 12px;
+  border-radius: 999px;
+  transition: background 150ms;
+}
+.pulse-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pulse-save {
+  align-self: center;
+  min-height: 1.4em;
+  font-size: 0.78rem;
+  color: var(--nexus-mist);
+  letter-spacing: 0.04em;
+}
+
+/* --- stan: REC, tytuł, podpowiedź -------------------------------------------------------------------------- */
+.pulse-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* poniżej pierścieni wizualizatora (środek orbity 36% wysokości, zewnętrzny pierścień ok. 0,27 wysokości) */
+  top: calc(36dvh + 0.35 * min(100vw, 78dvh));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--nexus-space-sm);
-  /* pas sterowania pod brodą: twarz (oczy w górnej 1/3, broda ok. 60% wysokości) zostaje odsłonięta */
-  padding: var(--nexus-space-md) var(--nexus-space-lg)
-    calc(var(--nexus-space-lg) + env(safe-area-inset-bottom));
-}
-
-/* duży przycisk mowy — mikrofon */
-.nexus-mikrofon {
-  width: 68px;
-  height: 68px;
-  border-radius: var(--nexus-radius-pelny);
-  border: 1px solid color-mix(in srgb, var(--nexus-state-color) 60%, transparent);
-  background: color-mix(in srgb, var(--nexus-state-color) 12%, var(--nexus-abyss));
-  color: var(--nexus-ice);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: transform var(--nexus-time-fast), box-shadow var(--nexus-time-mid);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--nexus-state-color) 40%, transparent);
-}
-.nexus-mikrofon:hover {
-  transform: translateY(-2px);
-}
-.nexus-mikrofon[data-slucha="true"] {
-  box-shadow: 0 0 40px 6px color-mix(in srgb, var(--nexus-state-color) 55%, transparent);
-}
-.nexus-mikrofon svg {
-  width: 28px;
-  height: 28px;
-}
-
-.nexus-podpowiedz {
-  font-size: 0.9rem;
-  color: var(--nexus-mist);
-  min-height: 1.3em;
+  gap: 8px;
+  padding: 0 24px;
   text-align: center;
-}
-
-/* panel tekstowy */
-.nexus-tekst {
-  display: flex;
-  gap: var(--nexus-space-sm);
-  width: min(680px, 92vw);
-}
-.nexus-tekst input {
-  flex: 1;
-  background: var(--nexus-abyss);
-  border: 1px solid color-mix(in srgb, var(--nexus-mist) 30%, transparent);
-  color: var(--nexus-ice);
-  border-radius: var(--nexus-radius-md);
-  padding: 0 var(--nexus-space-md);
-  height: 48px;
-  font-size: 1rem;
-  font-family: var(--nexus-font-sans);
-}
-.nexus-tekst input:focus {
-  outline: none;
-  border-color: var(--nexus-cyan);
-}
-.nexus-tekst button {
-  height: 48px;
-  padding: 0 var(--nexus-space-lg);
-  border-radius: var(--nexus-radius-md);
-  border: none;
-  background: var(--nexus-cyan);
-  color: var(--nexus-void);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* przełącznik trybu głos/tekst */
-.nexus-przelacznik {
-  display: inline-flex;
-  background: var(--nexus-abyss);
-  border-radius: var(--nexus-radius-pelny);
-  padding: 3px;
-  border: 1px solid color-mix(in srgb, var(--nexus-mist) 24%, transparent);
-}
-.nexus-przelacznik button {
-  border: none;
-  background: transparent;
-  color: var(--nexus-mist);
-  padding: 6px 16px;
-  border-radius: var(--nexus-radius-pelny);
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-.nexus-przelacznik button[data-aktywny="true"] {
-  background: color-mix(in srgb, var(--nexus-cyan) 18%, transparent);
-  color: var(--nexus-ice);
-}
-/* przełącznik płci asystenta w nagłówku: mniejszy, nie konkuruje z mikrofonem */
-.nexus-przelacznik--maly {
-  padding: 2px;
-}
-.nexus-przelacznik--maly button {
-  padding: 4px 10px;
-  font-size: 0.78rem;
-}
-
-/* zwój rozmowy (tryb tekstowy) */
-/* rozmowa nie zasłania twarzy: niski pas nad polem tekstu, starsze wpisy wygaszane ku górze */
-.nexus-rozmowa {
-  width: min(680px, 92vw);
-  /* telefon: niski pas pod brodą (nie sięga ust) */
-  max-height: 16dvh;
-  font-size: 0.92rem;
-  mask-image: linear-gradient(to bottom, transparent 0, #000 28%);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--nexus-space-sm);
-  padding: var(--nexus-space-sm);
-}
-.nexus-bania {
-  padding: var(--nexus-space-sm) var(--nexus-space-md);
-  border-radius: var(--nexus-radius-md);
-  max-width: 85%;
-  line-height: 1.5;
-}
-.nexus-bania[data-rola="uzytkownik"] {
-  align-self: flex-end;
-  background: color-mix(in srgb, var(--nexus-iris) 20%, var(--nexus-abyss));
-}
-.nexus-bania[data-rola="asystent"] {
-  align-self: flex-start;
-  background: color-mix(in srgb, var(--nexus-abyss) 72%, transparent);
-  backdrop-filter: blur(6px);
-  border: 1px solid color-mix(in srgb, var(--nexus-cyan) 22%, transparent);
-}
-.nexus-zrodla {
-  margin-top: var(--nexus-space-sm);
-  font-size: 0.78rem;
-  color: var(--nexus-mist);
-}
-.nexus-zrodla a {
-  color: var(--nexus-cyan);
-  text-decoration: none;
-}
-
-a.nexus-konto {
-  color: var(--nexus-mist);
-  text-decoration: none;
-  font-size: 0.85rem;
-}
-a.nexus-konto:hover {
-  color: var(--nexus-ice);
-}
-
-/* animacja wejścia */
-.nexus-wejscie {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--nexus-space-lg);
-  background: radial-gradient(circle at 50% 45%, #0a1733, var(--nexus-void) 70%);
-  opacity: 1;
-  transition: opacity var(--nexus-time-slow) ease;
-}
-.nexus-wejscie[data-schodzi="true"] {
-  opacity: 0;
   pointer-events: none;
 }
-.nexus-wejscie-znak {
-  width: 128px;
-  height: 128px;
-  border-radius: 30px;
-  box-shadow: 0 0 80px 10px color-mix(in srgb, var(--nexus-cyan) 35%, transparent);
-  animation: nexus-oddech 2.4s ease-in-out infinite;
+
+.pulse-rec {
+  display: inline-flex;
+  max-height: 0;
+  padding-block: 0 !important;
+  margin-bottom: -8px;
+  overflow: hidden;
+  border-width: 0 !important;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 61, 90, 0.14);
+  border: 1px solid rgba(255, 61, 90, 0.55);
+  color: #ff8196;
+  font-family: var(--nexus-font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 250ms, transform 250ms, max-height 250ms, padding 250ms;
 }
-.nexus-wejscie-marka {
-  font-family: var(--nexus-font-display);
-  font-size: 2.2rem;
-  letter-spacing: -0.02em;
-  font-weight: 500;
-  color: var(--nexus-mist);
+.pulse-rec[data-on="true"] {
+  max-height: 36px;
+  padding-block: 5px !important;
+  margin-bottom: 0;
+  border-width: 1px !important;
+  opacity: 1;
+  transform: none;
 }
-.nexus-wejscie-marka b {
+.pulse-rec i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff3d5a;
+  box-shadow: 0 0 12px #ff3d5a;
+  animation: pulse-blink 0.9s ease-in-out infinite;
+}
+.pulse-rec time {
   color: var(--nexus-ice);
-  font-weight: 700;
-}
-.nexus-wejscie-haslo {
-  color: var(--nexus-mist);
-  font-family: var(--nexus-font-sans);
-  letter-spacing: 0.02em;
-}
-@keyframes nexus-oddech {
-  0%,
-  100% {
-    transform: scale(0.96);
-    box-shadow: 0 0 60px 6px color-mix(in srgb, var(--nexus-cyan) 25%, transparent);
-  }
-  50% {
-    transform: scale(1.02);
-    box-shadow: 0 0 90px 14px color-mix(in srgb, var(--nexus-lod) 40%, transparent);
-  }
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
 }
 
-/* strona konta */
-.nexus-konto-strona {
-  min-height: 100dvh;
-  overflow-y: auto;
-  display: grid;
-  place-content: center;
-  padding: var(--nexus-space-xl) var(--nexus-space-lg);
-  background: radial-gradient(circle at 50% 30%, #0a1733, var(--nexus-void) 70%);
-}
-.nexus-konto-powrot {
-  position: fixed;
-  top: var(--nexus-space-lg);
-  left: var(--nexus-space-lg);
-  /* kontrast ≥ 4,5:1 na tle --nexus-void (WCAG AA); bez opacity — axe liczy kontrast po przezroczystości */
+.pulse-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--nexus-ice);
-  text-decoration: none;
-  font-size: 0.9rem;
+  text-shadow: 0 0 38px color-mix(in srgb, var(--nexus-state-color) 60%, transparent);
 }
-.nexus-karta {
-  width: min(420px, 92vw);
-  background: var(--nexus-abyss);
-  border: 1px solid color-mix(in srgb, var(--nexus-cyan) 20%, transparent);
-  border-radius: var(--nexus-radius-lg);
-  padding: var(--nexus-space-xl);
+
+.pulse-hint,
+.pulse-live {
+  margin: 0;
+  max-width: 560px;
+  color: var(--nexus-mist);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+.pulse-live {
+  color: var(--nexus-ice);
+  font-style: italic;
+}
+
+/* --- dół: rozmowa i sterowanie ----------------------------------------------------------------------------- */
+.pulse-dock {
+  margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--nexus-space-md);
+  align-items: center;
+  gap: 14px;
+  padding: 0 clamp(14px, 3vw, 32px) max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(7, 8, 13, 0.92) 8%, rgba(7, 8, 13, 0));
 }
-.nexus-karta h1 {
-  font-family: var(--nexus-font-display);
-  margin: 0 0 var(--nexus-space-sm);
+
+.pulse-thread {
+  width: min(720px, 100%);
+  max-height: 30dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 22px;
+  background: rgba(16, 16, 28, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  scrollbar-width: thin;
 }
-.nexus-karta input {
-  background: var(--nexus-void);
-  border: 1px solid color-mix(in srgb, var(--nexus-mist) 30%, transparent);
+
+.pulse-bubble {
+  max-width: 88%;
+  padding: 10px 15px;
+  border-radius: 18px;
+  font-size: 0.96rem;
+  line-height: 1.5;
   color: var(--nexus-ice);
-  border-radius: var(--nexus-radius-md);
-  padding: 0 var(--nexus-space-md);
-  height: 48px;
-  font-size: 1rem;
+  overflow-wrap: anywhere;
 }
-.nexus-karta input:focus {
-  outline: none;
-  border-color: var(--nexus-cyan);
+.pulse-bubble[data-role="user"] {
+  align-self: flex-end;
+  background: linear-gradient(135deg, rgba(255, 61, 90, 0.34), rgba(123, 92, 255, 0.34));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom-right-radius: 6px;
 }
-.nexus-glowny {
-  height: 48px;
-  border: none;
-  border-radius: var(--nexus-radius-md);
-  background: var(--nexus-cyan);
-  color: var(--nexus-void);
-  font-weight: 600;
-  cursor: pointer;
+.pulse-bubble[data-role="assistant"] {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom-left-radius: 6px;
 }
-.nexus-mglisty {
+.pulse-bubble p {
+  margin: 0 0 0.5em;
+}
+.pulse-bubble p:last-child {
+  margin-bottom: 0;
+}
+.pulse-sources {
+  margin-top: 8px;
+  font-size: 0.8rem;
   color: var(--nexus-mist);
 }
-.nexus-blad {
-  color: var(--nexus-blad);
-  font-size: 0.88rem;
-  margin: 0;
+.pulse-sources a {
+  color: #8fe8ff;
 }
-
-.nexus-gora-prawa {
+.pulse-rate {
   display: flex;
-  align-items: center;
-  gap: var(--nexus-space-lg);
+  gap: 6px;
+  margin-top: 6px;
 }
-/* telefon: nagłówek w jednym rzędzie bez nachodzenia — sam sygnet zamiast nazwy, ciaśniejsze odstępy */
-@media (max-width: 480px) {
-  .nexus-gora {
-    padding: var(--nexus-space-md);
+.pulse-rate button {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: var(--nexus-mist);
+  border-radius: 999px;
+  width: 28px;
+  height: 24px;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.pulse-rate button[data-active="true"] {
+  color: #fff;
+  border-color: var(--nexus-state-color);
+}
+.pulse-rate button:disabled:not([data-active="true"]) {
+  opacity: 0.4;
+}
+
+.pulse-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.pulse-segment {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(20, 20, 34, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+}
+.pulse-segment button {
+  border: 0;
+  background: transparent;
+  color: var(--nexus-mist);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 7px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 200ms, color 200ms;
+}
+.pulse-segment button[data-active="true"] {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(255, 61, 90, 0.55), rgba(123, 92, 255, 0.55));
+}
+
+/* przycisk nagrywania: rdzeń + pierścienie jak kropka REC */
+.pulse-rec-button {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  --rec: #ff3d5a;
+  --rec-2: #7b5cff;
+}
+.pulse-rec-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--rec) 65%, transparent);
+  animation: pulse-ring 2.6s ease-out infinite;
+}
+.pulse-rec-core {
+  position: absolute;
+  inset: 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ff8a9b 0%, var(--rec) 46%, var(--rec-2) 135%);
+  box-shadow: 0 8px 34px color-mix(in srgb, var(--rec) 55%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  transition: transform 180ms, box-shadow 300ms;
+}
+.pulse-rec-core svg {
+  width: 30px;
+  height: 30px;
+}
+.pulse-rec-button:hover .pulse-rec-core {
+  transform: scale(1.06);
+}
+.pulse-rec-button:active .pulse-rec-core {
+  transform: scale(0.95);
+}
+.pulse-rec-button:focus-visible {
+  outline: 3px solid rgba(143, 232, 255, 0.8);
+  outline-offset: 4px;
+}
+.pulse-rec-button[data-state="recording"] .pulse-rec-ring {
+  animation-duration: 1.2s;
+  border-color: var(--rec);
+}
+.pulse-rec-button[data-state="recording"] .pulse-rec-core {
+  background: radial-gradient(circle at 34% 30%, #ff9aa9 0%, #ff2d4d 55%, #c4102f 130%);
+  box-shadow: 0 8px 46px rgba(255, 45, 77, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+.pulse-rec-button[data-state="speaking"] {
+  --rec: #4ddcff;
+  --rec-2: #8f5cff;
+}
+@keyframes pulse-ring {
+  from {
+    transform: scale(0.92);
+    opacity: 0.9;
   }
-  .nexus-marka-tekst {
-    display: none;
-  }
-  .nexus-gora-prawa {
-    gap: var(--nexus-space-sm);
-    flex-wrap: nowrap;
-  }
-  .nexus-gora-prawa .nexus-stan-znacznik {
-    display: none;
-  }
-  .nexus-gora-prawa a,
-  .nexus-gora-prawa button {
-    white-space: nowrap;
+  to {
+    transform: scale(1.5);
+    opacity: 0;
   }
 }
 
-/* szeroki ekran: rozmowa w panelu po prawej, obok twarzy (głowa zajmuje środkowe ok. 35% szerokości) */
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  .nexus-rozmowa {
-    position: fixed;
-    right: var(--nexus-space-lg);
-    top: 14dvh;
-    bottom: 22dvh;
-    width: min(380px, 27vw);
-    max-height: none;
-    justify-content: flex-end;
-    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+.pulse-text {
+  display: flex;
+  gap: 10px;
+  width: min(720px, 100%);
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(20, 20, 34, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  transition: border-color 200ms;
+}
+.pulse-text:focus-within {
+  border-color: var(--nexus-state-color);
+}
+.pulse-text input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--nexus-ice);
+  font: inherit;
+  padding: 0 16px;
+  height: 44px;
+}
+.pulse-text input::placeholder {
+  color: var(--nexus-mist);
+}
+.pulse-text button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0 22px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ff3d5a, #7b5cff);
+  transition: filter 150ms, transform 150ms;
+}
+.pulse-text button:hover {
+  filter: brightness(1.12);
+}
+.pulse-text button:active {
+  transform: scale(0.97);
+}
+
+/* --- animacja wejścia -------------------------------------------------------------------------------------- */
+.pulse-entry {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(60% 50% at 50% 46%, #1a0f24, #07080d 70%);
+  transition: opacity 700ms ease, transform 700ms ease;
+}
+.pulse-entry[data-leaving="true"] {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+.pulse-entry-name {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  font-weight: 500;
+  color: var(--nexus-mist);
+  letter-spacing: -0.02em;
+  opacity: 0;
+  animation: pulse-rise 700ms ease 1.3s forwards;
+}
+.pulse-entry-name b {
+  color: var(--nexus-ice);
+  font-weight: 800;
+}
+.pulse-entry-slogan {
+  color: var(--nexus-mist);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  animation: pulse-rise 700ms ease 1.7s forwards;
+}
+@keyframes pulse-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-  .nexus-bania {
-    max-width: 100%;
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pulse-mark[data-animated="true"] .pulse-mark-bar {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 64px 64px;
+  animation: pulse-bar-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+.pulse-mark[data-animated="true"] .pulse-mark-dot {
+  transform-box: view-box;
+  transform-origin: 64px 64px;
+  animation: pulse-dot-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.15s both, pulse-breathe 2.4s ease-in-out 1s infinite;
+}
+@keyframes pulse-bar-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes pulse-dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --- telefon ---------------------------------------------------------------------------------------------- */
+@media (max-width: 560px) {
+  .pulse-brand-text,
+  .pulse-chip {
+    display: none;
+  }
+  .pulse-top-right {
+    gap: 6px;
+  }
+  .pulse-thread {
+    max-height: 26dvh;
+  }
+  .pulse-status {
+    top: calc(40dvh + 0.34 * min(100vw, 86dvh) + 4px);
+  }
+}
+
+@media (max-height: 640px) {
+  .pulse-hint {
+    display: none;
   }
 }

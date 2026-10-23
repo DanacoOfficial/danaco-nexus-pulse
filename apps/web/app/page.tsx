@@ -2,18 +2,17 @@
 import type * as React from "react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GranicaBledu } from "@nexus-ziko/face";
 import { stanySwiatla } from "@nexus-ziko/ui";
 import type { StanAsystenta, UstawieniaRozmowy } from "@nexus-ziko/contracts";
-import { AnimacjaWejscia } from "@/components/AnimacjaWejscia";
+import { EntryAnimation } from "@/components/EntryAnimation";
 import { ShortcutsDialog, UserMenu } from "@/components/AppShell";
 import { Markdown } from "@/components/Markdown";
 import { Onboarding } from "@/components/Onboarding";
-import { SceneTwarz } from "@/components/SceneTwarz";
+import { VoiceOrb } from "@/components/VoiceOrb";
 import { api } from "@/lib/api";
 import type { MessageKey } from "@/lib/i18n/core";
 import { ShortcutMatcher } from "@/lib/shortcuts";
-import { useRozmowa } from "@/lib/useRozmowa";
+import { useConversation } from "@/lib/useConversation";
 import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
 import { useToast } from "@/state/toast";
@@ -38,34 +37,56 @@ function readEntry(): Entry {
   return { conversationId: id && /^[0-9a-f-]{36}$/i.test(id) ? id : null, fresh: params.has("new") };
 }
 
+function formatTimer(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function MicIcon(): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+      <rect x="9" y="3" width="6" height="12" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function StopIcon(): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2.4" />
+    </svg>
+  );
+}
+
 export default function HomePage(): React.JSX.Element {
   const { t } = useI18n();
   const { status, settings, updateSettings } = useAuth();
   const toast = useToast();
   const router = useRouter();
   const [entry, setEntry] = useState<Entry | null>(null);
-  const [mode, setMode] = useState<"glos" | "tekst">("glos");
+  const [mode, setMode] = useState<"voice" | "text">("voice");
   const [text, setText] = useState("");
   const [introDone, setIntroDone] = useState(!INTRO_FLAG);
-  // wprowadzenie nie zasłania twarzy przy pierwszej wizycie; otwiera je Pomoc (adres z ?wprowadzenie)
+  // wprowadzenie nie zasłania wizualizatora przy pierwszej wizycie; otwiera je Pomoc (adres z ?wprowadzenie)
   const [introRequested, setIntroRequested] = useState(false);
-  useEffect(() => {
-    setIntroRequested(new URLSearchParams(window.location.search).has("wprowadzenie"));
-  }, []);
   const [helpOpen, setHelpOpen] = useState(false);
   const [rated, setRated] = useState<Record<number, 1 | -1>>({});
+  const [seconds, setSeconds] = useState(0);
   const scroll = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const modeInitialised = useRef(false);
 
   useEffect(() => {
+    setIntroRequested(new URLSearchParams(window.location.search).has("wprowadzenie"));
     setEntry(readEntry());
   }, []);
 
   useEffect(() => {
     if (status === "loading" || modeInitialised.current) return;
     modeInitialised.current = true;
-    setMode(settings.defaultMode === "text" ? "tekst" : "glos");
+    setMode(settings.defaultMode === "text" ? "text" : "voice");
     if (!settings.introAnimation) setIntroDone(true);
   }, [status, settings.defaultMode, settings.introAnimation]);
 
@@ -79,24 +100,36 @@ export default function HomePage(): React.JSX.Element {
     [settings.customInstruction, settings.webSearch, settings.saveHistory, settings.speechRate, status],
   );
 
-  const r = useRozmowa({
+  const c = useConversation({
     ready: status !== "loading" && entry !== null,
     settings: conversationSettings,
     conversationId: entry?.conversationId ?? null,
     mode,
-    gender: settings.assistantGender,
   });
 
+  // sygnatura świetlna stanu dla całej strony (tło, obwódki, przyciski)
   useEffect(() => {
-    const s = stanySwiatla[r.stan];
+    const s = stanySwiatla[c.state];
     const root = document.documentElement;
     root.style.setProperty("--nexus-state-color", s.kolor);
     root.style.setProperty("--nexus-state-intensity", String(s.intensywnosc));
-  }, [r.stan]);
+    root.dataset.pulseState = c.state;
+  }, [c.state]);
+
+  // licznik nagrywania (REC 00:07)
+  useEffect(() => {
+    if (!c.listening) {
+      setSeconds(0);
+      return;
+    }
+    const started = Date.now();
+    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 250);
+    return () => window.clearInterval(timer);
+  }, [c.listening]);
 
   useEffect(() => {
     scroll.current?.scrollTo({ top: scroll.current.scrollHeight, behavior: "smooth" });
-  }, [r.wiadomosci]);
+  }, [c.messages]);
 
   const matcher = useMemo(() => new ShortcutMatcher(), []);
   useEffect(() => {
@@ -105,45 +138,45 @@ export default function HomePage(): React.JSX.Element {
       const id = matcher.match({ key: event.key, ctrlKey: event.ctrlKey, metaKey: event.metaKey, altKey: event.altKey, shiftKey: event.shiftKey, target: event.target as HTMLElement | null });
       if (id === "focus-input") {
         event.preventDefault();
-        setMode("tekst");
+        setMode("text");
         setTimeout(() => input.current?.focus(), 0);
-      } else if (id === "toggle-mic" && mode === "glos") {
+      } else if (id === "toggle-mic" && mode === "voice") {
         event.preventDefault();
         micClick();
       } else if (id === "new-conversation") startNew();
       else if (id === "open-history") router.push("/conversations");
       else if (id === "open-settings") router.push("/settings");
       else if (id === "show-help") setHelpOpen(true);
-      else if (id === "escape" && r.stan === "mowa") r.przerwij();
+      else if (id === "escape" && c.state === "mowa") c.interrupt();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [matcher, settings.keyboardShortcuts, mode, r.stan, r.slucha]);
+  }, [matcher, settings.keyboardShortcuts, mode, c.state, c.listening]);
 
   const hint = useMemo(() => {
-    if (r.komunikat && !r.slucha && r.stan === "bezczynny") return r.komunikat;
-    if (r.slucha) return t("home.hint.listening");
-    if (r.stan === "mowa") return t("home.hint.speaking");
-    if (r.stan === "myslenie") return t("home.hint.thinking");
+    if (c.notice && !c.listening && c.state === "bezczynny") return c.notice;
+    if (c.listening) return t("home.hint.listening");
+    if (c.state === "mowa") return t("home.hint.speaking");
+    if (c.state === "myslenie") return t("home.hint.thinking");
     return t("home.hint.default");
-  }, [r.slucha, r.stan, r.komunikat, t]);
+  }, [c.listening, c.state, c.notice, t]);
 
   function micClick(): void {
-    if (r.stan === "mowa") {
-      r.przerwij();
+    if (c.state === "mowa") {
+      c.interrupt();
       return;
     }
-    if (r.slucha) r.zatrzymajSluchanie();
-    else void r.startSluchania();
+    if (c.listening) c.stopListening();
+    else void c.startListening();
   }
 
   function send(): void {
-    r.wyslijTekst(text);
+    c.sendText(text);
     setText("");
   }
 
   function startNew(): void {
-    r.nowaRozmowa();
+    c.newConversation();
     setRated({});
     if (window.location.search) window.history.replaceState(null, "", "/");
   }
@@ -151,7 +184,7 @@ export default function HomePage(): React.JSX.Element {
   async function rate(index: number, rating: 1 | -1): Promise<void> {
     setRated((current) => ({ ...current, [index]: rating }));
     try {
-      await api.sendFeedback({ rating, ...(r.conversationId ? { conversationId: r.conversationId } : {}) });
+      await api.sendFeedback({ rating, ...(c.conversationId ? { conversationId: c.conversationId } : {}) });
       toast.show(t("home.feedback.thanks"), "success");
     } catch {
       setRated((current) => {
@@ -163,110 +196,81 @@ export default function HomePage(): React.JSX.Element {
   }
 
   const showOnboarding = introRequested && introDone;
-  const saveState = status !== "authenticated" ? "anonymous" : r.conversationId ? "saved" : settings.saveHistory ? "pending" : "off";
+  const saveState = status !== "authenticated" ? "anonymous" : c.conversationId ? "saved" : settings.saveHistory ? "pending" : "off";
+  const showPanel = c.messages.length > 0 && (mode === "text" || settings.showTranscript);
+  const active = c.listening || c.state === "mowa";
 
   return (
     <>
-      {r.plecGotowa && (
-        <GranicaBledu nazwa="scenie 3D">
-          <SceneTwarz stan={r.stan} plec={r.plec} poziomUstRef={r.poziomUstRef} sygnaly={r.sygnaly} emocja={r.emocja} />
-        </GranicaBledu>
-      )}
-      <div className="nexus-aura" />
-      {!introDone && <AnimacjaWejscia onKoniec={() => setIntroDone(true)} />}
+      <VoiceOrb state={c.state} signals={c.signals} />
+      {!introDone && <EntryAnimation onDone={() => setIntroDone(true)} />}
 
-      <div className="nexus-powloka">
-        <header className="nexus-gora">
-          <div className="nexus-marka">
-            <img src="/ikony/sygnet.svg" alt="" width={28} height={28} />
-            <span className="nexus-marka-tekst">
-              nexus <b>ziko</b>
+      <div className="pulse-shell">
+        <header className="pulse-top">
+          <a className="pulse-brand" href="/" aria-label={t("app.name")}>
+            <img src="/ikony/sygnet.svg" alt="" width={30} height={30} />
+            <span className="pulse-brand-text">
+              nexus <b>pulse</b>
             </span>
-          </div>
-          <div className="nexus-gora-prawa">
-            <div className="nexus-przelacznik nexus-przelacznik--maly" role="radiogroup" aria-label={t("home.genderLabel")}>
-              <button
-                data-aktywny={r.plec === "m"}
-                onClick={() => {
-                  r.ustawPlec("m");
-                  void updateSettings({ assistantGender: "m" });
-                }}
-                role="radio"
-                aria-checked={r.plec === "m"}
-              >
-                {t("home.genderMale")}
-              </button>
-              <button
-                data-aktywny={r.plec === "k"}
-                onClick={() => {
-                  r.ustawPlec("k");
-                  void updateSettings({ assistantGender: "k" });
-                }}
-                role="radio"
-                aria-checked={r.plec === "k"}
-              >
-                {t("home.genderFemale")}
-              </button>
-            </div>
-            <span className="nexus-stan-znacznik" aria-live="polite">
-              <i className="nexus-stan-kropka" />
-              {r.polaczony ? t(STATUS_LABEL[r.stan]) : t("status.connecting")}
+          </a>
+          <div className="pulse-top-right">
+            <span className="pulse-chip" data-state={c.state} aria-live="polite">
+              <i className="pulse-chip-dot" />
+              {c.connected ? t(STATUS_LABEL[c.state]) : t("status.connecting")}
             </span>
-            <button type="button" className="nexus-ikona-przycisk" onClick={startNew} aria-label={t("nav.newConversation")} title={t("nav.newConversation")}>
+            <button type="button" className="pulse-icon-button" onClick={startNew} aria-label={t("nav.newConversation")} title={t("nav.newConversation")}>
               +
             </button>
-            <a className="nexus-konto" href="/conversations">
+            <a className="pulse-link" href="/conversations">
               {t("nav.conversations")}
             </a>
-            <div className="nexus-uzytkownik">
+            <div className="pulse-user">
               <UserMenu />
             </div>
           </div>
         </header>
 
-        <div className="nexus-status-zapisu" data-stan={saveState} role="status">
+        <div className="pulse-save" data-state={saveState} role="status">
           {saveState === "saved" && t("home.saved")}
           {saveState === "off" && t("home.notSaved")}
         </div>
 
-        <footer className="nexus-dol">
-          <div className="nexus-przelacznik" role="tablist" aria-label={t("nav.home")}>
-            {r.funkcje.glos && (
-              <button data-aktywny={mode === "glos"} onClick={() => setMode("glos")} role="tab" aria-selected={mode === "glos"}>
-                {t("home.modeVoice")}
-              </button>
-            )}
-            {r.funkcje.tekst && (
-              <button data-aktywny={mode === "tekst"} onClick={() => setMode("tekst")} role="tab" aria-selected={mode === "tekst"}>
-                {t("home.modeText")}
-              </button>
-            )}
+        <section className="pulse-status" aria-live="polite" data-active={active}>
+          <div className="pulse-rec" data-on={c.listening} aria-hidden={!c.listening}>
+            <i />
+            <span>REC</span>
+            <time>{formatTimer(seconds)}</time>
           </div>
+          <h1 className="pulse-title">{c.connected ? t(STATUS_LABEL[c.state]) : t("status.connecting")}</h1>
+          <p className="pulse-hint">{hint}</p>
+          {c.transcript && settings.showTranscript && <p className="pulse-live">„{c.transcript}"</p>}
+        </section>
 
-          {r.wiadomosci.length > 0 && (mode === "tekst" || settings.showTranscript) && (
-            <div className="nexus-rozmowa" ref={scroll} aria-live="polite">
-              {r.wiadomosci.map((w, i) => (
-                <div key={i} className="nexus-bania" data-rola={w.rola}>
-                  {w.rola === "asystent" ? <Markdown text={w.tresc} /> : w.tresc}
-                  {settings.showSources && w.zrodla && w.zrodla.length > 0 && (
-                    <div className="nexus-zrodla">
+        <footer className="pulse-dock">
+          {showPanel && (
+            <div className="pulse-thread" ref={scroll} aria-live="polite">
+              {c.messages.map((w, i) => (
+                <div key={i} className="pulse-bubble" data-role={w.role}>
+                  {w.role === "assistant" ? <Markdown text={w.text} /> : w.text}
+                  {settings.showSources && w.sources && w.sources.length > 0 && (
+                    <div className="pulse-sources">
                       {t("home.sources")}:{" "}
-                      {w.zrodla.map((z, j) => (
+                      {w.sources.map((z, j) => (
                         <span key={j}>
                           <a href={z.url} target="_blank" rel="noreferrer noopener">
                             {z.tytul || z.url}
                           </a>
-                          {j < w.zrodla!.length - 1 ? ", " : ""}
+                          {j < w.sources!.length - 1 ? ", " : ""}
                         </span>
                       ))}
                     </div>
                   )}
-                  {w.rola === "asystent" && r.stan === "bezczynny" && (
-                    <div className="nexus-oceny" role="group" aria-label={t("home.feedback.up")}>
-                      <button type="button" data-aktywny={rated[i] === 1} disabled={rated[i] !== undefined} onClick={() => void rate(i, 1)} aria-label={t("home.feedback.up")} title={t("home.feedback.up")}>
+                  {w.role === "assistant" && c.state === "bezczynny" && (
+                    <div className="pulse-rate" role="group" aria-label={t("home.feedback.up")}>
+                      <button type="button" data-active={rated[i] === 1} disabled={rated[i] !== undefined} onClick={() => void rate(i, 1)} aria-label={t("home.feedback.up")} title={t("home.feedback.up")}>
                         ▲
                       </button>
-                      <button type="button" data-aktywny={rated[i] === -1} disabled={rated[i] !== undefined} onClick={() => void rate(i, -1)} aria-label={t("home.feedback.down")} title={t("home.feedback.down")}>
+                      <button type="button" data-active={rated[i] === -1} disabled={rated[i] !== undefined} onClick={() => void rate(i, -1)} aria-label={t("home.feedback.down")} title={t("home.feedback.down")}>
                         ▼
                       </button>
                     </div>
@@ -276,40 +280,56 @@ export default function HomePage(): React.JSX.Element {
             </div>
           )}
 
-          {r.transkrypcja && settings.showTranscript && <div className="nexus-podpowiedz">„{r.transkrypcja}"</div>}
+          <div className="pulse-controls">
+            {c.features.voice && c.features.text && (
+              <div className="pulse-segment" role="tablist" aria-label={t("nav.home")}>
+                <button role="tab" data-active={mode === "voice"} aria-selected={mode === "voice"} onClick={() => setMode("voice")}>
+                  {t("home.modeVoice")}
+                </button>
+                <button role="tab" data-active={mode === "text"} aria-selected={mode === "text"} onClick={() => setMode("text")}>
+                  {t("home.modeText")}
+                </button>
+              </div>
+            )}
 
-          {mode === "glos" ? (
-            <>
-              <button className="nexus-mikrofon" data-slucha={r.slucha} onClick={micClick} aria-label={r.slucha ? t("home.micStop") : t("home.micStart")}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <rect x="9" y="3" width="6" height="12" rx="3" />
-                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" strokeLinecap="round" />
-                </svg>
+            {mode === "voice" ? (
+              <button
+                className="pulse-rec-button"
+                data-state={c.listening ? "recording" : c.state === "mowa" ? "speaking" : "idle"}
+                onClick={micClick}
+                aria-label={c.listening ? t("home.micStop") : c.state === "mowa" ? t("home.hint.speaking") : t("home.micStart")}
+              >
+                <span className="pulse-rec-ring" aria-hidden="true" />
+                <span className="pulse-rec-core" aria-hidden="true">
+                  {c.listening || c.state === "mowa" ? <StopIcon /> : <MicIcon />}
+                </span>
               </button>
-              <div className="nexus-podpowiedz">{hint}</div>
-            </>
-          ) : (
-            <div className="nexus-tekst">
-              <input
-                ref={input}
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                onKeyDown={(event) => event.key === "Enter" && send()}
-                placeholder={t("home.textPlaceholder")}
-                aria-label={t("home.textLabel")}
-                maxLength={4000}
-              />
-              <button onClick={send}>{t("home.send")}</button>
-            </div>
-          )}
+            ) : (
+              <div className="pulse-text">
+                <input
+                  ref={input}
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                  onKeyDown={(event) => event.key === "Enter" && send()}
+                  placeholder={t("home.textPlaceholder")}
+                  aria-label={t("home.textLabel")}
+                  maxLength={4000}
+                />
+                <button onClick={send}>{t("home.send")}</button>
+              </div>
+            )}
+          </div>
         </footer>
       </div>
 
-      <Onboarding open={showOnboarding} onFinish={() => {
+      <Onboarding
+        open={showOnboarding}
+        onFinish={() => {
           setIntroRequested(false);
           window.history.replaceState(null, "", "/");
           void updateSettings({ onboardingDone: true });
-        }} />
+        }}
+      />
       <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );

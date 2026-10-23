@@ -1,7 +1,7 @@
-# Nexus Ziko
+# Nexus Pulse
 
-Głosowy asystent AI z animowaną twarzą 3D sztucznej inteligencji, rozmawiający z użytkownikiem głosowo w czasie
-rzeczywistym — z dostępem do internetu i trybem tekstowym. Repozytorium w układzie monorepo (konwencja Vercel:
+Głosowy asystent AI, którego interfejsem jest żywa animacja reagująca na głos (rdzeń „nagrywania” i pierścienie fali),
+rozmawiający z użytkownikiem głosowo w czasie rzeczywistym — z dostępem do internetu i trybem tekstowym. Repozytorium w układzie monorepo (konwencja Vercel:
 pnpm workspaces + Turborepo).
 
 ## Myśl przewodnia
@@ -11,13 +11,13 @@ Pytaj o co chcesz, nie ma tematów tabu.
 ## Układ monorepo
 | Katalog | Zawartość |
 |---|---|
-| `apps/web` | Aplikacja webowa (Next.js, App Router): interfejs, twarz 3D (React Three Fiber), tryb głosowy i tekstowy, konta, PWA z auto-aktualizacją |
+| `apps/web` | Aplikacja webowa (Next.js, App Router): interfejs, wizualizator głosu, tryb głosowy i tekstowy, konta, PWA z auto-aktualizacją |
 | `services/api` | Backend czasu rzeczywistego (Fastify + WebSocket): tor głosowy STT→model→TTS, narzędzia (web-search), orkiestracja sesji |
 | `services/accounts` | Konta i logowanie (wydzielalny moduł; docelowo własna jednostka `danaco-nexus-ziko-auth`) |
 | `packages/typescript` | Wspólne typy, konfiguracja (odczyt zmiennych środowiskowych), klient bramy modelu |
 | `packages/ui` | Komponenty interfejsu (system projektowy, tokeny) |
-| `packages/voice` | Klient audio przeglądarki: nagrywanie, VAD, analiza amplitudy/visemes |
-| `packages/face` | Sterowanie modelem twarzy 3D (morph-targety, ruch głowy, stany rozmowy) |
+| `packages/voice` | Klient audio przeglądarki: nagrywanie, VAD, analiza poziomu i widma głosu |
+| `packages/viz` | Wizualizator głosu (WebGL): rdzeń „nagrywania”, pierścienie fali, stany rozmowy |
 | `contracts` | Kontrakt komunikatów WebSocket i API — jedno źródło prawdy typów klient↔serwer |
 | `databases` | Schemat i migracje PostgreSQL, konfiguracja Valkey i Qdrant |
 | `deploy` | Przepis wydania (`release.conf`, `steps/`, `systemd/`) dla `danaco-managed-deploy --project` |

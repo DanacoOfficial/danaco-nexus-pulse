@@ -50,7 +50,6 @@ alter table rozmowy add column if not exists przypieta boolean not null default 
 alter table rozmowy add column if not exists zarchiwizowana boolean not null default false;
 alter table rozmowy add column if not exists liczba_wiadomosci integer not null default 0;
 alter table rozmowy add column if not exists podglad text not null default '';
-alter table rozmowy add column if not exists plec text check (plec in ('m', 'k'));
 alter table rozmowy add column if not exists tryb text not null default 'tekst' check (tryb in ('tekst', 'glos'));
 create index if not exists rozmowy_przypieta_idx on rozmowy (konto_id, przypieta desc, zmieniono desc);
 

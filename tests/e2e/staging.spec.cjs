@@ -1,45 +1,14 @@
-// Testy e2e Nexus Ziko drogą użytkownika: strona startowa, przełącznik płci, tryb tekstowy (odpowiedź modelu w dymku),
+// Testy e2e Nexus Pulse drogą użytkownika: strona startowa, tryb tekstowy (odpowiedź modelu w dymku),
 // konto (rejestracja, sesja, wylogowanie), PWA (manifest, service worker), kontrakt API.
 const { test, expect } = require("@playwright/test");
 
 test.describe("strona startowa", () => {
-  test("ładuje się z tytułem, przełącznikiem płci i trybami", async ({ page }) => {
+  test("ładuje się z tytułem, wizualizatorem głosu i trybami", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle(/Nexus Ziko/i);
-    await expect(page.getByRole("radio", { name: "On", exact: true })).toBeVisible();
-    await expect(page.getByRole("radio", { name: "Ona", exact: true })).toBeVisible();
+    await expect(page).toHaveTitle(/Nexus Pulse/i);
+    await expect(page.locator(".pulse-orb")).toBeVisible();
     await expect(page.getByRole("tab", { name: "Tekst" })).toBeVisible();
     await expect(page.getByRole("tab", { name: "Głos" })).toBeVisible();
-  });
-
-  test("przełącznik płci zapamiętuje wybór", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("radio", { name: "Ona", exact: true }).click();
-    await expect(page.getByRole("radio", { name: "Ona", exact: true })).toBeChecked();
-    await page.reload();
-    await expect(page.getByRole("radio", { name: "Ona", exact: true })).toBeChecked();
-    await page.getByRole("radio", { name: "On", exact: true }).click();
-    await expect(page.getByRole("radio", { name: "On", exact: true })).toBeChecked();
-  });
-
-  test("zmiana płci bez błędu klienta: po przeładowaniu z zapamiętaną Ona i w trakcie wczytywania twarzy", async ({ page }) => {
-    // regresja: przeładowanie z zapamiętaną płcią k wymieniało awatar w trakcie wczytywania → „Application error”
-    const bledy = [];
-    page.on("pageerror", (e) => bledy.push(e.message));
-    await page.goto("/");
-    await page.getByRole("radio", { name: "Ona", exact: true }).click();
-    await page.reload();
-    await expect(page.getByRole("radio", { name: "Ona", exact: true })).toBeChecked();
-    // szybkie przełączenia, zanim głowa zdąży się wczytać
-    await page.getByRole("radio", { name: "On", exact: true }).click();
-    await page.getByRole("radio", { name: "Ona", exact: true }).click();
-    await page.getByRole("radio", { name: "On", exact: true }).click();
-    await expect(page.getByRole("radio", { name: "On", exact: true })).toBeChecked();
-    await expect(page.locator("canvas.nexus-scena, .nexus-scena canvas").first()).toBeVisible();
-    // błędy przychodzą asynchronicznie (koniec wczytywania modelu): okno obserwacji
-    await page.waitForTimeout(6000);
-    await expect(page.getByRole("heading", { name: /Application error/i })).toHaveCount(0);
-    expect(bledy).toEqual([]);
   });
 
   test("tryb tekstowy: pytanie i odpowiedź modelu w dymku", async ({ page }) => {
@@ -48,7 +17,7 @@ test.describe("strona startowa", () => {
     const pole = page.getByLabel("Wiadomość tekstowa");
     await pole.fill("Odpowiedz jednym krótkim zdaniem: jak masz na imię?");
     await pole.press("Enter");
-    const dymki = page.locator(".nexus-bania");
+    const dymki = page.locator(".pulse-bubble");
     await expect(dymki).toHaveCount(2, { timeout: 60_000 });
     await expect(dymki.nth(1)).not.toHaveText("", { timeout: 60_000 });
   });
@@ -65,7 +34,6 @@ test.describe("API i PWA", () => {
     expect((await kontrakt.json()).wersjaKontraktu).toMatch(/^\d+\.\d+\.\d+$/);
     expect((await request.get("/manifest.webmanifest")).ok()).toBeTruthy();
     expect((await request.get("/sw.js")).ok()).toBeTruthy();
-    expect((await request.get("/face/glowa.glb")).ok()).toBeTruthy();
   });
 });
 

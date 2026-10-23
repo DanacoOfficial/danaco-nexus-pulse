@@ -1,5 +1,5 @@
 // @nexus-ziko/voice — klient audio przeglądarki: nagrywanie mikrofonu z wykrywaniem aktywności głosu (VAD),
-// strumieniowanie wypowiedzi do backendu, odtwarzanie mowy (TTS) i analiza amplitudy do synchronizacji ust twarzy 3D.
+// strumieniowanie wypowiedzi do backendu, odtwarzanie mowy (TTS) i analiza poziomu oraz widma dla wizualizatora.
 
 export interface OpcjeNagrywania {
   /** wywoływane z fragmentem audio (base64) w trakcie mówienia */
@@ -16,6 +16,28 @@ function arrayBufferNaBase64(bufor: ArrayBuffer): string {
   const bajty = new Uint8Array(bufor);
   for (let i = 0; i < bajty.length; i += 1) binarne += String.fromCharCode(bajty[i]!);
   return btoa(binarne);
+}
+
+/**
+ * Zamienia widmo FFT (bajty 0..255) na `count` pasm 0..1 w skali logarytmicznej (domyślnie 90 Hz – 7 kHz),
+ * z lekkim podbiciem wyższych pasm (głos ma mniej energii w górze widma).
+ */
+export function bandsFromSpectrum(spectrum: ArrayLike<number>, sampleRate: number, fftSize: number, count = 16): Float32Array {
+  const out = new Float32Array(count);
+  const hzPerBin = sampleRate / fftSize;
+  const low = 90;
+  const high = Math.min(7000, sampleRate / 2);
+  for (let i = 0; i < count; i += 1) {
+    const from = low * Math.pow(high / low, i / count);
+    const to = low * Math.pow(high / low, (i + 1) / count);
+    const a = Math.max(0, Math.floor(from / hzPerBin));
+    const b = Math.min(spectrum.length - 1, Math.max(a, Math.ceil(to / hzPerBin)));
+    let sum = 0;
+    for (let k = a; k <= b; k += 1) sum += spectrum[k] ?? 0;
+    const mean = sum / (b - a + 1) / 255;
+    out[i] = Math.min(1, mean * (1 + (i / count) * 0.9) * 1.25);
+  }
+  return out;
 }
 
 /** Chwila startu odtwarzanego fragmentu mowy: zegar strony (performance.now) i długość dźwięku. */
@@ -58,7 +80,7 @@ export class KlientGlosu {
     if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
   }
 
-  /** Poziom głosu użytkownika z mikrofonu (0..1, wygładzony) — skinienia twarzy, gdy użytkownik mówi. */
+  /** Poziom głosu użytkownika z mikrofonu (0..1, wygładzony) — reakcja wizualizatora w nasłuchu. */
   get poziomUzytkownika(): number {
     if (!this.analizatorWej || !this.nagrywa) {
       this.poziomWejscia *= 0.9;
@@ -76,8 +98,8 @@ export class KlientGlosu {
     return this.poziomWejscia;
   }
 
-  /** Bieżący poziom mowy asystenta (0..1) — do sterowania otwarciem ust twarzy 3D. */
-  get poziomUst(): number {
+  /** Bieżący poziom mowy asystenta (0..1) — do sterowania wizualizatorem. */
+  get poziomMowy(): number {
     if (!this.analizatorWyj) return 0;
     const bufor = new Uint8Array(this.analizatorWyj.fftSize);
     this.analizatorWyj.getByteTimeDomainData(bufor);
@@ -89,6 +111,22 @@ export class KlientGlosu {
     const rms = Math.sqrt(suma / bufor.length);
     this.poziomWyjscia = this.poziomWyjscia * 0.6 + Math.min(1, rms * 3) * 0.4;
     return this.poziomWyjscia;
+  }
+
+  private widmoWej: Uint8Array | null = null;
+  private widmoWyj: Uint8Array | null = null;
+
+  /**
+   * Pasma widma aktywnego źródła: mikrofon, gdy trwa nagrywanie, w przeciwnym razie mowa asystenta.
+   * Zwraca zera, gdy nic nie gra (wizualizator wtedy tylko oddycha).
+   */
+  pasma(ile = 16): Float32Array {
+    const mikrofon = this.nagrywa && this.analizatorWej;
+    const analizator = mikrofon ? this.analizatorWej : this.analizatorWyj;
+    if (!analizator || !this.ctx || (!mikrofon && this.odtwarzane.size === 0)) return new Float32Array(ile);
+    const bufor = mikrofon ? (this.widmoWej ??= new Uint8Array(analizator.frequencyBinCount)) : (this.widmoWyj ??= new Uint8Array(analizator.frequencyBinCount));
+    analizator.getByteFrequencyData(bufor as Uint8Array<ArrayBuffer>);
+    return bandsFromSpectrum(bufor, this.ctx.sampleRate, analizator.fftSize, ile);
   }
 
   private zapewnijContext(): AudioContext {

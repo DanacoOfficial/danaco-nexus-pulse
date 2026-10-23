@@ -1,7 +1,7 @@
 {
-  "name": "Nexus Ziko — Nexus, powiedz mi…",
-  "short_name": "Nexus Ziko",
-  "description": "Twoja AI, która ma twarz i głos. Pytaj o co chcesz.",
+  "name": "Nexus Pulse — Twój głos. Żywa odpowiedź.",
+  "short_name": "Nexus Pulse",
+  "description": "Rozmawiaj głosem z AI. Animacja reaguje na każde słowo.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
