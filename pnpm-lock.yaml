@@ -44,19 +44,19 @@ importers:
 
   apps/web:
     dependencies:
-      '@nexus-ziko/contracts':
+      '@nexus-pulse/contracts':
         specifier: workspace:*
         version: link:../../contracts
-      '@nexus-ziko/core':
+      '@nexus-pulse/core':
         specifier: workspace:*
         version: link:../../packages/typescript
-      '@nexus-ziko/ui':
+      '@nexus-pulse/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@nexus-ziko/viz':
+      '@nexus-pulse/viz':
         specifier: workspace:*
         version: link:../../packages/viz
-      '@nexus-ziko/voice':
+      '@nexus-pulse/voice':
         specifier: workspace:*
         version: link:../../packages/voice
       next:
@@ -102,7 +102,7 @@ importers:
 
   packages/typescript:
     dependencies:
-      '@nexus-ziko/contracts':
+      '@nexus-pulse/contracts':
         specifier: workspace:*
         version: link:../../contracts
     devDependencies:
@@ -118,7 +118,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@nexus-ziko/contracts':
+      '@nexus-pulse/contracts':
         specifier: workspace:*
         version: link:../../contracts
 
@@ -130,7 +130,7 @@ importers:
 
   packages/voice:
     dependencies:
-      '@nexus-ziko/contracts':
+      '@nexus-pulse/contracts':
         specifier: workspace:*
         version: link:../../contracts
 
@@ -139,10 +139,10 @@ importers:
       '@fastify/cookie':
         specifier: ^10.0.1
         version: 10.0.1
-      '@nexus-ziko/contracts':
+      '@nexus-pulse/contracts':
         specifier: workspace:*
         version: link:../../contracts
-      '@nexus-ziko/core':
+      '@nexus-pulse/core':
         specifier: workspace:*
         version: link:../../packages/typescript
       fastify:
@@ -173,10 +173,10 @@ importers:
 
   services/api:
     dependencies:
-      '@nexus-ziko/contracts':
+      '@nexus-pulse/contracts':
         specifier: workspace:*
         version: link:../../contracts
-      '@nexus-ziko/core':
+      '@nexus-pulse/core':
         specifier: workspace:*
         version: link:../../packages/typescript
       fastify:

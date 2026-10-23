@@ -1,15 +1,15 @@
-// services/api — backend czasu rzeczywistego Nexus Ziko: HTTP (zdrowie, konfiguracja klienta) + WebSocket (rozmowa).
+// services/api — backend czasu rzeczywistego Nexus Pulse: HTTP (zdrowie, konfiguracja klienta) + WebSocket (rozmowa).
 import Fastify from "fastify";
 import { WebSocketServer, type WebSocket } from "ws";
-import { wersja } from "@nexus-ziko/core";
-import type { KomunikatKlienta, KonfiguracjaKlienta, OdpowiedzZdrowia } from "@nexus-ziko/contracts";
-import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
+import { wersja } from "@nexus-pulse/core";
+import type { KomunikatKlienta, KonfiguracjaKlienta, OdpowiedzZdrowia } from "@nexus-pulse/contracts";
+import { CONTRACT_VERSION } from "@nexus-pulse/contracts";
 import { config } from "./config.js";
 import { NexusSesja } from "./session.js";
 
 const app = Fastify({ logger: true });
 
-// CORS tylko dla źródeł z NEXUS_ZIKO_CORS_ORIGINS (dev: aplikacja na innym porcie); w produkcji ten sam host przez Caddy.
+// CORS tylko dla źródeł z NEXUS_PULSE_CORS_ORIGINS (dev: aplikacja na innym porcie); w produkcji ten sam host przez Caddy.
 app.addHook("onRequest", async (req, reply) => {
   const origin = req.headers.origin;
   if (origin && config.http.corsOrigins.includes(origin)) {
@@ -63,7 +63,7 @@ async function start(): Promise<void> {
     gniazdo.on("close", () => sesja.zamknij());
   });
 
-  app.log.info(`Nexus Ziko API: HTTP ${config.http.host}:${config.http.port}, WebSocket ${config.http.wsPath}`);
+  app.log.info(`Nexus Pulse API: HTTP ${config.http.host}:${config.http.port}, WebSocket ${config.http.wsPath}`);
 }
 
 start().catch((err) => {

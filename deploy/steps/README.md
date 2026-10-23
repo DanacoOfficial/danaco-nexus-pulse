@@ -1,4 +1,4 @@
-# deploy/steps — kroki przepisu wydania projektu danaco-nexus-ziko
+# deploy/steps — kroki przepisu wydania projektu danaco-nexus-pulse
 
 ## Cel
 Kroki, które `danaco-managed-deploy --project` woła w kolejności opisanej w `deploy/README.md`. Kroki dostają zmienne

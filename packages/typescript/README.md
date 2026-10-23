@@ -1,4 +1,4 @@
-# packages/typescript (@nexus-ziko/core) — wspólna konfiguracja
+# packages/typescript (@nexus-pulse/core) — wspólna konfiguracja
 
 ## Cel
 Odczyt zmiennych środowiskowych, flag funkcji i sekretów z plików (`*_FILE`), wersja i etap. Jeden punkt zasady „zero kodu sztywnego”.

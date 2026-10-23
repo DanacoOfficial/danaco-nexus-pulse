@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { env, flaga, liczbaEnv, wymaganeEnv } from "./index.js";
 
-const NAZWA_ZMIENNEJ = "NEXUS_ZIKO_TEST_ZMIENNA";
+const NAZWA_ZMIENNEJ = "NEXUS_PULSE_TEST_ZMIENNA";
 
 afterEach(() => {
   delete process.env[NAZWA_ZMIENNEJ];

@@ -1,4 +1,4 @@
-// @nexus-ziko/voice — klient audio przeglądarki: nagrywanie mikrofonu z wykrywaniem aktywności głosu (VAD),
+// @nexus-pulse/voice — klient audio przeglądarki: nagrywanie mikrofonu z wykrywaniem aktywności głosu (VAD),
 // strumieniowanie wypowiedzi do backendu, odtwarzanie mowy (TTS) i analiza poziomu oraz widma dla wizualizatora.
 
 export interface OpcjeNagrywania {

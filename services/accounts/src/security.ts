@@ -27,7 +27,7 @@ const COMMON_PASSWORDS = new Set([
   "haslo123",
   "haslo1234",
   "polska123",
-  "nexusziko",
+  "nexuspulse",
   "letmein123",
 ]);
 

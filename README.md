@@ -13,7 +13,7 @@ Pytaj o co chcesz, nie ma tematów tabu.
 |---|---|
 | `apps/web` | Aplikacja webowa (Next.js, App Router): interfejs, wizualizator głosu, tryb głosowy i tekstowy, konta, PWA z auto-aktualizacją |
 | `services/api` | Backend czasu rzeczywistego (Fastify + WebSocket): tor głosowy STT→model→TTS, narzędzia (web-search), orkiestracja sesji |
-| `services/accounts` | Konta i logowanie (wydzielalny moduł; docelowo własna jednostka `danaco-nexus-ziko-auth`) |
+| `services/accounts` | Konta i logowanie (wydzielalny moduł; docelowo własna jednostka `danaco-nexus-pulse-auth`) |
 | `packages/typescript` | Wspólne typy, konfiguracja (odczyt zmiennych środowiskowych), klient bramy modelu |
 | `packages/ui` | Komponenty interfejsu (system projektowy, tokeny) |
 | `packages/voice` | Klient audio przeglądarki: nagrywanie, VAD, analiza poziomu i widma głosu |
@@ -22,7 +22,7 @@ Pytaj o co chcesz, nie ma tematów tabu.
 | `databases` | Schemat i migracje PostgreSQL, konfiguracja Valkey i Qdrant |
 | `deploy` | Przepis wydania (`release.conf`, `steps/`, `systemd/`) dla `danaco-managed-deploy --project` |
 | `tests` | Testy jednostkowe, e2e, obciążeniowe, dostępności (WCAG) |
-| `tools` | Narzędzia projektu (m.in. `danaco-nexus-ziko-rollback-base`) |
+| `tools` | Narzędzia projektu (m.in. `danaco-nexus-pulse-rollback-base`) |
 | `docs` | Dokumentacja: architektura, decyzje (ADR), API, marka, runbooki |
 
 ## Zasady

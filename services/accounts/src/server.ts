@@ -22,7 +22,7 @@ limiterTimer.unref();
 
 app
   .listen({ host: config.http.host, port: config.http.port })
-  .then(() => app.log.info(`Nexus Ziko konta: ${config.http.host}:${config.http.port}`))
+  .then(() => app.log.info(`Nexus Pulse konta: ${config.http.host}:${config.http.port}`))
   .catch((err) => {
     app.log.error(err);
     process.exit(1);

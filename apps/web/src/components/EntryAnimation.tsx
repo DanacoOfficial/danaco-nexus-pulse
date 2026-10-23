@@ -3,7 +3,7 @@ import type * as React from "react";
 // Animacja wejścia: kreski znaku wyrastają po kolei wokół rdzenia, rdzeń „zapala się", pojawia się logotyp i hasło,
 // potem ekran odsłania wizualizator. Honoruje ograniczony ruch; wariant skrócony dla powracających (sessionStorage).
 import { useEffect, useState } from "react";
-import { slogan } from "@nexus-ziko/ui";
+import { slogan } from "@nexus-pulse/ui";
 import { BrandMark } from "./BrandMark";
 
 export function EntryAnimation({ onDone }: { onDone: () => void }): React.JSX.Element {

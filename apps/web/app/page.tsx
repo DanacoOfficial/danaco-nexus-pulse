@@ -2,8 +2,8 @@
 import type * as React from "react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { stanySwiatla } from "@nexus-ziko/ui";
-import type { StanAsystenta, UstawieniaRozmowy } from "@nexus-ziko/contracts";
+import { stanySwiatla } from "@nexus-pulse/ui";
+import type { StanAsystenta, UstawieniaRozmowy } from "@nexus-pulse/contracts";
 import { EntryAnimation } from "@/components/EntryAnimation";
 import { ShortcutsDialog, UserMenu } from "@/components/AppShell";
 import { Markdown } from "@/components/Markdown";
@@ -24,7 +24,7 @@ const STATUS_LABEL: Record<StanAsystenta, MessageKey> = {
   mowa: "status.speaking",
 };
 
-const INTRO_FLAG = process.env.NEXT_PUBLIC_NEXUS_ZIKO_INTRO !== "false";
+const INTRO_FLAG = process.env.NEXT_PUBLIC_NEXUS_PULSE_INTRO !== "false";
 
 interface Entry {
   conversationId: string | null;

@@ -2,9 +2,9 @@
 // Hook rozmowy: połączenie WebSocket, maszyna stanów po stronie klienta, tryb głosowy i tekstowy oraz odtwarzanie mowy.
 // Wizualizator czyta poziomy i pasma widma z obiektu `signals` co klatkę (bez renderowania Reacta).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { KomunikatKlienta, KomunikatSerwera, KonfiguracjaKlienta, StanAsystenta, UstawieniaRozmowy, ZrodloInternetowe } from "@nexus-ziko/contracts";
-import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
-import { KlientGlosu } from "@nexus-ziko/voice";
+import type { KomunikatKlienta, KomunikatSerwera, KonfiguracjaKlienta, StanAsystenta, UstawieniaRozmowy, ZrodloInternetowe } from "@nexus-pulse/contracts";
+import { CONTRACT_VERSION } from "@nexus-pulse/contracts";
+import { KlientGlosu } from "@nexus-pulse/voice";
 
 export interface ConversationMessage {
   role: "user" | "assistant";
@@ -49,7 +49,7 @@ export interface ConversationOptions {
   mode?: "voice" | "text";
 }
 
-const API_BASE = process.env.NEXUS_ZIKO_PUBLIC_API_URL ?? "";
+const API_BASE = process.env.NEXUS_PULSE_PUBLIC_API_URL ?? "";
 
 function socketUrl(wsPath: string): string {
   if (API_BASE) return API_BASE.replace(/^http/, "ws").replace(/\/$/, "") + wsPath;

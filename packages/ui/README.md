@@ -1,4 +1,4 @@
-# packages/ui (@nexus-ziko/ui) — komponenty i tokeny
+# packages/ui (@nexus-pulse/ui) — komponenty i tokeny
 
 ## Cel
 Komponenty interfejsu i tokeny systemu projektowego z identyfikacji wizualnej (F1): paleta błękit/pomarańcz, klimat sztucznej inteligencji.

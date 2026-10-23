@@ -34,14 +34,14 @@ describe("ConversationRecorder", () => {
       "POST /api/auth/conversations": { status: 201, json: { conversation: { id: CONVERSATION } } },
       [`POST /api/auth/conversations/${CONVERSATION}/messages`]: { status: 201, json: { message: {} } },
     });
-    const recorder = new ConversationRecorder({ cookie: "nexus_ziko_sesja=abc", fetchImpl, baseUrl: "http://accounts/" });
+    const recorder = new ConversationRecorder({ cookie: "nexus_pulse_sesja=abc", fetchImpl, baseUrl: "http://accounts/" });
     const [first, second] = await Promise.all([recorder.ensure("voice"), recorder.ensure("voice")]);
     expect(first).toBe(CONVERSATION);
     expect(second).toBe(CONVERSATION);
     expect(calls.filter((c) => c.method === "POST" && c.url.endsWith("/api/auth/conversations"))).toHaveLength(1);
     expect(await recorder.record("user", "Cześć", undefined)).toBe(true);
     const messageCall = calls.find((c) => c.url.endsWith("/messages"));
-    expect(messageCall?.headers.cookie).toBe("nexus_ziko_sesja=abc");
+    expect(messageCall?.headers.cookie).toBe("nexus_pulse_sesja=abc");
     expect(messageCall?.body).toMatchObject({ role: "user", text: "Cześć" });
     expect(calls[0]?.body).toEqual({ mode: "voice" });
   });

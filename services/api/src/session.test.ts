@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as TtsModul from "./providers/tts.js";
-import type { KomunikatKlienta, KomunikatSerwera } from "@nexus-ziko/contracts";
+import type { KomunikatKlienta, KomunikatSerwera } from "@nexus-pulse/contracts";
 
 // TTS zastąpiony: każde zdanie daje „audio” i zwraca swój tekst (jak prawdziwy syntezuj)
 const tts = vi.hoisted(() => ({ dzwiek: true }));

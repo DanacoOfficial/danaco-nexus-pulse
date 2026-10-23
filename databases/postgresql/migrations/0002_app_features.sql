@@ -1,5 +1,5 @@
--- Nexus Ziko — funkcje aplikacji: role kont, ustawienia, metadane rozmów, opinie, dziennik zdarzeń, zużycie.
--- Migracja idempotentna (if not exists); stosowana przez tools/danaco-nexus-ziko-db migrate przy aktywacji wydania.
+-- Nexus Pulse — funkcje aplikacji: role kont, ustawienia, metadane rozmów, opinie, dziennik zdarzeń, zużycie.
+-- Migracja idempotentna (if not exists); stosowana przez tools/danaco-nexus-pulse-db migrate przy aktywacji wydania.
 
 alter table konta add column if not exists rola text not null default 'user' check (rola in ('user', 'admin'));
 alter table konta add column if not exists ostatnie_logowanie timestamptz;

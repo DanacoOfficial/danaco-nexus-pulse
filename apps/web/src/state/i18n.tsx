@@ -3,7 +3,7 @@ import type * as React from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { detectLanguage, isLanguage, translate, type Language, type MessageKey, type Params } from "@/lib/i18n/core";
 
-const STORAGE_KEY = "nexus-ziko-language";
+const STORAGE_KEY = "nexus-pulse-language";
 
 interface I18nValue {
   language: Language;

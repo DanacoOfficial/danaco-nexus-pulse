@@ -41,7 +41,7 @@ function escapeMarkdown(text: string): string {
 }
 
 export function toMarkdown(conversation: ExportConversation): string {
-  const lines: string[] = [`# ${escapeMarkdown(conversation.title)}`, "", `*Rozmowa z Nexus Ziko, ${formatDate(conversation.createdAt)}*`, ""];
+  const lines: string[] = [`# ${escapeMarkdown(conversation.title)}`, "", `*Rozmowa z Nexus Pulse, ${formatDate(conversation.createdAt)}*`, ""];
   for (const message of conversation.messages) {
     lines.push(`## ${ROLE_LABEL[message.role]} — ${formatDate(message.createdAt)}`, "", message.text.trim(), "");
     if (message.sources.length > 0) {
@@ -64,7 +64,7 @@ export function toPlainText(conversation: ExportConversation): string {
 }
 
 export function toJson(conversation: ExportConversation): string {
-  return JSON.stringify({ format: "nexus-ziko-conversation", version: 1, ...conversation }, null, 2) + "\n";
+  return JSON.stringify({ format: "nexus-pulse-conversation", version: 1, ...conversation }, null, 2) + "\n";
 }
 
 export interface RenderedExport {

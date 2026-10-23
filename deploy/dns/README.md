@@ -1,9 +1,9 @@
-# deploy/dns — rekordy DNS Nexus Ziko
+# deploy/dns — rekordy DNS Nexus Pulse
 
 ## Cel
-Idempotentne ustawienie rekordów DNS etapu bieżącego w strefie OVH (`ziko.danaco-nexus.pl` → danaco-nexus) tym samym
+Idempotentne ustawienie rekordów DNS etapu bieżącego w strefie OVH (`pulse.danaco-nexus.pl` → danaco-nexus) tym samym
 sposobem co platforma Nexus (podpis API OVH, poświadczenia z `/etc/danaco/secrets/api/ovh.env`). Domeny produkcyjne
-(`nexus-ziko.com`, `nexus-ziko.pl`) po rejestracji — osobne strefy, ten sam skrypt z `--strefa`.
+(`nexus-pulse.com`, `nexus-pulse.pl`) po rejestracji — osobne strefy, ten sam skrypt z `--strefa`.
 
 ## Kto korzysta
 Sesja wdrożeniowa (konto z dostępem do `ovh.env`), administrator.

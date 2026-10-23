@@ -9,8 +9,8 @@ import type {
   StanAsystenta,
   UstawieniaRozmowy,
   ZrodloInternetowe,
-} from "@nexus-ziko/contracts";
-import { CONTRACT_VERSION } from "@nexus-ziko/contracts";
+} from "@nexus-pulse/contracts";
+import { CONTRACT_VERSION } from "@nexus-pulse/contracts";
 import { config } from "./config.js";
 import { strumienOdpowiedzi, type Wiadomosc } from "./providers/model.js";
 import { rozpoznaj } from "./providers/stt.js";
@@ -32,7 +32,7 @@ export class NexusSesja {
   private stan: StanAsystenta = "bezczynny";
   private readonly historia: Wiadomosc[] = [{ rola: "system", tresc: config.model.systemPrompt() }];
   private fragmentyAudio: string[] = [];
-  // Klient wysyła surowe PCM 16-bit mono (LINEAR16) w kawałkach; częstotliwość z NEXUS_ZIKO_STT_SAMPLE_RATE.
+  // Klient wysyła surowe PCM 16-bit mono (LINEAR16) w kawałkach; częstotliwość z NEXUS_PULSE_STT_SAMPLE_RATE.
   private kodowanieAudio = "LINEAR16";
   private probkowanieAudio = config.google.stt.probkowanie;
   private biezacaTura: AbortController | null = null;

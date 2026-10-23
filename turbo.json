@@ -3,14 +3,14 @@
   "ui": "stream",
   "globalEnv": [
     "NODE_ENV",
-    "NEXUS_ZIKO_STAGE",
-    "NEXUS_ZIKO_DOMAIN_PRIMARY",
-    "NEXUS_ZIKO_DOMAIN_REDIRECT"
+    "NEXUS_PULSE_STAGE",
+    "NEXUS_PULSE_DOMAIN_PRIMARY",
+    "NEXUS_PULSE_DOMAIN_REDIRECT"
   ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["NEXUS_ZIKO_*", "DANACO_NEXUS_ZIKO_*", "NEXT_PUBLIC_*"],
+      "env": ["NEXUS_PULSE_*", "DANACO_NEXUS_PULSE_*", "NEXT_PUBLIC_*"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "dev": {

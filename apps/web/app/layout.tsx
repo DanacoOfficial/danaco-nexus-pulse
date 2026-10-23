@@ -1,5 +1,5 @@
 import type * as React from "react";
-import "@nexus-ziko/ui/tokens.css";
+import "@nexus-pulse/ui/tokens.css";
 import "./globals.css";
 import "./app.css";
 import type { Metadata, Viewport } from "next";

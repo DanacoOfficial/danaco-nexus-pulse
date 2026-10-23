@@ -1,4 +1,4 @@
-# deploy/systemd — źródła jednostek aplikacji danaco-nexus-ziko
+# deploy/systemd — źródła jednostek aplikacji danaco-nexus-pulse
 
 ## Cel
 Źródła jednostek systemd usług projektu. Krok `deploy/steps/activate` instaluje je jako pochodne w
@@ -12,17 +12,17 @@
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | konto projektu | tak |
-| `danaco-nexus-ziko-api.service` | backend API/WebSocket (produkcja) | konto projektu | tak |
-| `danaco-nexus-ziko-api-staging.service` | backend API/WebSocket (staging) | konto projektu | tak |
-| `danaco-nexus-ziko-auth.service` | konta i logowanie (produkcja) | konto projektu | tak |
-| `danaco-nexus-ziko-auth-staging.service` | konta i logowanie (staging) | konto projektu | tak |
-| `danaco-nexus-ziko-web.service` | aplikacja webowa Next.js standalone (produkcja) | konto projektu | tak |
-| `danaco-nexus-ziko-web-staging.service` | aplikacja webowa Next.js standalone (staging) | konto projektu | tak |
-| `danaco-nexus-ziko-postgres.service` | klaster PostgreSQL 18 projektu, tylko gniazdo `/run/danaco-nexus-ziko-production` (produkcja; `RuntimeDirectory` jednostki) | konto projektu | tak |
-| `danaco-nexus-ziko-postgres-staging.service` | klaster PostgreSQL 18 projektu (staging); `init` i migracje robi `tools/danaco-nexus-ziko-db` z `activate` | konto projektu | tak |
+| `danaco-nexus-pulse-api.service` | backend API/WebSocket (produkcja) | konto projektu | tak |
+| `danaco-nexus-pulse-api-staging.service` | backend API/WebSocket (staging) | konto projektu | tak |
+| `danaco-nexus-pulse-auth.service` | konta i logowanie (produkcja) | konto projektu | tak |
+| `danaco-nexus-pulse-auth-staging.service` | konta i logowanie (staging) | konto projektu | tak |
+| `danaco-nexus-pulse-web.service` | aplikacja webowa Next.js standalone (produkcja) | konto projektu | tak |
+| `danaco-nexus-pulse-web-staging.service` | aplikacja webowa Next.js standalone (staging) | konto projektu | tak |
+| `danaco-nexus-pulse-postgres.service` | klaster PostgreSQL 18 projektu, tylko gniazdo `/run/danaco-nexus-pulse-production` (produkcja; `RuntimeDirectory` jednostki) | konto projektu | tak |
+| `danaco-nexus-pulse-postgres-staging.service` | klaster PostgreSQL 18 projektu (staging); `init` i migracje robi `tools/danaco-nexus-pulse-db` z `activate` | konto projektu | tak |
 
-Konta systemowe (zakłada administrator w danaco-config): `danaco-nexus-ziko-api`, `danaco-nexus-ziko-auth`,
-`danaco-nexus-ziko-web`, `danaco-nexus-ziko-db` — wszystkie w grupie `danaco-nexus-ziko` (gniazdo bazy 0770).
+Konta systemowe (zakłada administrator w danaco-config): `danaco-nexus-pulse-api`, `danaco-nexus-pulse-auth`,
+`danaco-nexus-pulse-web`, `danaco-nexus-pulse-db` — wszystkie w grupie `danaco-nexus-pulse` (gniazdo bazy 0770).
 
 ## Sprzątanie
 Nic nie przyrasta.

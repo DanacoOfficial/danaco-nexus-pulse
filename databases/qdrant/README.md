@@ -1,7 +1,7 @@
 # databases/qdrant — Qdrant (pamięć rozmów, flaga)
 
 ## Cel
-Definicje bazy qdrant dla Nexus Ziko (schemat, migracje, konfiguracja). Dane leżą w `environments/<etap>/databases/`
+Definicje bazy qdrant dla Nexus Pulse (schemat, migracje, konfiguracja). Dane leżą w `environments/<etap>/databases/`
 projektu, nie tutaj.
 
 ## Kto korzysta

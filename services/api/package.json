@@ -1,5 +1,5 @@
 {
-  "name": "@nexus-ziko/api",
+  "name": "@nexus-pulse/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,8 +13,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@nexus-ziko/contracts": "workspace:*",
-    "@nexus-ziko/core": "workspace:*",
+    "@nexus-pulse/contracts": "workspace:*",
+    "@nexus-pulse/core": "workspace:*",
     "fastify": "^5.0.0",
     "ws": "^8.18.0"
   },

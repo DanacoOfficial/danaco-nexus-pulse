@@ -7,7 +7,7 @@ export interface Wiadomosc {
   tresc: string;
 }
 
-const PROTOKOL = process.env.NEXUS_ZIKO_MODEL_PROTOCOL ?? "anthropic-messages";
+const PROTOKOL = process.env.NEXUS_PULSE_MODEL_PROTOCOL ?? "anthropic-messages";
 
 function naGatewayFormat(wiadomosci: Wiadomosc[]): unknown {
   const mapaRol: Record<Wiadomosc["rola"], string> = {
@@ -27,10 +27,10 @@ function naGatewayFormat(wiadomosci: Wiadomosc[]): unknown {
       messages: [{ role: "system", content: system }, ...konwersacja],
     };
   }
-  // anthropic-messages (domyślny). Przedrostek systemowy (NEXUS_ZIKO_MODEL_SYSTEM_PREFIX) to osobny blok przed
+  // anthropic-messages (domyślny). Przedrostek systemowy (NEXUS_PULSE_MODEL_SYSTEM_PREFIX) to osobny blok przed
   // promptem produktu — brama Danaco przekazuje żądania w kształcie klienta Code CLI, a dostawca rozpoznaje ten kształt
   // po pierwszym bloku systemowym; pusty przedrostek = zwykły prompt tekstowy.
-  const przedrostek = process.env.NEXUS_ZIKO_MODEL_SYSTEM_PREFIX ?? "";
+  const przedrostek = process.env.NEXUS_PULSE_MODEL_SYSTEM_PREFIX ?? "";
   return {
     model: config.model.nazwa || undefined,
     stream: true,
@@ -69,14 +69,14 @@ export async function* strumienOdpowiedzi(
   }
   const naglowki: Record<string, string> = { "content-type": "application/json" };
   if (token) naglowki.authorization = `Bearer ${token}`;
-  // Protokół anthropic-messages wymaga wersji API (zmienna NEXUS_ZIKO_MODEL_API_VERSION; dostawca odrzuca żądanie bez niej).
+  // Protokół anthropic-messages wymaga wersji API (zmienna NEXUS_PULSE_MODEL_API_VERSION; dostawca odrzuca żądanie bez niej).
   if (PROTOKOL === "anthropic-messages") {
-    naglowki["anthropic-version"] = process.env.NEXUS_ZIKO_MODEL_API_VERSION ?? "2023-06-01";
+    naglowki["anthropic-version"] = process.env.NEXUS_PULSE_MODEL_API_VERSION ?? "2023-06-01";
   }
 
   // Odmowa limitu (429) i przeciążenie (529) ponawiane z odstępem (Retry-After albo wykładniczo), do
-  // NEXUS_ZIKO_MODEL_RETRIES prób; brama Danaco nie przełącza kont, więc to jedyne złagodzenie chwilowego limitu.
-  const prob = Math.max(1, Number(process.env.NEXUS_ZIKO_MODEL_RETRIES ?? "3") + 1);
+  // NEXUS_PULSE_MODEL_RETRIES prób; brama Danaco nie przełącza kont, więc to jedyne złagodzenie chwilowego limitu.
+  const prob = Math.max(1, Number(process.env.NEXUS_PULSE_MODEL_RETRIES ?? "3") + 1);
   const cialo = JSON.stringify(naGatewayFormat(wiadomosci));
   let odpowiedz: Response | undefined;
   for (let proba = 1; proba <= prob; proba++) {
@@ -118,7 +118,7 @@ export async function* strumienOdpowiedzi(
 /** Tryb zapasowy bez bramy: krótka, uczciwa odpowiedź (usługa działa w dev i przy awarii bramy). */
 async function* trybZapasowy(wiadomosci: Wiadomosc[]): AsyncGenerator<string> {
   const ostatnie = [...wiadomosci].reverse().find((w) => w.rola === "uzytkownik")?.tresc ?? "";
-  yield "Jestem Nexus Ziko. ";
+  yield "Jestem Nexus Pulse. ";
   yield "Brama modelu nie jest teraz skonfigurowana, więc odpowiadam w trybie ograniczonym. ";
   if (ostatnie) yield `Zanotowałem Twoje pytanie: „${ostatnie.slice(0, 160)}".`;
 }

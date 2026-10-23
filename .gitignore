@@ -1,4 +1,4 @@
-# .gitignore repozytorium danaco-nexus-ziko (monorepo, konwencja Vercel; wzorzec template-monorepo + reguły projektu).
+# .gitignore repozytorium danaco-nexus-pulse (monorepo, konwencja Vercel; wzorzec template-monorepo + reguły projektu).
 
 # Zależności i środowiska języków
 node_modules/
@@ -30,7 +30,7 @@ coverage/
 /releases/
 /environments/
 
-# Sekrety (miejsce: /etc/danaco/secrets/danaco-nexus-ziko/); wzory bez wartości wolno śledzić
+# Sekrety (miejsce: /etc/danaco/secrets/danaco-nexus-pulse/); wzory bez wartości wolno śledzić
 .env
 .env.*
 !.env.example

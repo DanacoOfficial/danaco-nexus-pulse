@@ -1,9 +1,9 @@
-# Witryna Caddy Nexus Ziko — propozycja do danaco-config (services/caddy/nexus/witryny/), wdrażana przez
-# danaco-config-deploy po decyzji Danaco Official. Etap bieżący: ziko.danaco-nexus.pl; produkcja: nexus-ziko.com
-# (+ nexus-ziko.pl przekierowujące). Porty z deploy/release.conf (API 9070, konta 9071; staging: 9080, 9081).
-# Aplikacja Next.js (standalone) nasłuchuje na porcie NEXUS_ZIKO_WEB_PORT (staging 9082, produkcja 9072).
+# Witryna Caddy Nexus Pulse — propozycja do danaco-config (services/caddy/nexus/witryny/), wdrażana przez
+# danaco-config-deploy po decyzji Danaco Official. Etap bieżący: pulse.danaco-nexus.pl; produkcja: nexus-pulse.com
+# (+ nexus-pulse.pl przekierowujące). Porty z deploy/release.conf (API 9070, konta 9071; staging: 9080, 9081).
+# Aplikacja Next.js (standalone) nasłuchuje na porcie NEXUS_PULSE_WEB_PORT (staging 9082, produkcja 9072).
 
-ziko.danaco-nexus.pl {
+pulse.danaco-nexus.pl {
 	encode zstd gzip
 	header {
 		X-Content-Type-Options nosniff
@@ -20,18 +20,18 @@ ziko.danaco-nexus.pl {
 	# aplikacja webowa (Next.js standalone)
 	reverse_proxy 127.0.0.1:9082
 	log {
-		output file /danaco-nexus/danaco-services/logs/caddy/danaco-nexus-ziko-staging.log {
+		output file /danaco-nexus/danaco-services/logs/caddy/danaco-nexus-pulse-staging.log {
 			roll_size 20mb
 			roll_keep 10
 		}
 	}
 }
 
-nexus-ziko.pl, www.nexus-ziko.pl, www.nexus-ziko.com {
-	redir https://nexus-ziko.com{uri} permanent
+nexus-pulse.pl, www.nexus-pulse.pl, www.nexus-pulse.com {
+	redir https://nexus-pulse.com{uri} permanent
 }
 
-nexus-ziko.com {
+nexus-pulse.com {
 	encode zstd gzip
 	header {
 		X-Content-Type-Options nosniff
@@ -45,7 +45,7 @@ nexus-ziko.com {
 	reverse_proxy @konta 127.0.0.1:9071
 	reverse_proxy 127.0.0.1:9072
 	log {
-		output file /danaco-nexus/danaco-services/logs/caddy/danaco-nexus-ziko.log {
+		output file /danaco-nexus/danaco-services/logs/caddy/danaco-nexus-pulse.log {
 			roll_size 20mb
 			roll_keep 10
 		}

@@ -1,4 +1,4 @@
-// Konfiguracja ESLint (flat config) dla monorepo Nexus Ziko: TypeScript + React, bez reguł stylu (Prettier).
+// Konfiguracja ESLint (flat config) dla monorepo Nexus Pulse: TypeScript + React, bez reguł stylu (Prettier).
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 

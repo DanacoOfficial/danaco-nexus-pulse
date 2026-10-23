@@ -1,6 +1,6 @@
 // services/api — dostęp do internetu przez Google Programmable Search (JSON API). Daje asystentowi aktualne fakty.
 import { config } from "../config.js";
-import type { ZrodloInternetowe } from "@nexus-ziko/contracts";
+import type { ZrodloInternetowe } from "@nexus-pulse/contracts";
 
 interface PozycjaWyniku {
   title?: string;

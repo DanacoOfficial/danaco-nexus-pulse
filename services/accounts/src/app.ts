@@ -1,8 +1,8 @@
 // services/accounts — budowa aplikacji Fastify (bez nasłuchu), żeby testy mogły używać `app.inject`.
 import Fastify, { type FastifyInstance } from "fastify";
 import cookie from "@fastify/cookie";
-import { wersja } from "@nexus-ziko/core";
-import type { OdpowiedzZdrowia } from "@nexus-ziko/contracts";
+import { wersja } from "@nexus-pulse/core";
+import type { OdpowiedzZdrowia } from "@nexus-pulse/contracts";
 import { config } from "./config.js";
 import { registerAccountRoutes } from "./routes-account.js";
 import { registerAdminRoutes } from "./routes-admin.js";

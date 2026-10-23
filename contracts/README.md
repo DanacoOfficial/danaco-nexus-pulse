@@ -1,4 +1,4 @@
-# contracts (@nexus-ziko/contracts) — kontrakt komunikatów i API
+# contracts (@nexus-pulse/contracts) — kontrakt komunikatów i API
 
 ## Cel
 Jedno źródło prawdy typów klient↔serwer: koperta komunikatu WebSocket, komunikaty klienta i serwera (tor głosowy

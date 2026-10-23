@@ -13,11 +13,11 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@nexus-ziko/contracts": "workspace:*",
-    "@nexus-ziko/core": "workspace:*",
-    "@nexus-ziko/ui": "workspace:*",
-    "@nexus-ziko/viz": "workspace:*",
-    "@nexus-ziko/voice": "workspace:*",
+    "@nexus-pulse/contracts": "workspace:*",
+    "@nexus-pulse/core": "workspace:*",
+    "@nexus-pulse/ui": "workspace:*",
+    "@nexus-pulse/viz": "workspace:*",
+    "@nexus-pulse/voice": "workspace:*",
     "next": "^15.5.28",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

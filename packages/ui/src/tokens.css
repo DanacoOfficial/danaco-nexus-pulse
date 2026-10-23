@@ -1,4 +1,4 @@
-/* @nexus-ziko/ui — zmienne CSS identyfikacji (odwzorowanie tokens.ts). Importowane globalnie w apps/web.
+/* @nexus-pulse/ui — zmienne CSS identyfikacji (odwzorowanie tokens.ts). Importowane globalnie w apps/web.
    Rodzina Danaco Nexus: neutralne i akcent Iris wspólne; paleta własna Pulse (czerwień nagrywania, fiolet, lód, bursztyn). */
 :root {
   --nexus-void: #0d0f17;

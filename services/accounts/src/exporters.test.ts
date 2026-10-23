@@ -51,7 +51,7 @@ describe("renderExport", () => {
     expect(renderExport(conversation, "text")).toMatchObject({ extension: "txt" });
     const json = renderExport(conversation, "json");
     expect(json.extension).toBe("json");
-    expect(JSON.parse(json.body)).toMatchObject({ format: "nexus-ziko-conversation", version: 1, title: "Pogoda w Łodzi" });
+    expect(JSON.parse(json.body)).toMatchObject({ format: "nexus-pulse-conversation", version: 1, title: "Pogoda w Łodzi" });
   });
 });
 

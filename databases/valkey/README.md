@@ -1,7 +1,7 @@
 # databases/valkey — Valkey (stan sesji, limity)
 
 ## Cel
-Definicje bazy valkey dla Nexus Ziko (schemat, migracje, konfiguracja). Dane leżą w `environments/<etap>/databases/`
+Definicje bazy valkey dla Nexus Pulse (schemat, migracje, konfiguracja). Dane leżą w `environments/<etap>/databases/`
 projektu, nie tutaj.
 
 ## Kto korzysta

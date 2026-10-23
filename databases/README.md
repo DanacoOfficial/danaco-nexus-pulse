@@ -1,4 +1,4 @@
-# databases — schematy i konfiguracja baz Nexus Ziko
+# databases — schematy i konfiguracja baz Nexus Pulse
 
 ## Cel
 Schemat i migracje PostgreSQL (konta, rozmowy), konfiguracja Valkey (stan sesji, limity) i Qdrant (pamięć rozmów,

@@ -1,18 +1,18 @@
 [Unit]
-Description=Nexus Ziko — aplikacja webowa (Next.js standalone) [@STAGE@]
-Documentation=https://github.com/DanacoGroup/danaco-nexus-ziko
+Description=Nexus Pulse — aplikacja webowa (Next.js standalone) [@STAGE@]
+Documentation=https://github.com/DanacoGroup/danaco-nexus-pulse
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=danaco-nexus-ziko-web
-Group=danaco-nexus-ziko
+User=danaco-nexus-pulse-web
+Group=danaco-nexus-pulse
 WorkingDirectory=@PROJECT_DIR@/environments/@STAGE@/current/apps/web/apps/web
 Environment=NODE_ENV=production
-Environment=NEXUS_ZIKO_STAGE=@STAGE@
+Environment=NEXUS_PULSE_STAGE=@STAGE@
 Environment=HOSTNAME=127.0.0.1
-EnvironmentFile=-/etc/danaco/secrets/danaco-nexus-ziko/@STAGE@/web.env
+EnvironmentFile=-/etc/danaco/secrets/danaco-nexus-pulse/@STAGE@/web.env
 ExecStart=/usr/bin/node @PROJECT_DIR@/environments/@STAGE@/current/apps/web/apps/web/server.js
 Restart=on-failure
 RestartSec=3

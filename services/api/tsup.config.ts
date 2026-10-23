@@ -5,6 +5,6 @@ export default defineConfig({
   entry: ["src/server.ts"],
   format: ["esm"],
   outDir: "dist",
-  noExternal: [/^@nexus-ziko\//],
+  noExternal: [/^@nexus-pulse\//],
   clean: true,
 });

@@ -1,5 +1,5 @@
 #!/bin/bash
-# danaco-nexus-ziko-rollback-base — utrzymanie funkcji przywracania produkcji Nexus Ziko:
+# danaco-nexus-pulse-rollback-base — utrzymanie funkcji przywracania produkcji Nexus Pulse:
 #   jedna niezmienna kopia bazowa (pierwsza produkcja) + łańcuch wersjonowanych punktów przywracania (delta).
 #
 # Model: silnik danaco-project-release tworzy niezmienne wydania environments/production/releases/<data>-<wersja>/,
@@ -59,7 +59,7 @@ case "$POLECENIE" in
 		[ -f "$REJESTR" ] && { echo "---"; cat "$REJESTR"; } || true
 		;;
 	*)
-		echo "użycie: danaco-nexus-ziko-rollback-base {register|status} --project-dir DIR [--release WERSJA]" >&2
+		echo "użycie: danaco-nexus-pulse-rollback-base {register|status} --project-dir DIR [--release WERSJA]" >&2
 		exit 2
 		;;
 esac

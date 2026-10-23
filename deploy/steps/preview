@@ -10,7 +10,7 @@ ETAP=$1 CEL=$2
 STRONA=$(sed -n "s/^SITE_URL_${ETAP}=//p" "${DANACO_RELEASE_DIR:?}/deploy/release.conf")
 [ -n "$STRONA" ] || exit 0
 # Plik roboczy we własnym katalogu tymczasowym (katalog podglądu bywa katalogiem konta wywołującego wydanie).
-ROBOCZY=$(mktemp -d /tmp/ziko-podglad.XXXXXX) || exit 0
+ROBOCZY=$(mktemp -d /tmp/pulse-podglad.XXXXXX) || exit 0
 trap 'rm -rf "$ROBOCZY"' EXIT
 ZRZUT="$ROBOCZY/screenshot.png"
 if [ "$(hostname)" = danaco-nexus ] && command -v chrome >/dev/null; then
@@ -21,7 +21,7 @@ else
 	JAKO=${SUDO_USER:-$(id -un)}
 	jako() { if [ "$(id -u)" = 0 ] && [ "$JAKO" != root ]; then sudo -u "$JAKO" -H "$@"; else "$@"; fi; }
 	jako ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus \
-		"cd /tmp && TMPDIR=/tmp timeout 90 env -u DISPLAY chrome --headless=new --no-sandbox --disable-gpu --window-size=1440,900 --timeout=20000 --screenshot=zrzut-danaco-nexus-ziko-\$\$.png $(printf %q "$STRONA") >/dev/null 2>&1; cat zrzut-danaco-nexus-ziko-\$\$.png; rm -f zrzut-danaco-nexus-ziko-\$\$.png" \
+		"cd /tmp && TMPDIR=/tmp timeout 90 env -u DISPLAY chrome --headless=new --no-sandbox --disable-gpu --window-size=1440,900 --timeout=20000 --screenshot=zrzut-danaco-nexus-pulse-\$\$.png $(printf %q "$STRONA") >/dev/null 2>&1; cat zrzut-danaco-nexus-pulse-\$\$.png; rm -f zrzut-danaco-nexus-pulse-\$\$.png" \
 		>"$ZRZUT" 2>/dev/null || true
 fi
 if [ -s "$ZRZUT" ]; then

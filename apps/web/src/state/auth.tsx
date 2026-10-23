@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ApiError, DEFAULT_SETTINGS, api, type Profile, type UserSettings } from "@/lib/api";
 import { useI18n } from "./i18n";
 
-const SETTINGS_KEY = "nexus-ziko-settings";
+const SETTINGS_KEY = "nexus-pulse-settings";
 
 export type AuthStatus = "loading" | "anonymous" | "authenticated";
 

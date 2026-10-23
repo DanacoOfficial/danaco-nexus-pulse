@@ -1,4 +1,4 @@
-// @nexus-ziko/viz — wizualizator głosu Nexus: animacja WebGL reagująca na mikrofon i mowę asystenta.
+// @nexus-pulse/viz — wizualizator głosu Nexus: animacja WebGL reagująca na mikrofon i mowę asystenta.
 // Renderer jest niezależny od Reacta: dostaje płótno oraz funkcje odczytu poziomów i pasm widma co klatkę.
 import { FRAGMENT, VERTEX } from "./shader.js";
 import { stepWeights, WEIGHTS_START, smoothBands, smoothLevel, type VizState, type StateWeights } from "./state.js";

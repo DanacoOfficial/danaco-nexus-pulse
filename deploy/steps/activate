@@ -36,18 +36,18 @@ czekaj_active() {
 # Baza przed aplikacją: klaster PostgreSQL projektu (init przy pierwszym wydaniu), start, migracje schematu.
 BAZY="" APLIKACJE=""
 for j in $JEDNOSTKI; do case "$j" in *postgres*) BAZY="$BAZY $j" ;; *) APLIKACJE="$APLIKACJE $j" ;; esac; done
-if [ -n "$BAZY" ] && [ -x "$WYDANIE/tools/danaco-nexus-ziko-db" ]; then
-	"$WYDANIE/tools/danaco-nexus-ziko-db" init "$ETAP" --project-dir "${DANACO_PROJECT_DIR:?}"
+if [ -n "$BAZY" ] && [ -x "$WYDANIE/tools/danaco-nexus-pulse-db" ]; then
+	"$WYDANIE/tools/danaco-nexus-pulse-db" init "$ETAP" --project-dir "${DANACO_PROJECT_DIR:?}"
 	systemctl restart $BAZY
 	for j in $BAZY; do czekaj_active "$j"; done
-	set -a; [ -f "/etc/danaco/secrets/danaco-nexus-ziko/$ETAP/service.env" ] && . "/etc/danaco/secrets/danaco-nexus-ziko/$ETAP/service.env"; set +a
-	"$WYDANIE/tools/danaco-nexus-ziko-db" migrate "$ETAP" --project-dir "${DANACO_PROJECT_DIR:?}"
+	set -a; [ -f "/etc/danaco/secrets/danaco-nexus-pulse/$ETAP/service.env" ] && . "/etc/danaco/secrets/danaco-nexus-pulse/$ETAP/service.env"; set +a
+	"$WYDANIE/tools/danaco-nexus-pulse-db" migrate "$ETAP" --project-dir "${DANACO_PROJECT_DIR:?}"
 fi
 [ -z "$APLIKACJE" ] || systemctl restart $APLIKACJE
 for j in $APLIKACJE; do czekaj_active "$j"; done
 
 # Produkcja: utrzymanie niezmiennej kopii bazowej i łańcucha punktów przywracania (delta).
-if [ "$ETAP" = production ] && [ -x "$WYDANIE/tools/danaco-nexus-ziko-rollback-base" ]; then
-	"$WYDANIE/tools/danaco-nexus-ziko-rollback-base" register \
+if [ "$ETAP" = production ] && [ -x "$WYDANIE/tools/danaco-nexus-pulse-rollback-base" ]; then
+	"$WYDANIE/tools/danaco-nexus-pulse-rollback-base" register \
 		--project-dir "${DANACO_PROJECT_DIR:?}" --release "${DANACO_RELEASE:?}"
 fi

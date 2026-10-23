@@ -1,6 +1,6 @@
 /* Nexus Pulse — ekran rozmowy. Kierunek: wizualizator głosu jako jedyny bohater na kinowej czerni, jedna sygnatura
    barwna sterowana stanem rozmowy (nagrywanie = czerwień, myślenie = fiolet, mowa = lód), szkło zamiast kart.
-   Tokeny i baza w @nexus-ziko/ui/tokens.css. */
+   Tokeny i baza w @nexus-pulse/ui/tokens.css. */
 
 body {
   overflow: hidden;

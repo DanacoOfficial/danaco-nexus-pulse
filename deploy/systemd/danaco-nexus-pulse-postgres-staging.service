@@ -1,25 +1,25 @@
 [Unit]
-Description=Nexus Ziko — PostgreSQL 18 (konta, sesje, rozmowy) [@STAGE@]
-Documentation=https://github.com/DanacoGroup/danaco-nexus-ziko
+Description=Nexus Pulse — PostgreSQL 18 (konta, sesje, rozmowy) [@STAGE@]
+Documentation=https://github.com/DanacoGroup/danaco-nexus-pulse
 After=network.target
 RequiresMountsFor=/danaco-nexus/danaco-projects
 
 [Service]
 Type=notify
-User=danaco-nexus-ziko-db
-Group=danaco-nexus-ziko
+User=danaco-nexus-pulse-db
+Group=danaco-nexus-pulse
 Environment=PGDATA=@PROJECT_DIR@/environments/@STAGE@/databases/postgresql/data
 Environment=LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
-# Tylko gniazdo uniksowe (bez TCP) w /run/danaco-nexus-ziko-@STAGE@ (ścieżka w katalogu projektu przekracza limit 107 bajtów
-# nazwy gniazda); klientami są konta usług projektu w grupie danaco-nexus-ziko (katalog 0770, grupa jednostki).
-RuntimeDirectory=danaco-nexus-ziko-@STAGE@
+# Tylko gniazdo uniksowe (bez TCP) w /run/danaco-nexus-pulse-@STAGE@ (ścieżka w katalogu projektu przekracza limit 107 bajtów
+# nazwy gniazda); klientami są konta usług projektu w grupie danaco-nexus-pulse (katalog 0770, grupa jednostki).
+RuntimeDirectory=danaco-nexus-pulse-@STAGE@
 RuntimeDirectoryMode=0770
 RuntimeDirectoryPreserve=yes
 ExecStart=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin/postgres -D ${PGDATA} \
     -c listen_addresses= \
-    -c unix_socket_directories=/run/danaco-nexus-ziko-@STAGE@ \
-    -c unix_socket_group=danaco-nexus-ziko -c unix_socket_permissions=0770 \
-    -c shared_buffers=256MB -c max_connections=100
+    -c unix_socket_directories=/run/danaco-nexus-pulse-@STAGE@ \
+    -c unix_socket_group=danaco-nexus-pulse -c unix_socket_permissions=0770 \
+    -c shared_buffers=128MB -c max_connections=60
 ExecReload=/bin/kill -HUP $MAINPID
 KillMode=mixed
 KillSignal=SIGINT
@@ -28,8 +28,8 @@ TimeoutStopSec=300
 Restart=on-failure
 RestartSec=5
 OOMPolicy=continue
-MemoryHigh=2G
-MemoryMax=3G
+MemoryHigh=1G
+MemoryMax=1536M
 TasksMax=256
 NoNewPrivileges=yes
 PrivateTmp=yes

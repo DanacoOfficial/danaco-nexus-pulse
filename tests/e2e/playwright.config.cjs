@@ -1,12 +1,12 @@
-// Konfiguracja testów e2e Nexus Ziko (Playwright). Adres badanego etapu w NEXUS_ZIKO_E2E_URL (domyślnie staging).
+// Konfiguracja testów e2e Nexus Pulse (Playwright). Adres badanego etapu w NEXUS_PULSE_E2E_URL (domyślnie staging).
 // Uruchomienie na serwerze: NODE_PATH=/danaco-nexus/danaco-programs/kod/node/lib/node_modules playwright test -c tests/e2e/playwright.config.cjs
 const { defineConfig, devices } = require("@playwright/test");
 
-const baseURL = process.env.NEXUS_ZIKO_E2E_URL || "https://ziko.danaco-nexus.pl";
+const baseURL = process.env.NEXUS_PULSE_E2E_URL || "https://pulse.danaco-nexus.pl";
 // Wprowadzenie dla nowych użytkowników zakrywa stronę; testy startują z ustawieniem „wprowadzenie ukończone”.
 const storageState = {
   cookies: [],
-  origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: "nexus-ziko-settings", value: JSON.stringify({ onboardingDone: true }) }] }],
+  origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: "nexus-pulse-settings", value: JSON.stringify({ onboardingDone: true }) }] }],
 };
 
 module.exports = defineConfig({
@@ -16,7 +16,7 @@ module.exports = defineConfig({
   expect: { timeout: 20_000 },
   workers: 2,
   retries: 1,
-  reporter: [["list"], ["json", { outputFile: process.env.NEXUS_ZIKO_E2E_RAPORT || "/tmp/nexus-ziko-e2e.json" }]],
+  reporter: [["list"], ["json", { outputFile: process.env.NEXUS_PULSE_E2E_RAPORT || "/tmp/nexus-pulse-e2e.json" }]],
   use: {
     baseURL,
     storageState,

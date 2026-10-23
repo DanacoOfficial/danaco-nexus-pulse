@@ -1,4 +1,4 @@
-# docs — dokumentacja projektu Nexus Ziko
+# docs — dokumentacja projektu Nexus Pulse
 
 ## Cel
 Dokumentacja trwała projektu w repozytorium (po kontroli gitleaks): architektura, decyzje (ADR), API, marka i

@@ -1,4 +1,4 @@
-export const API_BASE = process.env.NEXUS_ZIKO_PUBLIC_ACCOUNTS_URL ?? "";
+export const API_BASE = process.env.NEXUS_PULSE_PUBLIC_ACCOUNTS_URL ?? "";
 
 export class ApiError extends Error {
   constructor(

@@ -1,9 +1,9 @@
 #!/bin/bash
-# danaco-nexus-ziko-db — baza PostgreSQL projektu Nexus Ziko na etapie (klaster własny projektu, tylko gniazdo).
-#   init    ETAP --project-dir DIR   initdb klastra (gdy pusty) jako konto danaco-nexus-ziko-db; wymaga root
-#   migrate ETAP --project-dir DIR   rola danaco_nexus_ziko, baza nexus_ziko, migracje z databases/postgresql/migrations
+# danaco-nexus-pulse-db — baza PostgreSQL projektu Nexus Pulse na etapie (klaster własny projektu, tylko gniazdo).
+#   init    ETAP --project-dir DIR   initdb klastra (gdy pusty) jako konto danaco-nexus-pulse-db; wymaga root
+#   migrate ETAP --project-dir DIR   rola danaco_nexus_pulse, baza nexus_pulse, migracje z databases/postgresql/migrations
 #                                   (rejestr zastosowanych w tabeli migracje); wymaga działającej jednostki postgres etapu
-# Hasło roli: plik wskazany NEXUS_ZIKO_DB_PASSWORD_FILE (gdy brak — rola bez hasła, dostęp tylko przez gniazdo 0770).
+# Hasło roli: plik wskazany NEXUS_PULSE_DB_PASSWORD_FILE (gdy brak — rola bez hasła, dostęp tylko przez gniazdo 0770).
 set -euo pipefail
 
 POLECENIE=${1:-}; ETAP=${2:-}; shift 2 || true
@@ -19,9 +19,9 @@ done
 PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
 export LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
 BAZA_DIR="$PROJEKT_DIR/environments/$ETAP/databases/postgresql"
-PGDATA="$BAZA_DIR/data" SOCK="/run/danaco-nexus-ziko-$ETAP"
-KONTO_DB=danaco-nexus-ziko-db GRUPA=danaco-nexus-ziko
-ROLA=${NEXUS_ZIKO_DB_USER:-danaco_nexus_ziko} NAZWA=${NEXUS_ZIKO_DB_NAME:-nexus_ziko}
+PGDATA="$BAZA_DIR/data" SOCK="/run/danaco-nexus-pulse-$ETAP"
+KONTO_DB=danaco-nexus-pulse-db GRUPA=danaco-nexus-pulse
+ROLA=${NEXUS_PULSE_DB_USER:-danaco_nexus_pulse} NAZWA=${NEXUS_PULSE_DB_NAME:-nexus_pulse}
 MIGRACJE_DIR=$(cd "$(dirname "$0")/.." && pwd)/databases/postgresql/migrations
 
 jako_db() { runuser -u "$KONTO_DB" -- "$@"; }
@@ -39,7 +39,7 @@ case "$POLECENIE" in
 				-U "$KONTO_DB" --auth-local=peer --auth-host=reject >"$BAZA_DIR/initdb.log" 2>&1
 			# usługi łączą się rolą aplikacyjną przez gniazdo 0770 (grupa projektu); peer dla konta klastra
 			cat >"$PGDATA/pg_hba.conf" <<HBA
-# Nexus Ziko — dostęp wyłącznie przez gniazdo uniksowe klastra projektu (0770, grupa $GRUPA).
+# Nexus Pulse — dostęp wyłącznie przez gniazdo uniksowe klastra projektu (0770, grupa $GRUPA).
 local   all   $KONTO_DB   peer
 local   $NAZWA   $ROLA   trust
 HBA
@@ -52,7 +52,7 @@ HBA
 	migrate)
 		[ -S "$SOCK/.s.PGSQL.5432" ] || { echo "migrate: brak gniazda $SOCK — jednostka postgres etapu nie działa" >&2; exit 1; }
 		HASLO=""
-		[ -n "${NEXUS_ZIKO_DB_PASSWORD_FILE:-}" ] && [ -r "$NEXUS_ZIKO_DB_PASSWORD_FILE" ] && HASLO=$(tr -d '\n' <"$NEXUS_ZIKO_DB_PASSWORD_FILE")
+		[ -n "${NEXUS_PULSE_DB_PASSWORD_FILE:-}" ] && [ -r "$NEXUS_PULSE_DB_PASSWORD_FILE" ] && HASLO=$(tr -d '\n' <"$NEXUS_PULSE_DB_PASSWORD_FILE")
 		if [ "$(sql -d postgres -At -c "select 1 from pg_roles where rolname = '$ROLA'")" != 1 ]; then
 			sql -d postgres -c "create role \"$ROLA\" login"
 		fi

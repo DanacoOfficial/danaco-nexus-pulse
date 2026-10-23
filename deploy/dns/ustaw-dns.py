@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Rekordy DNS Nexus Ziko w strefie OVH (idempotentnie): A (i AAAA, gdy podano) dla nazw etapu bieżącego.
+"""Rekordy DNS Nexus Pulse w strefie OVH (idempotentnie): A (i AAAA, gdy podano) dla nazw etapu bieżącego.
 
-Domyślnie: ziko.danaco-nexus.pl → adres danaco-nexus (5.39.69.152). Poświadczenia API OVH:
+Domyślnie: pulse.danaco-nexus.pl → adres danaco-nexus (5.39.69.152). Poświadczenia API OVH:
 /etc/danaco/secrets/api/ovh.env (OVH_ENDPOINT, OVH_AK, OVH_AS, OVH_CK; konto admin albo danaco-official).
 Wyrównuje rekordy wyłącznie w obrębie podanej nazwy i typu (nie dotyka innych rekordów strefy).
 
-Użycie: deploy/dns/ustaw-dns.py [--sprawdz] [--strefa danaco-nexus.pl] [--nazwa ziko] [--ipv4 ADRES] [--ipv6 ADRES] [--ttl N]
+Użycie: deploy/dns/ustaw-dns.py [--sprawdz] [--strefa danaco-nexus.pl] [--nazwa pulse] [--ipv4 ADRES] [--ipv6 ADRES] [--ttl N]
 """
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--sprawdz", action="store_true")
     p.add_argument("--strefa", default="danaco-nexus.pl")
-    p.add_argument("--nazwa", default="ziko")
+    p.add_argument("--nazwa", default="pulse")
     p.add_argument("--ipv4", default="5.39.69.152")
     p.add_argument("--ipv6", default="")
     p.add_argument("--ttl", type=int, default=300)

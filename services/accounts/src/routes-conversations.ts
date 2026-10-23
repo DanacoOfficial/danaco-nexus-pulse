@@ -114,8 +114,8 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
     await store.logEvent(req.auth!.accountId, "data.exported", { conversations: all.length }, clientIp(req));
     return reply
       .header("content-type", "application/json; charset=utf-8")
-      .header("content-disposition", 'attachment; filename="nexus-ziko-dane.json"')
-      .send(JSON.stringify({ format: "nexus-ziko-export", version: 1, exportedAt: new Date().toISOString(), account: profile, settings, conversations: all }, null, 2));
+      .header("content-disposition", 'attachment; filename="nexus-pulse-dane.json"')
+      .send(JSON.stringify({ format: "nexus-pulse-export", version: 1, exportedAt: new Date().toISOString(), account: profile, settings, conversations: all }, null, 2));
   });
 }
 

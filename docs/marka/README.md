@@ -1,4 +1,4 @@
-# docs/marka — marka i identyfikacja Nexus Ziko
+# docs/marka — marka i identyfikacja Nexus Pulse
 
 ## Cel
 Dokumenty marki produktu w rodzinie Danaco Nexus: księga marki (pozycjonowanie, znak „Spojrzenie", paleta

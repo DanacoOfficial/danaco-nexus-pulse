@@ -1,5 +1,5 @@
 #!/bin/bash
-# deploy/steps/build ŹRÓDŁO WYJŚCIE — budowa wydania projektu danaco-nexus-ziko.
+# deploy/steps/build ŹRÓDŁO WYJŚCIE — budowa wydania projektu danaco-nexus-pulse.
 # ŹRÓDŁO: drzewo commita (git archive); WYJŚCIE: pusty katalog wydania. Do wydania trafia tylko to, co potrzebne
 # do uruchomienia oraz deploy/. Budowa nie pisze poza WYJŚCIE i $TMPDIR. Krok działa z konta wywołującego (SUDO_USER), nie jako root.
 set -euo pipefail
@@ -17,7 +17,7 @@ export XDG_CACHE_HOME="$ZRODLO/.cache" TURBO_CACHE_DIR="$ZRODLO/.turbo" TURBO_TE
   pnpm build )
 
 # Aplikacja webowa (Next.js w trybie standalone): korzeń standalone w apps/web, program w apps/web/apps/web/server.js
-# (układ monorepo: node_modules w korzeniu, aplikacja w podkatalogu; tak wskazują jednostki danaco-nexus-ziko-web*).
+# (układ monorepo: node_modules w korzeniu, aplikacja w podkatalogu; tak wskazują jednostki danaco-nexus-pulse-web*).
 WEB_APP="$WYJSCIE/apps/web/apps/web"
 mkdir -p "$WYJSCIE/apps/web"
 if [ -d "$ZRODLO/apps/web/.next/standalone" ]; then
@@ -29,10 +29,10 @@ if [ -d "$ZRODLO/apps/web/.next/standalone" ]; then
 fi
 
 # Usługi backendu: pnpm deploy --prod składa katalog samowystarczalny (dist + zależności produkcyjne w node_modules);
-# pakiety workspace (@nexus-ziko/core, contracts) są wbudowane w dist przez tsup (tsup.config.ts usługi).
+# pakiety workspace (@nexus-pulse/core, contracts) są wbudowane w dist przez tsup (tsup.config.ts usługi).
 for u in api accounts; do
   if [ -d "$ZRODLO/services/$u/dist" ]; then
-    ( cd "$ZRODLO" && pnpm --filter "@nexus-ziko/$u" deploy --prod "$WYJSCIE/services/$u" )
+    ( cd "$ZRODLO" && pnpm --filter "@nexus-pulse/$u" deploy --prod "$WYJSCIE/services/$u" )
     [ -f "$WYJSCIE/services/$u/dist/server.js" ] || { echo "build: brak dist/server.js usługi $u po pnpm deploy" >&2; exit 1; }
   fi
 done

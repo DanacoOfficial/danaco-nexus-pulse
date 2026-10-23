@@ -1,4 +1,4 @@
-// @nexus-ziko/core — wspólna konfiguracja i odczyt zmiennych środowiskowych dla całego monorepo.
+// @nexus-pulse/core — wspólna konfiguracja i odczyt zmiennych środowiskowych dla całego monorepo.
 // Zasada: zero kodu sztywnego. Wartości biorą się ze zmiennych środowiskowych i flag funkcji; sekrety z plików
 // wskazanych zmiennymi *_FILE (nigdy z kodu ani z argumentów widocznych w `ps`).
 
@@ -41,18 +41,18 @@ export function sekretZPliku(nazwaFile: string): string {
 
 /** Flagi funkcji produktu — jeden punkt odczytu. */
 export const funkcje = {
-  glos: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_VOICE", true),
-  tekst: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_TEXT", true),
-  wyszukiwanie: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_WEB_SEARCH", true),
-  konta: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_ACCOUNTS", true),
-  pamiec: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_MEMORY", false),
-  pwaAutoupdate: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_PWA_AUTOUPDATE", true),
-  animacjaWejscia: () => flaga("DANACO_NEXUS_ZIKO_FEATURE_INTRO_ANIMATION", true),
+  glos: () => flaga("DANACO_NEXUS_PULSE_FEATURE_VOICE", true),
+  tekst: () => flaga("DANACO_NEXUS_PULSE_FEATURE_TEXT", true),
+  wyszukiwanie: () => flaga("DANACO_NEXUS_PULSE_FEATURE_WEB_SEARCH", true),
+  konta: () => flaga("DANACO_NEXUS_PULSE_FEATURE_ACCOUNTS", true),
+  pamiec: () => flaga("DANACO_NEXUS_PULSE_FEATURE_MEMORY", false),
+  pwaAutoupdate: () => flaga("DANACO_NEXUS_PULSE_FEATURE_PWA_AUTOUPDATE", true),
+  animacjaWejscia: () => flaga("DANACO_NEXUS_PULSE_FEATURE_INTRO_ANIMATION", true),
 };
 
 /** Etap uruchomienia. */
 export function etap(): string {
-  return env("NEXUS_ZIKO_STAGE", "staging");
+  return env("NEXUS_PULSE_STAGE", "staging");
 }
 
 /** Wersja programu z pliku VERSION wydania (albo „dev"). */
@@ -60,6 +60,6 @@ export function wersja(): string {
   try {
     return readFileSync(new URL("../../../VERSION", import.meta.url), "utf8").trim();
   } catch {
-    return env("NEXUS_ZIKO_VERSION", "dev");
+    return env("NEXUS_PULSE_VERSION", "dev");
   }
 }

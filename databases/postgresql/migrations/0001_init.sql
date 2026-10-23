@@ -1,4 +1,4 @@
--- Nexus Ziko — schemat PostgreSQL (konta, sesje, rozmowy, wiadomości).
+-- Nexus Pulse — schemat PostgreSQL (konta, sesje, rozmowy, wiadomości).
 -- Dane leżą w environments/<etap>/databases/postgresql projektu; tu tylko definicje. Migracje: ../migrations.
 
 create table if not exists konta (
