@@ -26,7 +26,7 @@ import type { Emocja, PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts
 const MODE_ENV = process.env.NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE;
 const TRYB = MODE_ENV === "gltf" ? "gltf" : "arkit";
 const PORTRAIT = MODE_ENV === "portret";
-const ASSET_VERSION = "v19";
+const ASSET_VERSION = "v20";
 const withVersion = (url: string): string => `${url}?${ASSET_VERSION}`;
 
 const PORTRAIT_URLS: Record<PlecAsystenta, [string, string, string, string]> = {
@@ -38,13 +38,13 @@ const PORTRAIT_SPRITES: Partial<Record<PlecAsystenta, PortraitSprites>> = {
   m: {
     mouthUrl: withVersion("/face/usta-m.webp"),
     eyesUrl: withVersion("/face/oczy-m.webp"),
-    mouth: { x: 0.37797619047619047, y: 0.10807291666666663, w: 0.26785714285714285, h: 0.2994791666666667, cols: 4, rows: 3, frames: 12 },
+    mouth: { x: 0.37797619047619047, y: 0.10807291666666663, w: 0.26785714285714285, h: 0.2994791666666667, cols: 8, rows: 6, frames: 48 },
     eyes: { x: 0.3601190476190476, y: 0.48307291666666663, w: 0.2976190476190476, h: 0.14322916666666666 },
   },
   k: {
     mouthUrl: withVersion("/face/usta-k.webp"),
     eyesUrl: withVersion("/face/oczy-k.webp"),
-    mouth: { x: 0.3802083333333333, y: 0.140625, w: 0.26785714285714285, h: 0.2994791666666667, cols: 4, rows: 3, frames: 12 },
+    mouth: { x: 0.3802083333333333, y: 0.140625, w: 0.26785714285714285, h: 0.2994791666666667, cols: 8, rows: 6, frames: 48 },
     eyes: { x: 0.3638392857142857, y: 0.4609375, w: 0.2976190476190476, h: 0.14322916666666666 },
   },
 };

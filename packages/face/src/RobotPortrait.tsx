@@ -28,6 +28,8 @@ const FRAGMENT = /* glsl */ `
   uniform vec4 uMouthRect;
   uniform vec4 uEyeRect;
   uniform vec3 uMouthGrid;
+  uniform float uMouthT;
+  uniform float uMouthAmt;
   uniform float uSprites;
   uniform float uHeadScale;
   uniform float uFlowPhase;
@@ -159,6 +161,19 @@ const FRAGMENT = /* glsl */ `
 
 
     if (uSprites > 0.5) {
+      vec2 rp = (uvP - uMouthRect.xy) / uMouthRect.zw;
+      vec2 fe = smoothstep(0.0, 0.16, rp) * smoothstep(1.0, 0.84, rp);
+      float nF = uMouthGrid.z;
+      float pp = mod(uMouthT, 2.0 * nF);
+      float fi = min(pp < nF ? pp : 2.0 * nF - pp, nF - 1.001);
+      float f0 = floor(fi);
+      float f1 = min(f0 + 1.0, nF - 1.0);
+      float ft = fi - f0;
+      vec2 a0 = vec2((mod(f0, uMouthGrid.x) + rp.x) / uMouthGrid.x, 1.0 - (floor(f0 / uMouthGrid.x) + 1.0 - rp.y) / uMouthGrid.y);
+      vec2 a1 = vec2((mod(f1, uMouthGrid.x) + rp.x) / uMouthGrid.x, 1.0 - (floor(f1 / uMouthGrid.x) + 1.0 - rp.y) / uMouthGrid.y);
+      vec3 s0 = texture2D(uMouthAtlas, clamp(a0, 0.001, 0.999)).rgb;
+      vec3 s1 = texture2D(uMouthAtlas, clamp(a1, 0.001, 0.999)).rgb;
+      col = mix(col, mix(s0, s1, ft), fe.x * fe.y * uMouthAmt);
       vec2 re = (uvP - uEyeRect.xy) / uEyeRect.zw;
       vec2 fe2 = smoothstep(0.0, 0.14, re) * smoothstep(1.0, 0.86, re);
       float fb = fe2.x * fe2.y;
@@ -252,7 +267,7 @@ export function RobotPortrait({
   const lastState = useRef<StanAsystenta | null>(null);
   const lastEmotionTs = useRef(0);
   const blink = useRef(new Mruganie());
-  const pose = useRef({ mouth: 0, wide: 0, smile: 0, brow: 0, roll: 0, lookX: 0, lookY: 0, gazeX: 0, gazeY: 0, shiftX: 0, shiftY: 0 });
+  const pose = useRef({ mouthT: 0, mouthAmt: 0, mouth: 0, wide: 0, smile: 0, brow: 0, roll: 0, lookX: 0, lookY: 0, gazeX: 0, gazeY: 0, shiftX: 0, shiftY: 0 });
   const gaze = useRef({ x: 0, y: 0, nextAt: 1.2 });
   const pointer = useRef(new THREE.Vector2());
   const flowPhase = useRef(0);
@@ -299,6 +314,8 @@ export function RobotPortrait({
       uFlowAmt: { value: 0.7 },
       uTime: { value: 0 },
       uMouth: { value: 0 },
+      uMouthT: { value: 0 },
+      uMouthAmt: { value: 0 },
       uWide: { value: 0 },
       uSmile: { value: 0 },
       uBrow: { value: 0 },
@@ -349,6 +366,9 @@ export function RobotPortrait({
     const wide = demo ? Math.sin(t * 5.1) : 0;
     const s = pose.current;
     s.mouth = approach(s.mouth, open, 22, delta);
+    const speakGate = demoOpen ? 1 : demo ? (demoSpeech ? 1 : 0) : signals.mowiAudio() ? Math.min(1, Math.max(0, (levelRef.current * 2.4 - 0.08) / 0.3)) : 0;
+    s.mouthAmt = approach(s.mouthAmt, speakGate, speakGate > s.mouthAmt ? 16 : 9, delta);
+    s.mouthT += delta * 12.5;
     s.wide = approach(s.wide, Math.max(-1, Math.min(1, wide)), 18, delta);
     s.smile = approach(s.smile, targets.usmiech, 4, delta);
     s.brow = approach(s.brow, demo ? 0.5 + 0.5 * Math.sin(t * 1.3) : targets.brwi + (talking ? 0.25 * harm.akcent(now) : 0), 8, delta);
@@ -390,7 +410,9 @@ export function RobotPortrait({
     s.gazeX = approach(s.gazeX, gaze.current.x, 14, delta);
     s.gazeY = approach(s.gazeY, gaze.current.y, 14, delta);
 
-    u.uMouth!.value = s.mouth;
+    u.uMouth!.value = sprites ? 0 : s.mouth;
+    u.uMouthT!.value = s.mouthT;
+    u.uMouthAmt!.value = sprites ? s.mouthAmt : 0;
     u.uWide!.value = s.wide;
     u.uSmile!.value = s.smile;
     u.uBrow!.value = s.brow;
