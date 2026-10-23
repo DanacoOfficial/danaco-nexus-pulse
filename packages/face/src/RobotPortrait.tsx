@@ -23,6 +23,14 @@ const FRAGMENT = /* glsl */ `
   uniform sampler2D uMap;
   uniform sampler2D uDepth;
   uniform sampler2D uFlow;
+  uniform sampler2D uBg;
+  uniform sampler2D uMouthAtlas;
+  uniform sampler2D uEyeAtlas;
+  uniform vec4 uMouthRect;
+  uniform vec4 uEyeRect;
+  uniform vec3 uMouthGrid;
+  uniform float uSprites;
+  uniform float uHeadScale;
   uniform float uFlowPhase;
   uniform float uFlowAmt;
   uniform float uTime;
@@ -46,64 +54,38 @@ const FRAGMENT = /* glsl */ `
     float k = uScreenAspect / uImageAspect;
     vec2 c = uv - 0.5;
     if (k > 1.0) c.y /= k; else { float s = max(k, 0.33); c.x *= s; c.y *= s / k; }
-    return c * (k > 1.0 ? 0.94 : 1.0) + 0.5;
+    return c * (k > 1.0 ? 0.98 : 1.0) + 0.5;
   }
 
   float blob(vec2 d, vec2 r) {
     return exp(-dot(d / r, d / r));
   }
 
-  void main() {
-    vec2 p = vUv - 0.5;
-    p *= 1.0 / (1.0 + uBreath);
+  vec2 rotAround(vec2 p, vec2 pivot, float a) {
     p.x *= uScreenAspect;
-    float cr = cos(uRoll);
-    float sr = sin(uRoll);
-    p = vec2(cr * p.x - sr * p.y, sr * p.x + cr * p.y);
+    pivot.x *= uScreenAspect;
+    vec2 d = p - pivot;
+    float c = cos(a);
+    float s = sin(a);
+    d = vec2(c * d.x - s * d.y, s * d.x + c * d.y);
+    p = d + pivot;
     p.x /= uScreenAspect;
-    p += uShift;
-    vec2 uv = coverUv(p + 0.5);
+    return p;
+  }
 
-    float depth = texture2D(uDepth, uv).r;
-    uv += uLook * (depth - 0.45) * 0.022;
-
-    vec2 dm = uv - uMouthAt;
-    float mouthBand = blob(dm, vec2(0.14, 0.05));
-    float jaw = smoothstep(0.34, 0.12, uv.y) * exp(-pow((uv.x - 0.5) / 0.28, 2.0));
-    uv.y += uMouth * (0.018 * jaw + 0.012 * mouthBand);
-    uv.x = uMouthAt.x + dm.x / (1.0 + uWide * 0.14 * blob(dm, vec2(0.17, 0.06)));
-    float corner = exp(-pow((abs(dm.x) - 0.06) / 0.035, 2.0)) * exp(-pow(dm.y / 0.03, 2.0));
-    uv.y -= uSmile * 0.012 * corner;
-
-    vec2 eyeL = uEyesAt.xz;
-    vec2 eyeR = uEyesAt.yz;
-    float brow = blob(uv - eyeL - vec2(0.0, 0.085), vec2(0.07, 0.025)) + blob(uv - eyeR - vec2(0.0, 0.085), vec2(0.07, 0.025));
-    uv.y -= uBrow * 0.012 * brow;
-    float eyeBand = blob(uv - eyeL, vec2(0.08, 0.03)) + blob(uv - eyeR, vec2(0.08, 0.03));
-    uv.y += uBlink * 0.02 * eyeBand;
-    uv += uGaze * 0.0035 * (blob(uv - eyeL, vec2(0.012, 0.012)) + blob(uv - eyeR, vec2(0.012, 0.012)));
-
-    vec3 col = texture2D(uMap, clamp(uv, 0.001, 0.999)).rgb;
-    vec2 inside = smoothstep(0.0, 0.06, uv) * smoothstep(1.0, 0.94, uv);
-    col = mix(vec3(0.02, 0.03, 0.06), col, inside.x * inside.y);
-    float orange = smoothstep(0.35, 0.8, col.r - col.b) * step(0.45, col.r);
-    float cyan = smoothstep(0.25, 0.7, col.b - col.r) * step(0.4, col.g);
-    float wave = 0.5 + 0.5 * sin(uTime * 2.2 - uv.y * 14.0 + uv.x * 6.0);
-    vec3 glow = vec3(1.0, 0.55, 0.15) * orange + vec3(0.2, 0.85, 1.0) * cyan;
-    col += glow * uGlow * (0.18 + 0.08 * wave);
-
-    vec3 fl = texture2D(uFlow, clamp(uv, 0.001, 0.999)).rgb;
+  vec3 flowPulse(vec3 fl, vec3 col, float weight) {
     float dpx = fl.r * 255.0 * 6.0;
     float ph = fract(dpx / 150.0 - uFlowPhase);
-    float head = pow(1.0 - ph, 9.0) * smoothstep(0.0, 0.04, ph);
+    float h1 = pow(1.0 - ph, 9.0) * smoothstep(0.0, 0.04, ph);
     float ph2 = fract(dpx / 255.0 - uFlowPhase * 0.6 + 0.37);
-    float head2 = pow(1.0 - ph2, 11.0) * smoothstep(0.0, 0.04, ph2);
-    float pulse = clamp(head + 0.7 * head2, 0.0, 1.0) * fl.g;
+    float h2 = pow(1.0 - ph2, 11.0) * smoothstep(0.0, 0.04, ph2);
+    float pulse = clamp(h1 + 0.7 * h2, 0.0, 1.0) * fl.g;
     vec3 tint = mix(vec3(1.0, 0.62, 0.28), vec3(0.4, 0.9, 1.0), clamp(col.b - col.r + 0.5, 0.0, 1.0));
-    col += tint * pulse * uFlowAmt * 0.85 * mix(0.55, 1.0, fl.b);
+    return tint * pulse * uFlowAmt * weight;
+  }
 
-    float bgMask = 1.0 - fl.b;
-    vec2 bp = (uv + uLook * 0.012) * vec2(16.0 * uImageAspect, 16.0);
+  float sparks(vec2 uv) {
+    vec2 bp = uv * vec2(16.0 * uImageAspect, 16.0);
     vec2 cell = floor(bp);
     float spark = 0.0;
     for (int ix = -1; ix <= 1; ix++) {
@@ -117,12 +99,101 @@ const FRAGMENT = /* glsl */ `
         spark += step(0.88, h3) * tw * exp(-dot(bp - pos, bp - pos) * 900.0);
       }
     }
-    col += vec3(1.0, 0.6, 0.2) * spark * bgMask * 0.4 * (0.6 + 0.4 * uGlow);
+    return spark;
+  }
+
+  void main() {
+    vec2 uvB = clamp(coverUv(vUv) + uLook * 0.003, 0.001, 0.999);
+    vec3 flB = texture2D(uFlow, uvB).rgb;
+    vec3 bg = texture2D(uBg, uvB).rgb;
+    bg += flowPulse(flB, bg, 0.6) * (1.0 - smoothstep(0.05, 0.4, flB.b));
+    bg += vec3(1.0, 0.6, 0.2) * sparks(uvB) * 0.4 * (0.6 + 0.4 * uGlow);
+
+    vec2 p = vUv - 0.5;
+    p *= 1.0 / (1.0 + uBreath);
+    p = (p - vec2(0.0, -0.5)) / uHeadScale + vec2(0.0, -0.5);
+    p = rotAround(p, vec2(0.0, -0.45), uRoll);
+    p += uShift;
+    vec2 uv = coverUv(p + 0.5);
+
+    float depth = texture2D(uDepth, clamp(uv, 0.001, 0.999)).r;
+    uv += uLook * (depth - 0.45) * 0.018;
+    vec2 uvP = uv;
+
+    vec2 dm = uv - uMouthAt;
+    float mouthBand = blob(dm, vec2(0.12, 0.04));
+    float jaw = smoothstep(uMouthAt.y + 0.02, uMouthAt.y - 0.10, uv.y) * exp(-pow((uv.x - uMouthAt.x) / 0.22, 2.0));
+    uv.y += uMouth * ((0.040 * jaw + 0.014 * mouthBand) * (1.0 - uSprites) + 0.004 * mouthBand * uSprites);
+    uv.x = uMouthAt.x + dm.x / (1.0 + uWide * 0.16 * blob(dm, vec2(0.14, 0.05)));
+    float corner = exp(-pow((abs(dm.x) - 0.05) / 0.03, 2.0)) * exp(-pow(dm.y / 0.025, 2.0));
+    uv.y -= uSmile * 0.016 * corner;
+
+    vec2 eyeL = uEyesAt.xz;
+    vec2 eyeR = uEyesAt.yz;
+    float brow = blob(uv - eyeL - vec2(0.0, 0.07), vec2(0.06, 0.02)) + blob(uv - eyeR - vec2(0.0, 0.07), vec2(0.06, 0.02));
+    uv.y -= uBrow * 0.02 * brow;
+    uv += uGaze * 0.007 * (blob(uv - eyeL, vec2(0.014, 0.014)) + blob(uv - eyeR, vec2(0.014, 0.014)));
+
+    vec2 uvC = clamp(uv, 0.001, 0.999);
+    vec3 col = texture2D(uMap, uvC).rgb;
+
+
+    if (uSprites > 0.5) {
+      vec2 rp = (uvP - uMouthRect.xy) / uMouthRect.zw;
+      vec2 fe = smoothstep(0.0, 0.16, rp) * smoothstep(1.0, 0.84, rp);
+      float fm = fe.x * fe.y;
+      float fi = clamp(uMouth, 0.0, 1.0) * (uMouthGrid.z - 1.0);
+      float f0 = floor(fi);
+      float f1 = min(f0 + 1.0, uMouthGrid.z - 1.0);
+      float ft = fi - f0;
+      vec2 a0 = vec2((mod(f0, uMouthGrid.x) + rp.x) / uMouthGrid.x, 1.0 - (floor(f0 / uMouthGrid.x) + 1.0 - rp.y) / uMouthGrid.y);
+      vec2 a1 = vec2((mod(f1, uMouthGrid.x) + rp.x) / uMouthGrid.x, 1.0 - (floor(f1 / uMouthGrid.x) + 1.0 - rp.y) / uMouthGrid.y);
+      vec3 s0 = texture2D(uMouthAtlas, clamp(a0, 0.001, 0.999)).rgb;
+      vec3 s1 = texture2D(uMouthAtlas, clamp(a1, 0.001, 0.999)).rgb;
+      col = mix(col, mix(s0, s1, ft), fm * smoothstep(0.0, 0.08, uMouth));
+
+      vec2 re = (uvP - uEyeRect.xy) / uEyeRect.zw;
+      vec2 fe2 = smoothstep(0.0, 0.14, re) * smoothstep(1.0, 0.86, re);
+      float fb = fe2.x * fe2.y;
+      float bl = clamp(uBlink, 0.0, 1.0);
+      float seg = bl < 0.5 ? 0.0 : 1.0;
+      float bt = bl < 0.5 ? bl * 2.0 : (bl - 0.5) * 2.0;
+      vec3 e0 = texture2D(uEyeAtlas, clamp(vec2((seg + re.x) / 3.0, re.y), 0.001, 0.999)).rgb;
+      vec3 e1 = texture2D(uEyeAtlas, clamp(vec2((seg + 1.0 + re.x) / 3.0, re.y), 0.001, 0.999)).rgb;
+      col = mix(col, mix(e0, e1, bt), fb * smoothstep(0.0, 0.06, bl));
+    }
+
+    float em = blob(uv - eyeL, vec2(0.04, 0.012)) + blob(uv - eyeR, vec2(0.04, 0.012));
+    vec3 skin = texture2D(uMap, clamp(uv + vec2(0.0, 0.03), 0.001, 0.999)).rgb;
+    col = mix(col, skin * 0.9, clamp(uBlink * em, 0.0, 1.0) * (1.0 - uSprites));
+
+    vec2 mc = vec2(uMouthAt.x, uMouthAt.y - 0.007 * uMouth);
+    float opening = exp(-pow((uv.x - mc.x) / (0.05 + 0.02 * uWide), 2.0) - pow((uv.y - mc.y) / (0.003 + 0.013 * uMouth), 2.0));
+    col = mix(col, vec3(0.09, 0.02, 0.03), clamp(opening * smoothstep(0.08, 0.4, uMouth) * 0.92 * (1.0 - uSprites), 0.0, 1.0));
+
+    float orange = smoothstep(0.35, 0.8, col.r - col.b) * step(0.45, col.r);
+    float cyan = smoothstep(0.25, 0.7, col.b - col.r) * step(0.4, col.g);
+    float wave = 0.5 + 0.5 * sin(uTime * 2.2 - uv.y * 14.0 + uv.x * 6.0);
+    vec3 glow = vec3(1.0, 0.55, 0.15) * orange + vec3(0.2, 0.85, 1.0) * cyan;
+    col += glow * uGlow * (0.18 + 0.08 * wave);
+
+    vec3 fl = texture2D(uFlow, uvC).rgb;
+    col += flowPulse(fl, col, 0.85);
+
+    float m = smoothstep(0.25, 0.75, fl.b);
+    vec3 outc = mix(bg, col, m);
     float v = smoothstep(1.2, 0.5, length(vUv - 0.5) * 1.1);
-    col *= mix(0.75, 1.0, v);
-    gl_FragColor = vec4(col, 1.0);
+    outc *= mix(0.78, 1.0, v);
+    gl_FragColor = vec4(outc, 1.0);
   }
 `;
+
+export interface PortraitSprites {
+  mouthUrl: string;
+  eyesUrl: string;
+  mouth: { x: number; y: number; w: number; h: number; cols: number; rows: number; frames: number };
+  eyes: { x: number; y: number; w: number; h: number };
+}
 
 export interface PortraitMarks {
   eyeLeftX: number;
@@ -145,6 +216,8 @@ export function RobotPortrait({
   mapUrl,
   depthUrl,
   flowUrl,
+  bgUrl,
+  sprites,
   levelRef,
   signals,
   marks,
@@ -154,12 +227,15 @@ export function RobotPortrait({
   mapUrl: string;
   depthUrl: string;
   flowUrl: string;
+  bgUrl: string;
+  sprites: PortraitSprites | null;
   levelRef: { current: number };
   signals: SygnalyTwarzy;
   marks: PortraitMarks;
   emocja?: (Emocja & { ts: number }) | null;
 }): React.JSX.Element {
-  const [map, depth, flow] = useLoader(THREE.TextureLoader, [mapUrl, depthUrl, flowUrl]) as [THREE.Texture, THREE.Texture, THREE.Texture];
+  const [map, depth, flow, bg, mouthAtlas, eyeAtlas] = useLoader(THREE.TextureLoader, [mapUrl, depthUrl, flowUrl, bgUrl, sprites?.mouthUrl ?? bgUrl, sprites?.eyesUrl ?? bgUrl]) as THREE.Texture[] as [THREE.Texture, THREE.Texture, THREE.Texture, THREE.Texture, THREE.Texture, THREE.Texture];
+  const demo = useMemo(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("demo"), []);
   const { size } = useThree();
   const material = useRef<THREE.ShaderMaterial>(null);
   const stateRef = useRef(stan);
@@ -182,7 +258,10 @@ export function RobotPortrait({
     map.anisotropy = 4;
     depth.colorSpace = THREE.NoColorSpace;
     flow.colorSpace = THREE.NoColorSpace;
-  }, [map, depth, flow]);
+    bg.colorSpace = THREE.SRGBColorSpace;
+    mouthAtlas.colorSpace = THREE.SRGBColorSpace;
+    eyeAtlas.colorSpace = THREE.SRGBColorSpace;
+  }, [map, depth, flow, bg, mouthAtlas, eyeAtlas]);
 
   useEffect(() => {
     const onMove = (event: PointerEvent): void => {
@@ -197,6 +276,14 @@ export function RobotPortrait({
       uMap: { value: map },
       uDepth: { value: depth },
       uFlow: { value: flow },
+      uBg: { value: bg },
+      uMouthAtlas: { value: mouthAtlas },
+      uEyeAtlas: { value: eyeAtlas },
+      uMouthRect: { value: new THREE.Vector4(sprites?.mouth.x ?? 0, sprites?.mouth.y ?? 0, sprites?.mouth.w ?? 1, sprites?.mouth.h ?? 1) },
+      uEyeRect: { value: new THREE.Vector4(sprites?.eyes.x ?? 0, sprites?.eyes.y ?? 0, sprites?.eyes.w ?? 1, sprites?.eyes.h ?? 1) },
+      uMouthGrid: { value: new THREE.Vector3(sprites?.mouth.cols ?? 1, sprites?.mouth.rows ?? 1, sprites?.mouth.frames ?? 1) },
+      uSprites: { value: sprites ? 1 : 0 },
+      uHeadScale: { value: 0.84 },
       uFlowPhase: { value: 0 },
       uFlowAmt: { value: 0.7 },
       uTime: { value: 0 },
@@ -216,7 +303,7 @@ export function RobotPortrait({
       uMouthAt: { value: new THREE.Vector2(marks.mouthX, marks.mouthY) },
       uEyesAt: { value: new THREE.Vector3(marks.eyeLeftX, marks.eyeRightX, marks.eyeY) },
     }),
-    [map, depth, flow, marks],
+    [map, depth, flow, bg, mouthAtlas, eyeAtlas, sprites, marks],
   );
 
   useFrame((state, delta) => {
@@ -249,13 +336,14 @@ export function RobotPortrait({
     const harmOpen = harm.otwarcie(now);
     const audioOpen = Math.min(1, levelRef.current * 1.5);
     const fallback = current === "mowa" && !signals.mowiAudio() && harmOpen === 0 ? 0.25 + 0.3 * Math.abs(Math.sin(t * 9)) : 0;
-    const open = Math.min(1, Math.max(harmOpen, audioOpen, fallback) + targets.zuchwa);
-    const wide = (p.I + p.E + p.SS * 0.5) * 0.9 - (p.U + p.O + p.PP * 0.5) * 0.9;
+    const demoSpeech = Math.sin(t * 0.9) > -0.3;
+    const open = demo ? (demoSpeech ? 0.15 + 0.85 * Math.abs(Math.sin(t * 8.3)) : 0) : Math.min(1, Math.max(harmOpen, audioOpen, fallback) + targets.zuchwa);
+    const wide = demo ? Math.sin(t * 5.1) : (p.I + p.E + p.SS * 0.5) * 0.9 - (p.U + p.O + p.PP * 0.5) * 0.9;
     const s = pose.current;
     s.mouth = approach(s.mouth, open, 22, delta);
     s.wide = approach(s.wide, Math.max(-1, Math.min(1, wide)), 18, delta);
     s.smile = approach(s.smile, targets.usmiech, 4, delta);
-    s.brow = approach(s.brow, targets.brwi + (talking ? 0.25 * harm.akcent(now) : 0), 8, delta);
+    s.brow = approach(s.brow, demo ? 0.5 + 0.5 * Math.sin(t * 1.3) : targets.brwi + (talking ? 0.25 * harm.akcent(now) : 0), 8, delta);
 
     let rx = targets.glowa[0];
     let ry = targets.glowa[1];
@@ -266,6 +354,11 @@ export function RobotPortrait({
       ry += r[1];
       rz += r[2];
     }
+    if (demo) {
+      rx += 0.07 * Math.sin(t * 1.1);
+      ry += 0.12 * Math.sin(t * 0.8);
+      rz += 0.06 * Math.sin(t * 0.6);
+    }
     const micro = mikroRuch(t, 0.35);
     if (talking) {
       rx += 0.05 * harm.akcent(now);
@@ -274,11 +367,11 @@ export function RobotPortrait({
     rx += micro[0] * 0.2;
     ry += micro[1] * 0.2;
     rz += micro[2] * 0.15;
-    s.lookX = approach(s.lookX, pointer.current.x * 0.7 + ry * 7, 3, delta);
-    s.lookY = approach(s.lookY, pointer.current.y * 0.5 - rx * 7, 3, delta);
-    s.roll = approach(s.roll, rz * 0.9, 4, delta);
-    s.shiftX = approach(s.shiftX, ry * 0.05, 4, delta);
-    s.shiftY = approach(s.shiftY, -rx * 0.04, 4, delta);
+    s.lookX = approach(s.lookX, Math.max(-1, Math.min(1, pointer.current.x * 0.9 + ry * 8)), 3, delta);
+    s.lookY = approach(s.lookY, Math.max(-1, Math.min(1, pointer.current.y * 0.6 - rx * 8)), 3, delta);
+    s.roll = approach(s.roll, Math.max(-0.12, Math.min(0.12, rz * 1.4)), 4, delta);
+    s.shiftX = approach(s.shiftX, Math.max(-0.03, Math.min(0.03, ry * 0.12)), 4, delta);
+    s.shiftY = approach(s.shiftY, Math.max(-0.02, Math.min(0.02, -rx * 0.1)), 4, delta);
 
     if (t > gaze.current.nextAt) {
       const toUser = Math.random() < 0.6;
@@ -293,7 +386,8 @@ export function RobotPortrait({
     u.uWide!.value = s.wide;
     u.uSmile!.value = s.smile;
     u.uBrow!.value = s.brow;
-    u.uBlink!.value = blink.current.wartosc(t, targets.mrugCo);
+    const demoBlink = (t % 2.6) < 0.2 ? Math.sin((Math.PI * (t % 2.6)) / 0.2) : 0;
+    u.uBlink!.value = demo ? demoBlink : blink.current.wartosc(t, targets.mrugCo);
     u.uRoll!.value = s.roll;
     u.uBreath!.value = 0.004 * Math.sin(t * 1.5) + (current === "mowa" ? 0.002 * Math.sin(t * 3.1) : 0);
     (u.uLook!.value as THREE.Vector2).set(s.lookX, s.lookY);

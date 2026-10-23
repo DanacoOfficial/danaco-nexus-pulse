@@ -14,6 +14,7 @@ import {
   NexusFace,
   RobotPortrait,
   type PortraitMarks,
+  type PortraitSprites,
   OCZY_ARKIT,
   Tlo,
   UKLAD_TLA_ARKIT,
@@ -25,14 +26,29 @@ import type { Emocja, PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts
 const MODE_ENV = process.env.NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE;
 const TRYB = MODE_ENV === "gltf" ? "gltf" : "arkit";
 const PORTRAIT = MODE_ENV === "portret";
-const PORTRAIT_URLS: Record<PlecAsystenta, [string, string, string]> = {
-  m: ["/face/portret-m.webp", "/face/glebia-m.webp", "/face/przeplyw-m.png"],
-  k: ["/face/portret-k.webp", "/face/glebia-k.webp", "/face/przeplyw-k.png"],
+const PORTRAIT_URLS: Record<PlecAsystenta, [string, string, string, string]> = {
+  m: ["/face/portret-m.webp", "/face/glebia-m.webp", "/face/przeplyw-m.png", "/face/tlo-m.webp"],
+  k: ["/face/portret-k.webp", "/face/glebia-k.webp", "/face/przeplyw-k.png", "/face/tlo-k.webp"],
 };
 // położenie oczu i ust na portrecie (współrzędne obrazu od lewego dolnego rogu)
+const PORTRAIT_SPRITES: Partial<Record<PlecAsystenta, PortraitSprites>> = {
+  m: {
+    mouthUrl: "/face/usta-m.webp",
+    eyesUrl: "/face/oczy-m.webp",
+    mouth: { x: 0.37797619047619047, y: 0.10807291666666663, w: 0.26785714285714285, h: 0.2994791666666667, cols: 4, rows: 3, frames: 12 },
+    eyes: { x: 0.3601190476190476, y: 0.48307291666666663, w: 0.2976190476190476, h: 0.14322916666666666 },
+  },
+  k: {
+    mouthUrl: "/face/usta-k.webp",
+    eyesUrl: "/face/oczy-k.webp",
+    mouth: { x: 0.3802083333333333, y: 0.140625, w: 0.26785714285714285, h: 0.2994791666666667, cols: 4, rows: 3, frames: 12 },
+    eyes: { x: 0.3638392857142857, y: 0.4609375, w: 0.2976190476190476, h: 0.14322916666666666 },
+  },
+};
+
 const PORTRAIT_MARKS: Record<PlecAsystenta, PortraitMarks> = {
-  m: { eyeLeftX: 0.422, eyeRightX: 0.598, eyeY: 0.631, mouthX: 0.514, mouthY: 0.315 },
-  k: { eyeLeftX: 0.434, eyeRightX: 0.594, eyeY: 0.605, mouthX: 0.516, mouthY: 0.353 },
+  m: { eyeLeftX: 0.4314, eyeRightX: 0.5862, eyeY: 0.5553, mouthX: 0.5123, mouthY: 0.2772 },
+  k: { eyeLeftX: 0.4419, eyeRightX: 0.5827, eyeY: 0.5324, mouthX: 0.5141, mouthY: 0.3106 },
 };
 /** punkt ostrości (oczy) głowy ARKit w świecie sceny */
 const OCZY_ARKIT_V = new Vector3(...OCZY_ARKIT);
@@ -72,11 +88,11 @@ export function SceneTwarz({
   const arkitUrl = TRYB === "arkit" && !bezArkit[plec] ? MODELE_ARKIT[plec] : "";
   const zrodlo = arkitUrl ? "arkit" : gltfUrl ? "gltf" : "procedural";
   if (PORTRAIT) {
-    const [mapUrl, depthUrl, flowUrl] = PORTRAIT_URLS[plec] ?? PORTRAIT_URLS.m;
+    const [mapUrl, depthUrl, flowUrl, bgUrl] = PORTRAIT_URLS[plec] ?? PORTRAIT_URLS.m;
     return (
       <Canvas className="nexus-scena" style={{ position: "fixed", inset: 0, width: "100vw", height: "100dvh", zIndex: 0 }} gl={{ antialias: false, alpha: false }} dpr={[1, 1.5]}>
         <GranicaBledu nazwa="portretu 3D">
-          <RobotPortrait key={plec} stan={stan} mapUrl={mapUrl} depthUrl={depthUrl} flowUrl={flowUrl} levelRef={poziomUstRef} signals={sygnaly} marks={PORTRAIT_MARKS[plec] ?? PORTRAIT_MARKS.m} emocja={emocja} />
+          <RobotPortrait key={plec} stan={stan} mapUrl={mapUrl} depthUrl={depthUrl} flowUrl={flowUrl} bgUrl={bgUrl} sprites={PORTRAIT_SPRITES[plec] ?? null} levelRef={poziomUstRef} signals={sygnaly} marks={PORTRAIT_MARKS[plec] ?? PORTRAIT_MARKS.m} emocja={emocja} />
         </GranicaBledu>
         <Efekty stan={stan} wlaczone={!ograniczonyRuch} />
       </Canvas>
