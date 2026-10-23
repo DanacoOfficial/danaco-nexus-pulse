@@ -40,3 +40,10 @@ Sesje budowy twarzy (studio `design-studio-3d`), `packages/face`, `deploy/steps/
 
 ## Sprzątanie
 Nic nie przyrasta; modele i rendery leżą w `build/face-3d` projektu.
+
+## Kadrowanie, usta i korona (v18)
+
+- Tło dopasowuje się do szerokości ekranu (cover), a głowa przy ekranach szerszych niż obraz źródłowy do wysokości (`fitUv` w `RobotPortrait.tsx`), dzięki czemu na ekranie 2,63:1 czubek głowy nie wypada z kadru.
+- Usta: bez podmiany klatek. Szczelina o wysokości zależnej od poziomu głosu, górna warga w górę, dolna w dół, ciemne wnętrze i zęby; klatki LivePortrait służą już tylko do mrugania.
+- Czubek głowy był ucięty w obrazie źródłowym; korona jest dorabiana skryptem `tools/twarz/korona-wlosow.py` (warstwa pod włosami, parametr środowiska `THR` dobiera próg jasności włosów).
+- Tryby podglądu bez backendu: `?demo` (mowa na przemian), `?demo=talk` (stała mowa), `?demo=open` (usta stale otwarte).
