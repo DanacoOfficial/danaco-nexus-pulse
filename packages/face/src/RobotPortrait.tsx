@@ -129,11 +129,11 @@ const FRAGMENT = /* glsl */ `
 
     vec2 dm = uv - (uMouthAt - vec2(0.0, 0.006));
     float xm = exp(-pow(abs(dm.x) / 0.036, 3.0));
-    float gapH = uMouth * 0.044 * xm;
+    float gapH = uMouth * 0.05 * xm;
     float halfGap = gapH * 0.5;
     float wUp = exp(-pow(max(dm.y, 0.0) / 0.05, 2.0));
     float wDn = exp(-pow(max(-dm.y, 0.0) / 0.11, 2.0));
-    float gapMask = (1.0 - smoothstep(halfGap * 0.8, halfGap, abs(dm.y))) * step(0.003, gapH);
+    float gapMask = (1.0 - smoothstep(halfGap * 0.55, halfGap, abs(dm.y))) * smoothstep(0.002, 0.008, gapH);
     float gapT = clamp(dm.y / max(halfGap, 0.0001) * 0.5 + 0.5, 0.0, 1.0);
     uv.y -= dm.y >= 0.0 ? halfGap * wUp : -halfGap * wDn;
     float mouthBand = blob(dm, vec2(0.12, 0.04));
@@ -151,7 +151,10 @@ const FRAGMENT = /* glsl */ `
 
     vec2 uvC = clamp(uv, 0.001, 0.999);
     vec3 col = texture2D(uMap, uvC).rgb;
-    vec3 cavity = mix(vec3(0.07, 0.015, 0.02), vec3(0.62, 0.56, 0.53), smoothstep(0.7, 0.95, gapT) * smoothstep(0.02, 0.045, gapH) * 0.7);
+    float depthShade = 1.0 - smoothstep(0.0, 1.0, abs(gapT - 0.5) * 2.0);
+    vec3 cavity = mix(vec3(0.16, 0.04, 0.05), vec3(0.04, 0.008, 0.012), depthShade);
+    cavity = mix(cavity, vec3(0.42, 0.12, 0.14), smoothstep(0.55, 0.15, gapT) * smoothstep(0.02, 0.04, gapH) * 0.7);
+    cavity = mix(cavity, vec3(0.66, 0.6, 0.57), smoothstep(0.78, 0.92, gapT) * smoothstep(0.02, 0.04, gapH) * 0.55);
     col = mix(col, cavity, gapMask);
 
 
