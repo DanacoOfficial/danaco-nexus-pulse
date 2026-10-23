@@ -15,6 +15,19 @@ glTF: u = x/1536, v = 1 − y/1536) — powieki (mruganie) i poświata tęczówe
 Nastrój rozmowy rozpoznaje `services/api/src/providers/nastroj.ts` (komunikat `emocja`), ekspresję twarzy (gesty
 głowy, brwi, uśmiech, mruganie, oddech) prowadzi `packages/face/src/ekspresja.ts`.
 
+## Tryb „portret” (2,5D)
+Zamiast modelu 3D: portret AI (Z-Image 1344×768 (16:9), powiększony siecią Real-ESRGAN x4 i zapisany jako WebP 2688 px; fotorealistyczna twarz z naturalną skórą i oczami z tęczówką, pomarańczowe obwody wtopione w skórę połowy twarzy i szyi oraz pomarańczowa sieć węzłów wokół głowy, granatowe tło z matrycą obwodów, jak we wzorach 2 i 4) + mapa głębi (`glebia
+plik.png --16bit`) + shader `packages/face/src/RobotPortrait.tsx` (paralaksa, wypaczenie ust i powiek, sieć Woronoja, poświata
+obwodów z koloru). Włączany zmienną `NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE=portret`. Zasoby: `apps/web/public/face/{portret,glebia}-{m,k}.webp`
+(WebP po `magick -unsharp 0x1.2+1.0+0`). Położenie oczu i ust każdego portretu: `PORTRAIT_MARKS` w `SceneTwarz.tsx`.
+
+Przepływ światła po obwodach (światłowód): `apps/web/public/face/przeplyw-{m,k}.png` to mapa liczona z obrazu skryptem
+`flowmap.py` (R: odległość wzdłuż śladu obwodu od jego źródła, G: maska cienkich linii obwodów, B: maska postaci).
+Shader przesuwa po śladach impulsy jaśniejszego światła i dodaje iskry w tle; prędkość i siła zależą od stanu asystenta
+(spoczynek wolno, nasłuch, myślenie szybko, mowa z akcentem w rytmie mowy). Tło i popiersie z szyją pochodzą z wcześniejszych
+portretów szerokich (`szeroki-*`): tło po usunięciu postaci (LaMa), postać z poprawionego portretu iteracji 8 (druty nad głową
+usunięte), złożone według maski postaci (rembg).
+
 ## Kto korzysta
 Sesje budowy twarzy (studio `design-studio-3d`), `packages/face`, `deploy/steps/build` (kopiuje artefakt).
 

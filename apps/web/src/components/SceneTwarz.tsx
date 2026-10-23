@@ -12,6 +12,8 @@ import {
   GranicaBledu,
   KadrKamery,
   NexusFace,
+  RobotPortrait,
+  type PortraitMarks,
   OCZY_ARKIT,
   Tlo,
   UKLAD_TLA_ARKIT,
@@ -20,7 +22,18 @@ import {
 } from "@nexus-ziko/face";
 import type { Emocja, PlecAsystenta, StanAsystenta } from "@nexus-ziko/contracts";
 
-const TRYB = process.env.NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE === "gltf" ? "gltf" : "arkit";
+const MODE_ENV = process.env.NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE;
+const TRYB = MODE_ENV === "gltf" ? "gltf" : "arkit";
+const PORTRAIT = MODE_ENV === "portret";
+const PORTRAIT_URLS: Record<PlecAsystenta, [string, string, string]> = {
+  m: ["/face/portret-m.webp", "/face/glebia-m.webp", "/face/przeplyw-m.png"],
+  k: ["/face/portret-k.webp", "/face/glebia-k.webp", "/face/przeplyw-k.png"],
+};
+// położenie oczu i ust na portrecie (współrzędne obrazu od lewego dolnego rogu)
+const PORTRAIT_MARKS: Record<PlecAsystenta, PortraitMarks> = {
+  m: { eyeLeftX: 0.422, eyeRightX: 0.598, eyeY: 0.631, mouthX: 0.514, mouthY: 0.315 },
+  k: { eyeLeftX: 0.434, eyeRightX: 0.594, eyeY: 0.605, mouthX: 0.516, mouthY: 0.353 },
+};
 /** punkt ostrości (oczy) głowy ARKit w świecie sceny */
 const OCZY_ARKIT_V = new Vector3(...OCZY_ARKIT);
 // duża twarz: głowa ok. 4/5 kadru
@@ -58,6 +71,17 @@ export function SceneTwarz({
   const gltfUrl = MODELE_GLTF[plec] || MODELE_GLTF.m;
   const arkitUrl = TRYB === "arkit" && !bezArkit[plec] ? MODELE_ARKIT[plec] : "";
   const zrodlo = arkitUrl ? "arkit" : gltfUrl ? "gltf" : "procedural";
+  if (PORTRAIT) {
+    const [mapUrl, depthUrl, flowUrl] = PORTRAIT_URLS[plec] ?? PORTRAIT_URLS.m;
+    return (
+      <Canvas className="nexus-scena" style={{ position: "fixed", inset: 0, width: "100vw", height: "100dvh", zIndex: 0 }} gl={{ antialias: false, alpha: false }} dpr={[1, 1.5]}>
+        <GranicaBledu nazwa="portretu 3D">
+          <RobotPortrait key={plec} stan={stan} mapUrl={mapUrl} depthUrl={depthUrl} flowUrl={flowUrl} levelRef={poziomUstRef} signals={sygnaly} marks={PORTRAIT_MARKS[plec] ?? PORTRAIT_MARKS.m} emocja={emocja} />
+        </GranicaBledu>
+        <Efekty stan={stan} wlaczone={!ograniczonyRuch} />
+      </Canvas>
+    );
+  }
   return (
     <Canvas
       className="nexus-scena"

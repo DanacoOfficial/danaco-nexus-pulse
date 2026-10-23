@@ -66,7 +66,6 @@ export const pl = {
   "home.genderFemale": "Ona",
   "home.saved": "Rozmowa zapisana",
   "home.notSaved": "Rozmowa nie jest zapisywana",
-  "home.signInToSave": "Zaloguj się, aby zapisywać rozmowy",
   "home.openConversation": "Otwórz zapisaną rozmowę",
   "home.resumeTitle": "Wznawiasz rozmowę: {title}",
   "home.newConversationStarted": "Nowa rozmowa",

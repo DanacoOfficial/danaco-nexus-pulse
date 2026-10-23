@@ -40,7 +40,7 @@ function readEntry(): Entry {
 
 export default function HomePage(): React.JSX.Element {
   const { t } = useI18n();
-  const { status, user, settings, updateSettings } = useAuth();
+  const { status, settings, updateSettings } = useAuth();
   const toast = useToast();
   const router = useRouter();
   const [entry, setEntry] = useState<Entry | null>(null);
@@ -227,7 +227,6 @@ export default function HomePage(): React.JSX.Element {
         <div className="nexus-status-zapisu" data-stan={saveState} role="status">
           {saveState === "saved" && t("home.saved")}
           {saveState === "off" && t("home.notSaved")}
-          {saveState === "anonymous" && user === null && status === "anonymous" && <a href="/konto">{t("home.signInToSave")}</a>}
         </div>
 
         <footer className="nexus-dol">

@@ -1,7 +1,7 @@
-// @nexus-ziko/face — sterowanie i render animowanej twarzy 3D Nexus Ziko: twarz (ARKit/TalkingHead, glTF, proceduralna),
-// tło sceny, postprocessing, kadr kamery, lip-sync PL i harmonogram ust.
+// @nexus-ziko/face — render i sterowanie twarzą Nexus Ziko (ARKit, glTF, portret 2,5D), lip-sync PL.
 export { NexusFace } from "./NexusFace";
 export type { WlasciwosciTwarzy } from "./NexusFace";
+export { RobotPortrait, type PortraitMarks } from "./RobotPortrait";
 export { Tlo } from "./Tlo";
 export { Efekty } from "./Efekty";
 export { KadrKamery, obliczKadr } from "./KadrKamery";

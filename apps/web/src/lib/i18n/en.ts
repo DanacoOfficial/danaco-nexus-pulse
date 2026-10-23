@@ -68,7 +68,6 @@ export const en: Record<MessageKey, string> = {
   "home.genderFemale": "She",
   "home.saved": "Conversation saved",
   "home.notSaved": "This conversation is not saved",
-  "home.signInToSave": "Sign in to save conversations",
   "home.openConversation": "Open saved conversation",
   "home.resumeTitle": "Resuming conversation: {title}",
   "home.newConversationStarted": "New conversation",
