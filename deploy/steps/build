@@ -12,6 +12,9 @@ command -v pnpm >/dev/null || { echo "build: brak pnpm w PATH" >&2; exit 1; }
 # Pamięć podręczna narzędzi (Turbo, pnpm) w katalogu źródła: pod sudo dziedziczone XDG_CACHE_HOME wskazuje konto root.
 export XDG_CACHE_HOME="$ZRODLO/.cache" TURBO_CACHE_DIR="$ZRODLO/.turbo" TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1
 
+# Tryb twarzy produktu: portret 2,5D (fotorealistyczny obraz z mapą głębi i przepływem światła); zmienna nadpisuje.
+export NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE="${NEXT_PUBLIC_NEXUS_ZIKO_FACE_MODE:-portret}"
+
 # Adres modelu twarzy wpinany w budowę web tylko wtedy, gdy artefakt build/face-3d projektu istnieje.
 if [ -n "${DANACO_PROJECT_DIR:-}" ] && [ -f "$DANACO_PROJECT_DIR/build/face-3d/dist/glowa.glb" ]; then
   export NEXUS_ZIKO_FACE_MODEL_URL="${NEXUS_ZIKO_FACE_MODEL_URL:-/face/glowa.glb}"
