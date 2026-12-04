@@ -96,11 +96,14 @@ export class NexusSesja {
   /** Prompt systemowy z dołączoną własną instrukcją użytkownika (jeśli jest). */
   private systemPrompt(): string {
     const base = config.model.systemPrompt();
-    return this.customInstruction ? `${base}\n\nWłasna instrukcja użytkownika (stosuj, o ile nie narusza zasad bezpieczeństwa):\n${this.customInstruction}` : base;
+    return this.customInstruction
+      ? `${base}\n\nWłasna instrukcja użytkownika (stosuj, o ile nie narusza zasad bezpieczeństwa):\n${this.customInstruction}`
+      : base;
   }
 
   private applySettings(settings: UstawieniaRozmowy | undefined): void {
-    this.customInstruction = typeof settings?.customInstruction === "string" ? settings.customInstruction.trim().slice(0, 600) : "";
+    this.customInstruction =
+      typeof settings?.customInstruction === "string" ? settings.customInstruction.trim().slice(0, 600) : "";
     this.historia[0] = { rola: "system", tresc: this.systemPrompt() };
     this.searchAllowed = settings?.webSearch !== false;
     this.recorder.setEnabled(settings?.saveHistory !== false);
@@ -112,7 +115,8 @@ export class NexusSesja {
     const stored = await this.recorder.resume(conversationId);
     if (!stored) return;
     this.savedAnnounced = true;
-    for (const message of stored) this.historia.push({ rola: message.role === "user" ? "uzytkownik" : "asystent", tresc: message.text });
+    for (const message of stored)
+      this.historia.push({ rola: message.role === "user" ? "uzytkownik" : "asystent", tresc: message.text });
     this.liczbaWiadomosci = stored.filter((m) => m.role === "user").length;
     this.wyslij("conversation.saved", { conversationId });
   }
@@ -171,9 +175,7 @@ export class NexusSesja {
         this.ustawStan("myslenie");
         zrodla = await szukajWSieci(tresc, sygnal);
         if (zrodla.length > 0) {
-          const kontekst = zrodla
-            .map((z, i) => `[${i + 1}] ${z.tytul} — ${z.url}\n${z.fragment ?? ""}`)
-            .join("\n\n");
+          const kontekst = zrodla.map((z, i) => `[${i + 1}] ${z.tytul} — ${z.url}\n${z.fragment ?? ""}`).join("\n\n");
           this.historia.push({
             rola: "system",
             tresc: `Wyniki wyszukiwania w internecie (użyj, jeśli pomocne, i podaj źródło):\n${kontekst}`,
@@ -299,10 +301,7 @@ export class NexusSesja {
     this.ustawStan("bezczynny");
   }
 
-  private wyslij<T extends KomunikatSerwera["typ"]>(
-    typ: T,
-    dane: Extract<KomunikatSerwera, { typ: T }>["dane"],
-  ): void {
+  private wyslij<T extends KomunikatSerwera["typ"]>(typ: T, dane: Extract<KomunikatSerwera, { typ: T }>["dane"]): void {
     if (this.gniazdo.readyState !== this.gniazdo.OPEN) return;
     const koperta = { typ, id: randomUUID(), seq: ++this.seq, ts: Date.now(), dane };
     this.gniazdo.send(JSON.stringify(koperta));

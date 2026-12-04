@@ -2,7 +2,16 @@
 import { randomUUID } from "node:crypto";
 import { zapytaj } from "./db.js";
 import type { ExportConversation } from "./exporters.js";
-import { cleanMessageText, cleanSources, cleanTitle, likePattern, titleFromMessage, type MessageRole, type Page, type SourceInput } from "./validation.js";
+import {
+  cleanMessageText,
+  cleanSources,
+  cleanTitle,
+  likePattern,
+  titleFromMessage,
+  type MessageRole,
+  type Page,
+  type SourceInput,
+} from "./validation.js";
 
 export interface ConversationSummary {
   id: string;
@@ -64,7 +73,10 @@ export interface CreateConversationInput {
   mode?: "text" | "voice" | undefined;
 }
 
-export async function createConversation(accountId: string, input: CreateConversationInput = {}): Promise<ConversationSummary> {
+export async function createConversation(
+  accountId: string,
+  input: CreateConversationInput = {},
+): Promise<ConversationSummary> {
   const result = await zapytaj<ConversationRow>(
     `insert into rozmowy (id, konto_id, tytul, tryb)
      values ($1, $2, $3, $4)
@@ -164,7 +176,11 @@ export interface AddMessageInput {
   sources?: unknown;
 }
 
-export async function addMessage(accountId: string, conversationId: string, input: AddMessageInput): Promise<MessageRecord | null> {
+export async function addMessage(
+  accountId: string,
+  conversationId: string,
+  input: AddMessageInput,
+): Promise<MessageRecord | null> {
   const text = cleanMessageText(input.text);
   if (!text) return null;
   const owner = await zapytaj<{ liczba_wiadomosci: number; tytul: string }>(
@@ -178,7 +194,13 @@ export async function addMessage(accountId: string, conversationId: string, inpu
     `insert into wiadomosci (id, rozmowa_id, rola, tresc, zrodla)
      values ($1, $2, $3, $4, $5)
      returning id, rola, tresc, zrodla, to_char(utworzono at time zone 'UTC', '${ISO}') as utworzono`,
-    [randomUUID(), conversationId, input.role === "user" ? "uzytkownik" : "asystent", text, sources.length > 0 ? JSON.stringify(sources) : null],
+    [
+      randomUUID(),
+      conversationId,
+      input.role === "user" ? "uzytkownik" : "asystent",
+      text,
+      sources.length > 0 ? JSON.stringify(sources) : null,
+    ],
   );
   const firstUserMessage = input.role === "user" && row.liczba_wiadomosci === 0 && row.tytul === "Nowa rozmowa";
   await zapytaj(
@@ -194,21 +216,28 @@ export async function addMessage(accountId: string, conversationId: string, inpu
 }
 
 export async function renameConversation(accountId: string, id: string, title: string): Promise<boolean> {
-  const result = await zapytaj("update rozmowy set tytul = $3, zmieniono = now() where id = $1 and konto_id = $2", [id, accountId, cleanTitle(title)]);
+  const result = await zapytaj("update rozmowy set tytul = $3, zmieniono = now() where id = $1 and konto_id = $2", [
+    id,
+    accountId,
+    cleanTitle(title),
+  ]);
   return (result.rowCount ?? 0) > 0;
 }
 
 export async function setPinned(accountId: string, id: string, pinned: boolean): Promise<boolean> {
-  const result = await zapytaj("update rozmowy set przypieta = $3 where id = $1 and konto_id = $2", [id, accountId, pinned]);
+  const result = await zapytaj("update rozmowy set przypieta = $3 where id = $1 and konto_id = $2", [
+    id,
+    accountId,
+    pinned,
+  ]);
   return (result.rowCount ?? 0) > 0;
 }
 
 export async function setArchived(accountId: string, id: string, archived: boolean): Promise<boolean> {
-  const result = await zapytaj("update rozmowy set zarchiwizowana = $3, przypieta = case when $3 then false else przypieta end where id = $1 and konto_id = $2", [
-    id,
-    accountId,
-    archived,
-  ]);
+  const result = await zapytaj(
+    "update rozmowy set zarchiwizowana = $3, przypieta = case when $3 then false else przypieta end where id = $1 and konto_id = $2",
+    [id, accountId, archived],
+  );
   return (result.rowCount ?? 0) > 0;
 }
 
@@ -232,7 +261,14 @@ export interface MessageHit {
 }
 
 export async function searchMessages(accountId: string, search: string, page: Page): Promise<MessageHit[]> {
-  const result = await zapytaj<{ rozmowa_id: string; tytul: string; id: string; rola: "uzytkownik" | "asystent"; tresc: string; utworzono: string }>(
+  const result = await zapytaj<{
+    rozmowa_id: string;
+    tytul: string;
+    id: string;
+    rola: "uzytkownik" | "asystent";
+    tresc: string;
+    utworzono: string;
+  }>(
     `select w.rozmowa_id, r.tytul, w.id, w.rola, left(w.tresc, 300) as tresc,
             to_char(w.utworzono at time zone 'UTC', '${ISO}') as utworzono
      from wiadomosci w join rozmowy r on r.id = w.rozmowa_id
@@ -260,12 +296,20 @@ export async function buildExport(accountId: string, id: string): Promise<Export
     createdAt: detail.createdAt,
     updatedAt: detail.updatedAt,
     mode: detail.mode,
-    messages: detail.messages.map((m) => ({ id: m.id, role: m.role, text: m.text, sources: m.sources, createdAt: m.createdAt })),
+    messages: detail.messages.map((m) => ({
+      id: m.id,
+      role: m.role,
+      text: m.text,
+      sources: m.sources,
+      createdAt: m.createdAt,
+    })),
   };
 }
 
 export async function exportAllConversations(accountId: string): Promise<ExportConversation[]> {
-  const list = await zapytaj<{ id: string }>("select id from rozmowy where konto_id = $1 order by utworzono", [accountId]);
+  const list = await zapytaj<{ id: string }>("select id from rozmowy where konto_id = $1 order by utworzono", [
+    accountId,
+  ]);
   const result: ExportConversation[] = [];
   for (const row of list.rows) {
     const exported = await buildExport(accountId, row.id);

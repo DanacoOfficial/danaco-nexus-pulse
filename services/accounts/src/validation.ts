@@ -93,7 +93,8 @@ export function cleanSources(value: unknown): SourceInput[] {
     const url = typeof record.url === "string" ? record.url.trim() : "";
     if (!/^https?:\/\/[^\s]{1,2000}$/i.test(url)) continue;
     const title = typeof record.title === "string" ? record.title.replace(CONTROL_CHARS, "").trim().slice(0, 200) : "";
-    const snippet = typeof record.snippet === "string" ? record.snippet.replace(CONTROL_CHARS, "").trim().slice(0, 400) : undefined;
+    const snippet =
+      typeof record.snippet === "string" ? record.snippet.replace(CONTROL_CHARS, "").trim().slice(0, 400) : undefined;
     result.push(snippet ? { title, url, snippet } : { title, url });
   }
   return result;

@@ -12,16 +12,42 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
 }
 
-export function Button({ variant = "secondary", size = "md", loading = false, className = "", children, disabled, ...rest }: ButtonProps): React.JSX.Element {
+export function Button({
+  variant = "secondary",
+  size = "md",
+  loading = false,
+  className = "",
+  children,
+  disabled,
+  ...rest
+}: ButtonProps): React.JSX.Element {
   return (
-    <button type="button" className={`nz-button ${className}`} data-variant={variant} data-size={size} data-loading={loading} disabled={disabled || loading} {...rest}>
+    <button
+      type="button"
+      className={`nz-button ${className}`}
+      data-variant={variant}
+      data-size={size}
+      data-loading={loading}
+      disabled={disabled || loading}
+      {...rest}
+    >
       {loading && <span className="nz-spinner" aria-hidden="true" />}
       {children}
     </button>
   );
 }
 
-export function LinkButton({ href, variant = "secondary", children, className = "" }: { href: string; variant?: ButtonVariant; children: React.ReactNode; className?: string }): React.JSX.Element {
+export function LinkButton({
+  href,
+  variant = "secondary",
+  children,
+  className = "",
+}: {
+  href: string;
+  variant?: ButtonVariant;
+  children: React.ReactNode;
+  className?: string;
+}): React.JSX.Element {
   return (
     <a href={href} className={`nz-button ${className}`} data-variant={variant} data-size="md">
       {children}
@@ -29,7 +55,11 @@ export function LinkButton({ href, variant = "secondary", children, className = 
   );
 }
 
-export function IconButton({ label, children, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }): React.JSX.Element {
+export function IconButton({
+  label,
+  children,
+  ...rest
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }): React.JSX.Element {
   return (
     <button type="button" className="nz-icon-button" aria-label={label} title={label} {...rest}>
       {children}
@@ -37,11 +67,27 @@ export function IconButton({ label, children, ...rest }: React.ButtonHTMLAttribu
   );
 }
 
-export function Card({ children, className = "", as: Tag = "section" }: { children: React.ReactNode; className?: string; as?: "section" | "div" | "article" }): React.JSX.Element {
+export function Card({
+  children,
+  className = "",
+  as: Tag = "section",
+}: {
+  children: React.ReactNode;
+  className?: string;
+  as?: "section" | "div" | "article";
+}): React.JSX.Element {
   return <Tag className={`nz-card ${className}`}>{children}</Tag>;
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }): React.JSX.Element {
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+}): React.JSX.Element {
   return (
     <header className="nz-page-header">
       <div>
@@ -53,7 +99,19 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
-export function Field({ label, hint, error, children, htmlFor }: { label: string; hint?: string | undefined; error?: string | undefined; children: React.ReactNode; htmlFor?: string }): React.JSX.Element {
+export function Field({
+  label,
+  hint,
+  error,
+  children,
+  htmlFor,
+}: {
+  label: string;
+  hint?: string | undefined;
+  error?: string | undefined;
+  children: React.ReactNode;
+  htmlFor?: string;
+}): React.JSX.Element {
   return (
     <div className="nz-field" data-invalid={Boolean(error)}>
       <label htmlFor={htmlFor}>{label}</label>
@@ -76,7 +134,19 @@ export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
   return <textarea className="nz-input nz-textarea" {...props} />;
 }
 
-export function Switch({ checked, onChange, label, hint, disabled = false }: { checked: boolean; onChange: (value: boolean) => void; label: string; hint?: string; disabled?: boolean }): React.JSX.Element {
+export function Switch({
+  checked,
+  onChange,
+  label,
+  hint,
+  disabled = false,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  label: string;
+  hint?: string;
+  disabled?: boolean;
+}): React.JSX.Element {
   const id = useId();
   return (
     <div className="nz-switch-row">
@@ -84,7 +154,15 @@ export function Switch({ checked, onChange, label, hint, disabled = false }: { c
         <label htmlFor={id}>{label}</label>
         {hint && <p className="nz-hint">{hint}</p>}
       </div>
-      <button id={id} type="button" role="switch" aria-checked={checked} disabled={disabled} className="nz-switch" onClick={() => onChange(!checked)}>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        disabled={disabled}
+        className="nz-switch"
+        onClick={() => onChange(!checked)}
+      >
         <span className="nz-switch-thumb" />
       </button>
     </div>
@@ -96,11 +174,28 @@ export interface Option<T extends string> {
   label: string;
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: readonly Option<T>[]; onChange: (value: T) => void; label: string }): React.JSX.Element {
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: readonly Option<T>[];
+  onChange: (value: T) => void;
+  label: string;
+}): React.JSX.Element {
   return (
     <div className="nz-segmented" role="radiogroup" aria-label={label}>
       {options.map((option) => (
-        <button key={option.value} type="button" role="radio" aria-checked={option.value === value} data-active={option.value === value} onClick={() => onChange(option.value)}>
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={option.value === value}
+          data-active={option.value === value}
+          onClick={() => onChange(option.value)}
+        >
           {option.label}
         </button>
       ))}
@@ -108,7 +203,17 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   );
 }
 
-export function Tabs<T extends string>({ value, tabs, onChange, label }: { value: T; tabs: readonly Option<T>[]; onChange: (value: T) => void; label: string }): React.JSX.Element {
+export function Tabs<T extends string>({
+  value,
+  tabs,
+  onChange,
+  label,
+}: {
+  value: T;
+  tabs: readonly Option<T>[];
+  onChange: (value: T) => void;
+  label: string;
+}): React.JSX.Element {
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     const index = tabs.findIndex((tab) => tab.value === value);
     if (event.key === "ArrowRight") onChange(tabs[(index + 1) % tabs.length]!.value);
@@ -117,7 +222,17 @@ export function Tabs<T extends string>({ value, tabs, onChange, label }: { value
   return (
     <div className="nz-tabs" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
       {tabs.map((tab) => (
-        <button key={tab.value} type="button" role="tab" id={`tab-${tab.value}`} aria-selected={tab.value === value} aria-controls={`panel-${tab.value}`} tabIndex={tab.value === value ? 0 : -1} data-active={tab.value === value} onClick={() => onChange(tab.value)}>
+        <button
+          key={tab.value}
+          type="button"
+          role="tab"
+          id={`tab-${tab.value}`}
+          aria-selected={tab.value === value}
+          aria-controls={`panel-${tab.value}`}
+          tabIndex={tab.value === value ? 0 : -1}
+          data-active={tab.value === value}
+          onClick={() => onChange(tab.value)}
+        >
           {tab.label}
         </button>
       ))}
@@ -133,7 +248,13 @@ export function TabPanel({ id, children }: { id: string; children: React.ReactNo
   );
 }
 
-export function Badge({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "accent" | "ok" | "warn" | "danger" }): React.JSX.Element {
+export function Badge({
+  children,
+  tone = "neutral",
+}: {
+  children: React.ReactNode;
+  tone?: "neutral" | "accent" | "ok" | "warn" | "danger";
+}): React.JSX.Element {
   return (
     <span className="nz-badge" data-tone={tone}>
       {children}
@@ -172,10 +293,26 @@ export function Skeleton({ lines = 3, className = "" }: { lines?: number; classN
   );
 }
 
-export function EmptyState({ title, text, action }: { title: string; text?: string; action?: React.ReactNode }): React.JSX.Element {
+export function EmptyState({
+  title,
+  text,
+  action,
+}: {
+  title: string;
+  text?: string;
+  action?: React.ReactNode;
+}): React.JSX.Element {
   return (
     <div className="nz-empty">
-      <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <svg
+        viewBox="0 0 48 48"
+        width="44"
+        height="44"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
         <circle cx="24" cy="24" r="17" opacity="0.35" />
         <path d="M16 27c2.5 4 13.5 4 16 0" strokeLinecap="round" />
         <circle cx="18" cy="20" r="1.6" fill="currentColor" />
@@ -202,7 +339,19 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
   );
 }
 
-export function Modal({ open, title, onClose, children, footer }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }): React.JSX.Element | null {
+export function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  footer,
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}): React.JSX.Element | null {
   const { t } = useI18n();
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
@@ -218,7 +367,9 @@ export function Modal({ open, title, onClose, children, footer }: { open: boolea
         onClose();
       }
       if (event.key === "Tab" && dialog.current) {
-        const focusable = dialog.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const focusable = dialog.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
         if (focusable.length === 0) return;
         const first = focusable[0]!;
         const last = focusable[focusable.length - 1]!;
@@ -302,7 +453,15 @@ export function ConfirmDialog({
   );
 }
 
-export function Pagination({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }): React.JSX.Element | null {
+export function Pagination({
+  page,
+  pages,
+  onChange,
+}: {
+  page: number;
+  pages: number;
+  onChange: (page: number) => void;
+}): React.JSX.Element | null {
   const { t } = useI18n();
   if (pages <= 1) return null;
   return (
@@ -318,7 +477,17 @@ export function Pagination({ page, pages, onChange }: { page: number; pages: num
   );
 }
 
-export function Menu({ label, ariaLabel, children, align = "right" }: { label: React.ReactNode; ariaLabel?: string; children: React.ReactNode; align?: "left" | "right" }): React.JSX.Element {
+export function Menu({
+  label,
+  ariaLabel,
+  children,
+  align = "right",
+}: {
+  label: React.ReactNode;
+  ariaLabel?: string;
+  children: React.ReactNode;
+  align?: "left" | "right";
+}): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -338,7 +507,14 @@ export function Menu({ label, ariaLabel, children, align = "right" }: { label: R
   }, [open]);
   return (
     <div className="nz-menu" ref={root}>
-      <button type="button" className="nz-menu-trigger" aria-label={ariaLabel} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button
+        type="button"
+        className="nz-menu-trigger"
+        aria-label={ariaLabel}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
         {label}
       </button>
       {open && (
@@ -350,7 +526,17 @@ export function Menu({ label, ariaLabel, children, align = "right" }: { label: R
   );
 }
 
-export function MenuItem({ children, onClick, href, danger = false }: { children: React.ReactNode; onClick?: () => void; href?: string; danger?: boolean }): React.JSX.Element {
+export function MenuItem({
+  children,
+  onClick,
+  href,
+  danger = false,
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  href?: string;
+  danger?: boolean;
+}): React.JSX.Element {
   if (href) {
     return (
       <a role="menuitem" className="nz-menu-item" data-danger={danger} href={href}>
@@ -367,7 +553,14 @@ export function MenuItem({ children, onClick, href, danger = false }: { children
 
 export function Meter({ value, max = 4, label }: { value: number; max?: number; label: string }): React.JSX.Element {
   return (
-    <div className="nz-meter" role="meter" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-label={label}>
+    <div
+      className="nz-meter"
+      role="meter"
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      aria-label={label}
+    >
       {Array.from({ length: max }, (_, index) => (
         <span key={index} data-on={index < value} data-level={value} />
       ))}
@@ -375,12 +568,24 @@ export function Meter({ value, max = 4, label }: { value: number; max?: number; 
   );
 }
 
-export function BarChart({ data, label }: { data: readonly { day: string; value: number }[]; label: string }): React.JSX.Element {
+export function BarChart({
+  data,
+  label,
+}: {
+  data: readonly { day: string; value: number }[];
+  label: string;
+}): React.JSX.Element {
   const max = Math.max(1, ...data.map((item) => item.value));
   return (
     <div className="nz-bars" role="img" aria-label={label}>
       {data.map((item) => (
-        <span key={item.day} className="nz-bar" title={`${item.day}: ${item.value}`} style={{ height: `${Math.max(4, (item.value / max) * 100)}%` }} data-empty={item.value === 0} />
+        <span
+          key={item.day}
+          className="nz-bar"
+          title={`${item.day}: ${item.value}`}
+          style={{ height: `${Math.max(4, (item.value / max) * 100)}%` }}
+          data-empty={item.value === 0}
+        />
       ))}
     </div>
   );

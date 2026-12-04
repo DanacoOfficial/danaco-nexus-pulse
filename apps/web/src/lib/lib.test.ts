@@ -76,7 +76,9 @@ describe("format", () => {
   });
 
   it("describes user agents", () => {
-    expect(describeUserAgent("Mozilla/5.0 (Windows NT 10.0) AppleWebKit Chrome/120 Safari/537")).toBe("Chrome · Windows");
+    expect(describeUserAgent("Mozilla/5.0 (Windows NT 10.0) AppleWebKit Chrome/120 Safari/537")).toBe(
+      "Chrome · Windows",
+    );
     expect(describeUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17) Safari/604")).toBe("Safari · iOS");
     expect(describeUserAgent("")).toBe("");
   });
@@ -96,7 +98,10 @@ describe("markdown", () => {
     expect(blocks.map((b) => b.type)).toEqual(["heading", "paragraph", "list", "list"]);
     expect(blocks[2]).toMatchObject({ type: "list", ordered: false });
     expect(blocks[3]).toMatchObject({ type: "list", ordered: true });
-    expect(blocks[1]).toMatchObject({ type: "paragraph", children: [{ type: "text" }, { type: "break" }, { type: "text" }] });
+    expect(blocks[1]).toMatchObject({
+      type: "paragraph",
+      children: [{ type: "text" }, { type: "break" }, { type: "text" }],
+    });
   });
 
   it("parses code fences without interpreting their content", () => {
@@ -127,12 +132,20 @@ describe("markdown", () => {
   });
 
   it("strips markdown for previews", () => {
-    expect(stripMarkdown("# Nagłówek\n\n**Pogrubione** i `kod` oraz [link](https://e.pl)\n- punkt")).toBe("Nagłówek Pogrubione i kod oraz link punkt");
+    expect(stripMarkdown("# Nagłówek\n\n**Pogrubione** i `kod` oraz [link](https://e.pl)\n- punkt")).toBe(
+      "Nagłówek Pogrubione i kod oraz link punkt",
+    );
   });
 });
 
 describe("shortcuts", () => {
-  const key = (k: string, extra: Partial<Parameters<ShortcutMatcher["match"]>[0]> = {}) => ({ key: k, ctrlKey: false, metaKey: false, altKey: false, ...extra });
+  const key = (k: string, extra: Partial<Parameters<ShortcutMatcher["match"]>[0]> = {}) => ({
+    key: k,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    ...extra,
+  });
 
   it("lists every shortcut with a label", () => {
     expect(SHORTCUTS.length).toBeGreaterThanOrEqual(7);
@@ -177,7 +190,10 @@ describe("api client", () => {
   });
 
   function stubFetch(status: number, body: unknown, headers: Record<string, string> = {}): ReturnType<typeof vi.fn> {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } }));
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } }),
+    );
     vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
   }

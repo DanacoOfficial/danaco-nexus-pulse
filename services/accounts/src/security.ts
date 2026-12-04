@@ -37,7 +37,12 @@ export function checkPassword(password: string, email = ""): PasswordReport {
   if (password.length < MIN_PASSWORD_LENGTH) problems.push("too_short");
   if (password.length > MAX_PASSWORD_LENGTH) problems.push("too_long");
   if (COMMON_PASSWORDS.has(password.toLowerCase())) problems.push("too_common");
-  const classes = [/[a-ząćęłńóśźż]/.test(password), /[A-ZĄĆĘŁŃÓŚŹŻ]/.test(password), /\d/.test(password), /[^\p{L}\d]/u.test(password)].filter(Boolean).length;
+  const classes = [
+    /[a-ząćęłńóśźż]/.test(password),
+    /[A-ZĄĆĘŁŃÓŚŹŻ]/.test(password),
+    /\d/.test(password),
+    /[^\p{L}\d]/u.test(password),
+  ].filter(Boolean).length;
   if (classes < 2) problems.push("no_variety");
   const local = email.split("@")[0]?.toLowerCase() ?? "";
   if (local.length >= 4 && password.toLowerCase().includes(local)) problems.push("contains_email");

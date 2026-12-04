@@ -3,16 +3,27 @@ import { ConversationRecorder } from "./recorder.js";
 
 type Call = { url: string; method: string; headers: Record<string, string>; body: unknown };
 
-function createFetch(responses: Record<string, { status: number; json?: unknown }>): { fetchImpl: typeof fetch; calls: Call[] } {
+function createFetch(responses: Record<string, { status: number; json?: unknown }>): {
+  fetchImpl: typeof fetch;
+  calls: Call[];
+} {
   const calls: Call[] = [];
   const fetchImpl = vi.fn(async (input: string | URL, init?: RequestInit) => {
     const url = String(input);
     const method = init?.method ?? "GET";
-    calls.push({ url, method, headers: (init?.headers ?? {}) as Record<string, string>, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+    calls.push({
+      url,
+      method,
+      headers: (init?.headers ?? {}) as Record<string, string>,
+      body: init?.body ? JSON.parse(String(init.body)) : undefined,
+    });
     const key = `${method} ${new URL(url).pathname}`;
     const match = Object.entries(responses).find(([pattern]) => new RegExp(`^${pattern}$`).test(key));
     const response = match?.[1] ?? { status: 404 };
-    return new Response(JSON.stringify(response.json ?? {}), { status: response.status, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify(response.json ?? {}), {
+      status: response.status,
+      headers: { "content-type": "application/json" },
+    });
   }) as unknown as typeof fetch;
   return { fetchImpl, calls };
 }
@@ -34,7 +45,11 @@ describe("ConversationRecorder", () => {
       "POST /api/auth/conversations": { status: 201, json: { conversation: { id: CONVERSATION } } },
       [`POST /api/auth/conversations/${CONVERSATION}/messages`]: { status: 201, json: { message: {} } },
     });
-    const recorder = new ConversationRecorder({ cookie: "nexus_pulse_sesja=abc", fetchImpl, baseUrl: "http://accounts/" });
+    const recorder = new ConversationRecorder({
+      cookie: "nexus_pulse_sesja=abc",
+      fetchImpl,
+      baseUrl: "http://accounts/",
+    });
     const [first, second] = await Promise.all([recorder.ensure("voice"), recorder.ensure("voice")]);
     expect(first).toBe(CONVERSATION);
     expect(second).toBe(CONVERSATION);
@@ -47,7 +62,9 @@ describe("ConversationRecorder", () => {
   });
 
   it("does not record empty text or when disabled", async () => {
-    const { fetchImpl, calls } = createFetch({ "POST /api/auth/conversations": { status: 201, json: { conversation: { id: CONVERSATION } } } });
+    const { fetchImpl, calls } = createFetch({
+      "POST /api/auth/conversations": { status: 201, json: { conversation: { id: CONVERSATION } } },
+    });
     const recorder = new ConversationRecorder({ cookie: "c=1", fetchImpl });
     await recorder.ensure("text");
     expect(await recorder.record("assistant", "   ")).toBe(false);
@@ -67,8 +84,13 @@ describe("ConversationRecorder", () => {
   });
 
   it("resumes a stored conversation and returns the last messages", async () => {
-    const messages = Array.from({ length: 30 }, (_, i) => ({ role: i % 2 === 0 ? "user" : "assistant", text: `m${i}` }));
-    const { fetchImpl } = createFetch({ [`GET /api/auth/conversations/${CONVERSATION}`]: { status: 200, json: { conversation: { messages } } } });
+    const messages = Array.from({ length: 30 }, (_, i) => ({
+      role: i % 2 === 0 ? "user" : "assistant",
+      text: `m${i}`,
+    }));
+    const { fetchImpl } = createFetch({
+      [`GET /api/auth/conversations/${CONVERSATION}`]: { status: 200, json: { conversation: { messages } } },
+    });
     const recorder = new ConversationRecorder({ cookie: "c=1", fetchImpl });
     const stored = await recorder.resume(CONVERSATION, 10);
     expect(stored).toHaveLength(10);

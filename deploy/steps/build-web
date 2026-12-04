@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Budowa elementu web (aplikacja Next.js w trybie standalone) dla danaco-release.
+# Użycie: deploy/steps/build-web ŹRÓDŁO WYJŚCIE
+#   ŹRÓDŁO  drzewo commita (git archive)
+#   WYJŚCIE katalog wydania; dostaje apps/web/apps/web/server.js wraz z .next/static i public (układ monorepo:
+#           node_modules w korzeniu standalone, aplikacja w podkatalogu, tak wskazuje jednostka danaco-nexus-pulse-web)
+# Krok działa z konta wydającego (nie root).
+set -euo pipefail
+
+zrodlo="${1:?brak katalogu źródła}"
+wyjscie="${2:?brak katalogu wyjścia}"
+
+export XDG_CACHE_HOME="$zrodlo/.cache" TURBO_CACHE_DIR="$zrodlo/.turbo" TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1
+
+command -v pnpm > /dev/null 2>&1 || corepack enable > /dev/null 2>&1 || true
+command -v pnpm > /dev/null 2>&1 || { echo "build-web: brak pnpm w PATH" >&2; exit 1; }
+
+cd "$zrodlo"
+pnpm install --frozen-lockfile
+pnpm exec turbo run build --filter='web...'
+
+aplikacja="$wyjscie/apps/web/apps/web"
+[ -d apps/web/.next/standalone ] || { echo "build-web: brak apps/web/.next/standalone po budowie" >&2; exit 1; }
+mkdir -p "$wyjscie/apps/web"
+cp -a apps/web/.next/standalone/. "$wyjscie/apps/web/"
+[ -f "$aplikacja/server.js" ] || { echo "build-web: brak $aplikacja/server.js w wyniku standalone" >&2; exit 1; }
+mkdir -p "$aplikacja/.next"
+cp -a apps/web/.next/static "$aplikacja/.next/static"
+[ -d apps/web/public ] && cp -a apps/web/public "$aplikacja/public"
+printf '%s\n' "${DANACO_COMMIT:?brak DANACO_COMMIT}" > "$wyjscie/VERSION"

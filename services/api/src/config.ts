@@ -42,7 +42,12 @@ export const config = {
     maxTokens: liczbaEnv("NEXUS_PULSE_MODEL_MAX_TOKENS", 2048),
     // prompt rozmowy z pliku w konfiguracji konta usługi (zmienne *_FILE, czytane przy każdej sesji — zmiana pliku działa bez restartu);
     // zmienna z samą treścią i krótki neutralny zapas tylko awaryjnie
-    systemPrompt: () => sekretOpcjonalny("NEXUS_PULSE_MODEL_SYSTEM_PROMPT_FILE") || env("NEXUS_PULSE_MODEL_SYSTEM_PROMPT", "Jesteś Nexus Pulse, asystent głosowy AI; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos."),
+    systemPrompt: () =>
+      sekretOpcjonalny("NEXUS_PULSE_MODEL_SYSTEM_PROMPT_FILE") ||
+      env(
+        "NEXUS_PULSE_MODEL_SYSTEM_PROMPT",
+        "Jesteś Nexus Pulse, asystent głosowy AI; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos.",
+      ),
   },
   google: {
     keyFile: env("NEXUS_PULSE_GOOGLE_KEY_FILE", ""),

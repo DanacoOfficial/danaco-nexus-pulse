@@ -11,7 +11,11 @@ export interface AsyncState<T> {
 }
 
 /** Ładowanie danych z anulowaniem poprzedniego żądania; zmiana `deps` wczytuje ponownie. */
-export function useAsync<T>(load: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[], enabled = true): AsyncState<T> {
+export function useAsync<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+  deps: readonly unknown[],
+  enabled = true,
+): AsyncState<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<ApiError | Error | null>(null);
   const [loading, setLoading] = useState(enabled);

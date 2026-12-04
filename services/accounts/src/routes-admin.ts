@@ -36,7 +36,12 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/auth/admin/purge", async (req, reply) => {
     if (!(await requireAdmin(req, reply)) || !(await limitWrites(req, reply))) return reply;
     const removed = await store.purgeExpired();
-    await store.logEvent(req.auth!.accountId, "admin.purge", removed as unknown as Record<string, unknown>, clientIp(req));
+    await store.logEvent(
+      req.auth!.accountId,
+      "admin.purge",
+      removed as unknown as Record<string, unknown>,
+      clientIp(req),
+    );
     return reply.send({ removed });
   });
 }

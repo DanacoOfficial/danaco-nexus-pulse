@@ -62,10 +62,11 @@ export async function zaloguj(email: string, haslo: string): Promise<Uzytkownik>
 export async function utworzSesje(uzytkownikId: string): Promise<string> {
   const token = randomBytes(32).toString("hex");
   const wygasa = new Date(Date.now() + config.sesja.ttlGodziny * 3600 * 1000);
-  await zapytaj(
-    "insert into sesje (token, konto_id, wygasa) values ($1, $2, $3)",
-    [token, uzytkownikId, wygasa.toISOString()],
-  );
+  await zapytaj("insert into sesje (token, konto_id, wygasa) values ($1, $2, $3)", [
+    token,
+    uzytkownikId,
+    wygasa.toISOString(),
+  ]);
   return token;
 }
 

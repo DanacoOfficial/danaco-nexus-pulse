@@ -45,7 +45,9 @@ export function ProfilePanel(): React.JSX.Element | null {
         <div>
           <dt>{t("account.role")}</dt>
           <dd>
-            <Badge tone={user.role === "admin" ? "accent" : "neutral"}>{user.role === "admin" ? t("account.role.admin") : t("account.role.user")}</Badge>
+            <Badge tone={user.role === "admin" ? "accent" : "neutral"}>
+              {user.role === "admin" ? t("account.role.admin") : t("account.role.user")}
+            </Badge>
           </dd>
         </div>
         <div>
@@ -118,14 +120,32 @@ export function SecurityPanel(): React.JSX.Element | null {
         }}
       >
         <Field label={t("account.password.current")} htmlFor="pw-current">
-          <TextInput id="pw-current" type="password" autoComplete="current-password" value={current} onChange={(event) => setCurrent(event.target.value)} />
+          <TextInput
+            id="pw-current"
+            type="password"
+            autoComplete="current-password"
+            value={current}
+            onChange={(event) => setCurrent(event.target.value)}
+          />
         </Field>
         <Field label={t("account.password.new")} htmlFor="pw-new">
-          <TextInput id="pw-new" type="password" autoComplete="new-password" value={next} onChange={(event) => setNext(event.target.value)} />
+          <TextInput
+            id="pw-new"
+            type="password"
+            autoComplete="new-password"
+            value={next}
+            onChange={(event) => setNext(event.target.value)}
+          />
         </Field>
         <PasswordStrength password={next} email={user.email} />
         <Field label={t("account.password.repeat")} htmlFor="pw-repeat" error={error ?? undefined}>
-          <TextInput id="pw-repeat" type="password" autoComplete="new-password" value={repeat} onChange={(event) => setRepeat(event.target.value)} />
+          <TextInput
+            id="pw-repeat"
+            type="password"
+            autoComplete="new-password"
+            value={repeat}
+            onChange={(event) => setRepeat(event.target.value)}
+          />
         </Field>
         <Button type="submit" variant="primary" loading={busy} disabled={!current || !next || !repeat}>
           {t("account.password.submit")}
@@ -135,7 +155,13 @@ export function SecurityPanel(): React.JSX.Element | null {
   );
 }
 
-function SessionRow({ session, onRevoke }: { session: SessionInfo; onRevoke: (id: string) => void }): React.JSX.Element {
+function SessionRow({
+  session,
+  onRevoke,
+}: {
+  session: SessionInfo;
+  onRevoke: (id: string) => void;
+}): React.JSX.Element {
   const { t, language } = useI18n();
   return (
     <li className="nz-session">
@@ -245,7 +271,11 @@ export function UsagePanel(): React.JSX.Element {
               ))}
             </ul>
             <h3>{t("account.usage.last30")}</h3>
-            {series.some((entry) => entry.value > 0) ? <BarChart data={series} label={t("account.usage.last30")} /> : <p className="nz-muted">{t("account.usage.noData")}</p>}
+            {series.some((entry) => entry.value > 0) ? (
+              <BarChart data={series} label={t("account.usage.last30")} />
+            ) : (
+              <p className="nz-muted">{t("account.usage.noData")}</p>
+            )}
           </>
         )}
       </Card>
@@ -287,7 +317,13 @@ export function DangerPanel({ onDeleted }: { onDeleted: () => void }): React.JSX
         <h2>{t("account.danger.title")}</h2>
         <p>{t("account.danger.text")}</p>
         <Field label={t("account.danger.passwordLabel")} htmlFor="danger-password" error={error ?? undefined}>
-          <TextInput id="danger-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          <TextInput
+            id="danger-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
         </Field>
         <Button variant="danger" disabled={!password} onClick={() => setConfirm(true)}>
           {t("account.danger.submit")}
@@ -306,7 +342,9 @@ export function DangerPanel({ onDeleted }: { onDeleted: () => void }): React.JSX
             toast.show(t("account.danger.done"), "success");
             onDeleted();
           } catch (cause) {
-            setError(cause instanceof ApiError && cause.code === "zle_haslo" ? t("account.danger.wrong") : t("common.error"));
+            setError(
+              cause instanceof ApiError && cause.code === "zle_haslo" ? t("account.danger.wrong") : t("common.error"),
+            );
           }
         }}
       />

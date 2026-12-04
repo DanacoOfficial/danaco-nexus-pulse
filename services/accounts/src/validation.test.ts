@@ -54,7 +54,9 @@ describe("titles", () => {
   });
 
   it("derives a title from the first sentence", () => {
-    expect(titleFromMessage("Jaka jest stolica Francji? Chciałbym wiedzieć więcej.")).toBe("Jaka jest stolica Francji?");
+    expect(titleFromMessage("Jaka jest stolica Francji? Chciałbym wiedzieć więcej.")).toBe(
+      "Jaka jest stolica Francji?",
+    );
     expect(titleFromMessage("   ")).toBe("Nowa rozmowa");
   });
 

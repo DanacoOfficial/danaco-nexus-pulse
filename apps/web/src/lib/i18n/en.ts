@@ -222,7 +222,8 @@ export const en: Record<MessageKey, string> = {
   "account.event.conversations.deleted_all": "All conversations deleted",
   "account.event.data.exported": "Data exported",
   "account.danger.title": "Delete account",
-  "account.danger.text": "Deleting your account permanently removes your profile, settings and all conversations. This cannot be undone.",
+  "account.danger.text":
+    "Deleting your account permanently removes your profile, settings and all conversations. This cannot be undone.",
   "account.danger.passwordLabel": "Enter your password to confirm",
   "account.danger.submit": "Delete account permanently",
   "account.danger.done": "Your account has been deleted.",
@@ -259,11 +260,13 @@ export const en: Record<MessageKey, string> = {
   "auth.problem.too_long": "The password is too long.",
   "onboarding.title": "Welcome to Nexus Pulse",
   "onboarding.step1.title": "Talk with your voice",
-  "onboarding.step1.text": "Tap the microphone and speak. Nexus answers aloud and the on-screen animation reacts to your voice.",
+  "onboarding.step1.text":
+    "Tap the microphone and speak. Nexus answers aloud and the on-screen animation reacts to your voice.",
   "onboarding.step2.title": "Or type",
   "onboarding.step2.text": "Switch to text mode when you cannot speak. Answers can include sources from the web.",
   "onboarding.step3.title": "Read the colours",
-  "onboarding.step3.text": "Red with a REC label means your voice is being recorded, violet means thinking, and ice blue means Nexus is speaking.",
+  "onboarding.step3.text":
+    "Red with a REC label means your voice is being recorded, violet means thinking, and ice blue means Nexus is speaking.",
   "onboarding.step4.title": "Your conversations",
   "onboarding.step4.text": "Signed-in users get conversation history, search and export. Your data belongs to you.",
   "onboarding.start": "Let's go",
@@ -273,17 +276,22 @@ export const en: Record<MessageKey, string> = {
   "help.faq.q1": "How do I start a conversation?",
   "help.faq.a1": "On the main screen tap the microphone and speak, or switch to “Text” and type a message.",
   "help.faq.q2": "Why can't Nexus hear me?",
-  "help.faq.a2": "Check that the browser is allowed to use the microphone (padlock icon by the address) and that the right microphone is selected in your system.",
+  "help.faq.a2":
+    "Check that the browser is allowed to use the microphone (padlock icon by the address) and that the right microphone is selected in your system.",
   "help.faq.q3": "Are conversations saved?",
-  "help.faq.a3": "Only when you are signed in and have not turned saving off in settings. Conversations while signed out are not saved.",
+  "help.faq.a3":
+    "Only when you are signed in and have not turned saving off in settings. Conversations while signed out are not saved.",
   "help.faq.q4": "How do I delete conversations and my account?",
-  "help.faq.a4": "Delete conversations in History and the account in the “Data and deletion” section of the Account page.",
+  "help.faq.a4":
+    "Delete conversations in History and the account in the “Data and deletion” section of the Account page.",
   "help.faq.q5": "How does Nexus know current information?",
-  "help.faq.a5": "For questions about current matters Nexus uses a web search and cites sources. You can turn this off in settings.",
+  "help.faq.a5":
+    "For questions about current matters Nexus uses a web search and cites sources. You can turn this off in settings.",
   "help.faq.q6": "Can I use it on my phone?",
   "help.faq.a6": "Yes. Nexus Pulse works like an app: choose “Add to Home Screen” in your browser.",
   "help.faq.q7": "Nexus is wrong. What now?",
-  "help.faq.a7": "An AI assistant can make mistakes. Check important information in the sources, and rate the answer with a thumbs down — it helps us improve.",
+  "help.faq.a7":
+    "An AI assistant can make mistakes. Check important information in the sources, and rate the answer with a thumbs down — it helps us improve.",
   "help.intro.title": "Introduction",
   "help.intro.text": "A short tour of voice chat, text mode and history.",
   "help.intro.open": "Show introduction",
@@ -300,32 +308,44 @@ export const en: Record<MessageKey, string> = {
   "privacy.title": "Privacy policy",
   "privacy.updated": "Version of 22 October 2026",
   "privacy.s1.title": "What data we process",
-  "privacy.s1.text": "Email address, name and password (stored only as a hash), settings, and conversations if you have an account and saving is on. Speech is sent for recognition only while an utterance is processed and is not stored.",
+  "privacy.s1.text":
+    "Email address, name and password (stored only as a hash), settings, and conversations if you have an account and saving is on. Speech is sent for recognition only while an utterance is processed and is not stored.",
   "privacy.s2.title": "Why",
-  "privacy.s2.text": "To run the assistant (answers, speech synthesis, search), to sign you in and to remember your settings and conversation history.",
+  "privacy.s2.text":
+    "To run the assistant (answers, speech synthesis, search), to sign you in and to remember your settings and conversation history.",
   "privacy.s3.title": "Processors",
-  "privacy.s3.text": "Speech recognition, speech synthesis and web search are provided by Google services; answers are generated by a language model supplied by Danaco through the model gateway.",
+  "privacy.s3.text":
+    "Speech recognition, speech synthesis and web search are provided by Google services; answers are generated by a language model supplied by Danaco through the model gateway.",
   "privacy.s4.title": "Your rights",
-  "privacy.s4.text": "You can download your data, delete conversations and delete your account at any time — in settings and on the Account page. Deletion is permanent.",
+  "privacy.s4.text":
+    "You can download your data, delete conversations and delete your account at any time — in settings and on the Account page. Deletion is permanent.",
   "privacy.s5.title": "Cookies",
-  "privacy.s5.text": "We use one essential session cookie (httpOnly) that keeps you signed in. We do not use advertising or tracking cookies.",
+  "privacy.s5.text":
+    "We use one essential session cookie (httpOnly) that keeps you signed in. We do not use advertising or tracking cookies.",
   "privacy.s6.title": "Security",
-  "privacy.s6.text": "Connections are encrypted (HTTPS), passwords are hashed with scrypt and sign-in attempts are rate limited. Account events (sign-ins, changes) are recorded for your security and deleted after 180 days.",
+  "privacy.s6.text":
+    "Connections are encrypted (HTTPS), passwords are hashed with scrypt and sign-in attempts are rate limited. Account events (sign-ins, changes) are recorded for your security and deleted after 180 days.",
   "terms.title": "Terms of service",
   "terms.updated": "Version of 22 October 2026",
   "terms.s1.title": "The service",
-  "terms.s1.text": "Nexus Pulse is an AI voice assistant available in the browser. The service is under development and may contain errors.",
+  "terms.s1.text":
+    "Nexus Pulse is an AI voice assistant available in the browser. The service is under development and may contain errors.",
   "terms.s2.title": "AI answers",
-  "terms.s2.text": "Answers are generated by a language model and may be wrong or incomplete. They are not legal, medical or financial advice. Verify important information in the sources.",
+  "terms.s2.text":
+    "Answers are generated by a language model and may be wrong or incomplete. They are not legal, medical or financial advice. Verify important information in the sources.",
   "terms.s3.title": "Acceptable use",
-  "terms.s3.text": "Do not use the service for unlawful activity, to harass others or for automated abuse. We may restrict or block an account that breaks these rules.",
+  "terms.s3.text":
+    "Do not use the service for unlawful activity, to harass others or for automated abuse. We may restrict or block an account that breaks these rules.",
   "terms.s4.title": "Account",
-  "terms.s4.text": "You are responsible for the security of your password. You can delete your account at any time, which deletes your data.",
+  "terms.s4.text":
+    "You are responsible for the security of your password. You can delete your account at any time, which deletes your data.",
   "terms.s5.title": "Changes",
   "terms.s5.text": "We may change the service and these terms; we will announce significant changes in the app.",
   "about.title": "About Nexus Pulse",
-  "about.text1": "Nexus Pulse is a voice AI assistant. You speak, it listens, thinks and answers aloud, while a live animation shows what is happening: recording, thinking and speaking.",
-  "about.text2": "It is a product of the Danaco Nexus family. The animation is rendered in real time in your browser and reacts to sound, and answers rely on a language model and current information from the web.",
+  "about.text1":
+    "Nexus Pulse is a voice AI assistant. You speak, it listens, thinks and answers aloud, while a live animation shows what is happening: recording, thinking and speaking.",
+  "about.text2":
+    "It is a product of the Danaco Nexus family. The animation is rendered in real time in your browser and reacts to sound, and answers rely on a language model and current information from the web.",
   "about.version": "Version {version}",
   "admin.title": "Administration",
   "admin.subtitle": "Usage overview and account management.",

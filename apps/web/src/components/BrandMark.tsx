@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { useId } from "react";
 
-// Znak Nexus Pulse jako SVG z osobno animowanymi kreskami (geometria identyczna z docs/marka/znak/generuj.py).
+// Znak Nexus Pulse jako SVG z osobno animowanymi kreskami (geometria identyczna z design/brand/znak/generuj.py).
 const PEAKS: ReadonlyArray<readonly [number, number]> = [
   [24, 0.55],
   [78, 1.0],
@@ -38,7 +38,15 @@ const GEOMETRY = Array.from({ length: BARS }, (_, i) => {
 export function BrandMark({ size = 96, animated = false }: { size?: number; animated?: boolean }): React.JSX.Element {
   const id = useId().replace(/:/g, "");
   return (
-    <svg className="pulse-mark" data-animated={animated} width={size} height={size} viewBox="0 0 128 128" fill="none" aria-hidden="true">
+    <svg
+      className="pulse-mark"
+      data-animated={animated}
+      width={size}
+      height={size}
+      viewBox="0 0 128 128"
+      fill="none"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={`g${id}`} x1="14" y1="10" x2="116" y2="118" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#FFB14A" />

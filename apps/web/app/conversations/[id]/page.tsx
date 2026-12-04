@@ -4,7 +4,22 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Markdown } from "@/components/Markdown";
-import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorNote, LinkButton, Menu, MenuItem, Modal, PageHeader, Skeleton, TextInput, Field } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  ErrorNote,
+  LinkButton,
+  Menu,
+  MenuItem,
+  Modal,
+  PageHeader,
+  Skeleton,
+  TextInput,
+  Field,
+} from "@/components/ui";
 import { ApiError, api, type StoredMessage } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { messageCountLabel } from "@/lib/i18n/core";
@@ -61,7 +76,11 @@ export default function ConversationPage(): React.JSX.Element {
   const [renaming, setRenaming] = useState(false);
   const [title, setTitle] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const conversation = useAsync((signal) => api.getConversation(params.id, signal), [params.id], status === "authenticated");
+  const conversation = useAsync(
+    (signal) => api.getConversation(params.id, signal),
+    [params.id],
+    status === "authenticated",
+  );
   const item = conversation.data?.conversation ?? null;
 
   if (status === "anonymous") {
@@ -94,7 +113,11 @@ export default function ConversationPage(): React.JSX.Element {
     <AppShell>
       <PageHeader
         title={item?.title ?? t("common.loading")}
-        {...(item ? { subtitle: `${messageCountLabel(language, item.messageCount)} · ${formatDateTime(item.createdAt, language)}` } : {})}
+        {...(item
+          ? {
+              subtitle: `${messageCountLabel(language, item.messageCount)} · ${formatDateTime(item.createdAt, language)}`,
+            }
+          : {})}
         actions={
           item ? (
             <>
@@ -115,8 +138,12 @@ export default function ConversationPage(): React.JSX.Element {
                 >
                   {t("conversations.rename")}
                 </MenuItem>
-                <MenuItem onClick={() => void update({ pinned: !item.pinned })}>{item.pinned ? t("conversations.unpin") : t("conversations.pin")}</MenuItem>
-                <MenuItem onClick={() => void update({ archived: !item.archived })}>{item.archived ? t("conversations.unarchive") : t("conversations.archive")}</MenuItem>
+                <MenuItem onClick={() => void update({ pinned: !item.pinned })}>
+                  {item.pinned ? t("conversations.unpin") : t("conversations.pin")}
+                </MenuItem>
+                <MenuItem onClick={() => void update({ archived: !item.archived })}>
+                  {item.archived ? t("conversations.unarchive") : t("conversations.archive")}
+                </MenuItem>
                 <MenuItem danger onClick={() => setDeleting(true)}>
                   {t("conversations.delete")}
                 </MenuItem>
@@ -133,7 +160,12 @@ export default function ConversationPage(): React.JSX.Element {
       </nav>
 
       {conversation.loading && !item && <Skeleton lines={8} />}
-      {notFound && <EmptyState title={t("conversations.notFound")} action={<LinkButton href="/conversations">{t("conversations.title")}</LinkButton>} />}
+      {notFound && (
+        <EmptyState
+          title={t("conversations.notFound")}
+          action={<LinkButton href="/conversations">{t("conversations.title")}</LinkButton>}
+        />
+      )}
       {conversation.error && !notFound && <ErrorNote message={t("common.error")} onRetry={conversation.reload} />}
 
       {item && (
@@ -165,7 +197,13 @@ export default function ConversationPage(): React.JSX.Element {
         }
       >
         <Field label={t("conversations.renameLabel")} htmlFor="title-input">
-          <TextInput id="title-input" value={title} maxLength={120} autoFocus onChange={(event) => setTitle(event.target.value)} />
+          <TextInput
+            id="title-input"
+            value={title}
+            maxLength={120}
+            autoFocus
+            onChange={(event) => setTitle(event.target.value)}
+          />
         </Field>
       </Modal>
 

@@ -2,7 +2,24 @@
 import type * as React from "react";
 import { useCallback, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorNote, Field, LinkButton, Menu, MenuItem, Modal, PageHeader, Pagination, Skeleton, Tabs, TextInput } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  ErrorNote,
+  Field,
+  LinkButton,
+  Menu,
+  MenuItem,
+  Modal,
+  PageHeader,
+  Pagination,
+  Skeleton,
+  Tabs,
+  TextInput,
+} from "@/components/ui";
 import { ApiError, api, type ConversationSummary, type MessageHit } from "@/lib/api";
 import { formatRelative } from "@/lib/format";
 import { messageCountLabel } from "@/lib/i18n/core";
@@ -29,7 +46,10 @@ function ConversationRow({
   const { t, language } = useI18n();
   const toast = useToast();
 
-  const patch = async (change: { pinned?: boolean; archived?: boolean }, message: "conversations.archivedDone" | "conversations.unarchivedDone" | null): Promise<void> => {
+  const patch = async (
+    change: { pinned?: boolean; archived?: boolean },
+    message: "conversations.archivedDone" | "conversations.unarchivedDone" | null,
+  ): Promise<void> => {
     try {
       await api.updateConversation(item.id, change);
       if (message) toast.show(t(message), "success");
@@ -55,9 +75,18 @@ function ConversationRow({
       </a>
       <Menu label={<span aria-hidden="true">⋯</span>}>
         <MenuItem href={`/?c=${item.id}`}>{t("conversations.continue")}</MenuItem>
-        <MenuItem onClick={() => void patch({ pinned: !item.pinned }, null)}>{item.pinned ? t("conversations.unpin") : t("conversations.pin")}</MenuItem>
+        <MenuItem onClick={() => void patch({ pinned: !item.pinned }, null)}>
+          {item.pinned ? t("conversations.unpin") : t("conversations.pin")}
+        </MenuItem>
         <MenuItem onClick={() => onRename(item)}>{t("conversations.rename")}</MenuItem>
-        <MenuItem onClick={() => void patch({ archived: !item.archived }, item.archived ? "conversations.unarchivedDone" : "conversations.archivedDone")}>
+        <MenuItem
+          onClick={() =>
+            void patch(
+              { archived: !item.archived },
+              item.archived ? "conversations.unarchivedDone" : "conversations.archivedDone",
+            )
+          }
+        >
           {item.archived ? t("conversations.unarchive") : t("conversations.archive")}
         </MenuItem>
         <MenuItem danger onClick={() => onDelete(item)}>
@@ -96,7 +125,8 @@ function Hits({ hits, query }: { hits: readonly MessageHit[]; query: string }): 
             <a href={`/conversations/${hit.conversationId}`}>
               <strong>{hit.conversationTitle}</strong>
               <span className="nz-muted">
-                {hit.role === "user" ? t("conversations.you") : t("conversations.assistant")} · {formatRelative(hit.createdAt, language)}
+                {hit.role === "user" ? t("conversations.you") : t("conversations.assistant")} ·{" "}
+                {formatRelative(hit.createdAt, language)}
               </span>
               <span className="nz-hit-text">{highlight(hit.text, query)}</span>
             </a>
@@ -120,8 +150,22 @@ export default function ConversationsPage(): React.JSX.Element {
   const [deleting, setDeleting] = useState<ConversationSummary | null>(null);
   const [deletingAll, setDeletingAll] = useState(false);
 
-  const list = useAsync(() => api.listConversations({ q: debounced, archived: tab === "archived", limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }), [debounced, tab, page], status === "authenticated");
-  const hits = useAsync(() => (debounced.length >= 2 ? api.searchMessages(debounced, 10) : Promise.resolve({ hits: [] as MessageHit[] })), [debounced], status === "authenticated");
+  const list = useAsync(
+    () =>
+      api.listConversations({
+        q: debounced,
+        archived: tab === "archived",
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      }),
+    [debounced, tab, page],
+    status === "authenticated",
+  );
+  const hits = useAsync(
+    () => (debounced.length >= 2 ? api.searchMessages(debounced, 10) : Promise.resolve({ hits: [] as MessageHit[] })),
+    [debounced],
+    status === "authenticated",
+  );
 
   const reload = list.reload;
   const startRename = useCallback((item: ConversationSummary) => {
@@ -160,7 +204,11 @@ export default function ConversationsPage(): React.JSX.Element {
     );
   }
 
-  const emptyTitle = debounced ? t("conversations.emptySearch", { query: debounced }) : tab === "archived" ? t("conversations.emptyArchive") : t("conversations.empty");
+  const emptyTitle = debounced
+    ? t("conversations.emptySearch", { query: debounced })
+    : tab === "archived"
+      ? t("conversations.emptyArchive")
+      : t("conversations.empty");
   const showHint = !debounced && tab === "active";
 
   return (
@@ -210,7 +258,14 @@ export default function ConversationsPage(): React.JSX.Element {
         </div>
       </div>
 
-      {list.error && <ErrorNote message={list.error instanceof ApiError && list.error.status === 0 ? t("common.networkError") : t("common.error")} onRetry={reload} />}
+      {list.error && (
+        <ErrorNote
+          message={
+            list.error instanceof ApiError && list.error.status === 0 ? t("common.networkError") : t("common.error")
+          }
+          onRetry={reload}
+        />
+      )}
       {list.loading && !list.data && <Skeleton lines={6} />}
 
       {list.data && list.data.items.length === 0 && (
@@ -231,7 +286,13 @@ export default function ConversationsPage(): React.JSX.Element {
         <Card className="nz-list-card">
           <ul className="nz-conversations" aria-busy={list.loading}>
             {list.data.items.map((item) => (
-              <ConversationRow key={item.id} item={item} onChanged={reload} onRename={startRename} onDelete={setDeleting} />
+              <ConversationRow
+                key={item.id}
+                item={item}
+                onChanged={reload}
+                onRename={startRename}
+                onDelete={setDeleting}
+              />
             ))}
           </ul>
         </Card>
@@ -254,7 +315,14 @@ export default function ConversationsPage(): React.JSX.Element {
         }
       >
         <Field label={t("conversations.renameLabel")} htmlFor="rename-input">
-          <TextInput id="rename-input" value={renameValue} maxLength={120} autoFocus onChange={(event) => setRenameValue(event.target.value)} onKeyDown={(event) => event.key === "Enter" && void saveRename()} />
+          <TextInput
+            id="rename-input"
+            value={renameValue}
+            maxLength={120}
+            autoFocus
+            onChange={(event) => setRenameValue(event.target.value)}
+            onKeyDown={(event) => event.key === "Enter" && void saveRename()}
+          />
         </Field>
       </Modal>
 

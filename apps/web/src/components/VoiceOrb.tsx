@@ -16,7 +16,10 @@ const STATE_MAP: Record<StanAsystenta, VizState> = {
 
 function motionReduced(): boolean {
   if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+  return (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reducedMotion === "true"
+  );
 }
 
 export function VoiceOrb({ state, signals }: { state: StanAsystenta; signals: VoiceSignals }): React.JSX.Element {

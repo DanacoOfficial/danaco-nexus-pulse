@@ -31,16 +31,37 @@ function findNext(text: string): Match | null {
   if (code) candidates.push({ index: code.index, length: code[0].length, node: { type: "code", text: code[1] ?? "" } });
   const link = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/.exec(text);
   if (link && isSafeUrl(link[2] ?? "")) {
-    candidates.push({ index: link.index, length: link[0].length, node: { type: "link", href: link[2] ?? "", children: parseInline(link[1] ?? "") } });
+    candidates.push({
+      index: link.index,
+      length: link[0].length,
+      node: { type: "link", href: link[2] ?? "", children: parseInline(link[1] ?? "") },
+    });
   }
   const strong = /\*\*([^*\n]+?)\*\*/.exec(text);
-  if (strong) candidates.push({ index: strong.index, length: strong[0].length, node: { type: "strong", children: parseInline(strong[1] ?? "") } });
+  if (strong)
+    candidates.push({
+      index: strong.index,
+      length: strong[0].length,
+      node: { type: "strong", children: parseInline(strong[1] ?? "") },
+    });
   const em = /(?<![*\w])\*([^*\n]+?)\*(?![*\w])|(?<![_\w])_([^_\n]+?)_(?![_\w])/.exec(text);
-  if (em) candidates.push({ index: em.index, length: em[0].length, node: { type: "em", children: parseInline(em[1] ?? em[2] ?? "") } });
+  if (em)
+    candidates.push({
+      index: em.index,
+      length: em[0].length,
+      node: { type: "em", children: parseInline(em[1] ?? em[2] ?? "") },
+    });
   const bare = /https?:\/\/[^\s<>"')\]]+[^\s<>"')\].,;:!?]/.exec(text);
-  if (bare && isSafeUrl(bare[0])) candidates.push({ index: bare.index, length: bare[0].length, node: { type: "link", href: bare[0], children: [{ type: "text", text: bare[0] }] } });
+  if (bare && isSafeUrl(bare[0]))
+    candidates.push({
+      index: bare.index,
+      length: bare[0].length,
+      node: { type: "link", href: bare[0], children: [{ type: "text", text: bare[0] }] },
+    });
   if (candidates.length === 0) return null;
-  return candidates.reduce((best, current) => (current.index < best.index || (current.index === best.index && current.length > best.length) ? current : best));
+  return candidates.reduce((best, current) =>
+    current.index < best.index || (current.index === best.index && current.length > best.length) ? current : best,
+  );
 }
 
 export function parseInline(text: string): Inline[] {
@@ -104,7 +125,11 @@ export function parseMarkdown(source: string): Block[] {
     const heading = HEADING.exec(line);
     if (heading) {
       flush();
-      blocks.push({ type: "heading", level: (heading[1]?.length ?? 1) as 1 | 2 | 3, children: parseInline(heading[2] ?? "") });
+      blocks.push({
+        type: "heading",
+        level: (heading[1]?.length ?? 1) as 1 | 2 | 3,
+        children: parseInline(heading[2] ?? ""),
+      });
       continue;
     }
     const bullet = BULLET.exec(line);

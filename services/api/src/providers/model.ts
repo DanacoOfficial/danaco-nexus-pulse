@@ -57,10 +57,7 @@ function wyciagnijDelta(zdarzenie: unknown): string {
 }
 
 /** Strumień fragmentów odpowiedzi modelu. Gdy brama nieskonfigurowana — tryb zapasowy. */
-export async function* strumienOdpowiedzi(
-  wiadomosci: Wiadomosc[],
-  sygnal: AbortSignal,
-): AsyncGenerator<string> {
+export async function* strumienOdpowiedzi(wiadomosci: Wiadomosc[], sygnal: AbortSignal): AsyncGenerator<string> {
   const url = config.model.gatewayUrl;
   const token = config.model.token();
   if (!url) {
@@ -82,7 +79,10 @@ export async function* strumienOdpowiedzi(
   for (let proba = 1; proba <= prob; proba++) {
     odpowiedz = await fetch(url, { method: "POST", headers: naglowki, body: cialo, signal: sygnal });
     if ((odpowiedz.status !== 429 && odpowiedz.status !== 529) || proba === prob) break;
-    const poczekaj = Math.min(8000, Number(odpowiedz.headers.get("retry-after") ?? "0") * 1000 || 1000 * 2 ** (proba - 1));
+    const poczekaj = Math.min(
+      8000,
+      Number(odpowiedz.headers.get("retry-after") ?? "0") * 1000 || 1000 * 2 ** (proba - 1),
+    );
     await odpowiedz.body?.cancel();
     await new Promise<void>((gotowe, przerwij) => {
       const t = setTimeout(gotowe, poczekaj);

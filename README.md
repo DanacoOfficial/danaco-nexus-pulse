@@ -1,45 +1,77 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+
+> **About.** Danaco Nexus Pulse: voice AI assistant with a live voice-reactive animation, real-time voice and text conversations, internet access. Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
+
 # Nexus Pulse
 
 Głosowy asystent AI, którego interfejsem jest żywa animacja reagująca na głos (rdzeń „nagrywania” i pierścienie fali),
 rozmawiający z użytkownikiem głosowo w czasie rzeczywistym — z dostępem do internetu i trybem tekstowym. Repozytorium w układzie monorepo (konwencja Vercel:
 pnpm workspaces + Turborepo).
 
-## Myśl przewodnia
-„Nexus powiedz mi…" · „Hej Nexus" — szybki dostęp do żywego asystenta, którego zapytasz dosłownie o wszystko.
-Pytaj o co chcesz, nie ma tematów tabu.
+„Nexus powiedz mi…” · „Hej Nexus” — szybki dostęp do żywego asystenta, którego zapytasz dosłownie o wszystko.
 
-## Układ monorepo
-| Katalog | Zawartość |
-|---|---|
-| `apps/web` | Aplikacja webowa (Next.js, App Router): interfejs, wizualizator głosu, tryb głosowy i tekstowy, konta, PWA z auto-aktualizacją |
-| `services/api` | Backend czasu rzeczywistego (Fastify + WebSocket): tor głosowy STT→model→TTS, narzędzia (web-search), orkiestracja sesji |
-| `services/accounts` | Konta i logowanie (wydzielalny moduł; docelowo własna jednostka `danaco-nexus-pulse-auth`) |
-| `packages/typescript` | Wspólne typy, konfiguracja (odczyt zmiennych środowiskowych), klient bramy modelu |
-| `packages/ui` | Komponenty interfejsu (system projektowy, tokeny) |
-| `packages/voice` | Klient audio przeglądarki: nagrywanie, VAD, analiza poziomu i widma głosu |
-| `packages/viz` | Wizualizator głosu (WebGL): rdzeń „nagrywania”, pierścienie fali, stany rozmowy |
-| `contracts` | Kontrakt komunikatów WebSocket i API — jedno źródło prawdy typów klient↔serwer |
-| `databases` | Schemat i migracje PostgreSQL, konfiguracja Valkey i Qdrant |
-| `deploy` | Przepis wydania (`release.conf`, `steps/`, `systemd/`) dla `danaco-managed-deploy --project` |
-| `tests` | Testy jednostkowe, e2e, obciążeniowe, dostępności (WCAG) |
-| `tools` | Narzędzia projektu (m.in. `danaco-nexus-pulse-rollback-base`) |
-| `docs` | Dokumentacja: architektura, decyzje (ADR), API, marka, runbooki |
+## Metryka dokumentu
 
-## Zasady
-- **Zero kodu sztywnego.** Każda funkcja, dostawca i zakres sterowany zmiennymi środowiskowymi/systemowymi
-  (feature flags) — patrz `.env.example`. Sekrety wyłącznie przez pliki wskazane zmiennymi `*_FILE`.
-- **Jedno źródło prawdy typów** w `contracts`.
-- Praca po polsku (kod: nazwy techniczne w oryginale, komentarze i dokumentacja po polsku), commity po polsku.
+| Pole         | Wartość                                                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Dokument     | README repozytorium `danaco-nexus-pulse`                                                                                           |
+| Właściciel   | Danaco Official                                                                                                                    |
+| Zakres       | aplikacja webowa (Next.js, PWA), usługi `api` (WebSocket, tor głosowy) i `accounts` (konta), kontrakt, schemat bazy, przepis wydań |
+| Repozytorium | GitHub `DanacoOfficial/danaco-nexus-pulse` (prywatne), gałąź `main`                                                                |
 
-## Praca lokalna
-```bash
-pnpm install
-pnpm dev        # uruchomienie aplikacji i usług w trybie deweloperskim
-pnpm build      # budowa wszystkich pakietów
-pnpm test       # testy
+Lokalizacja na serwerze danaco-nexus: `/danaco-nexus/danaco-projects/danaco-nexus-pulse/repository`.
+
+## Układ
+
+```
+apps/web                    aplikacja webowa (Next.js, App Router): interfejs, wizualizator głosu, tryb głosowy i tekstowy, konta, PWA
+services/api                backend czasu rzeczywistego (Fastify + WebSocket): tor głosowy STT → model → TTS, narzędzia, sesje
+services/accounts           konta i logowanie (osobna jednostka danaco-nexus-pulse-auth)
+packages/{typescript,ui,voice,viz}  typy i konfiguracja, komponenty i tokeny, klient audio, wizualizator WebGL
+contracts/                  kontrakt komunikatów WebSocket i API (jedno źródło typów klient ↔ serwer)
+databases/{postgresql,qdrant,valkey}  schemat i migracje PostgreSQL, definicje pozostałych baz
+deploy/                     przepis wydań danaco-release (release.conf, steps/build-server, steps/build-web, steps/activate-server)
+tests/{unit,e2e,load,wcag}  testy
+tools/                      danaco-nexus-pulse-db (klaster i migracje bazy etapu), dns/ (rekordy DNS)
+design/brand/               księga marki, generator znaku
+docs/{architecture,adr,runbooks}
 ```
 
+## Szybki start
+
+```bash
+git config core.hooksPath .githooks     # pre-commit: białe znaki, format, shellcheck, gitleaks; pre-push: gitleaks + lint, typy, testy
+pnpm install
+pnpm dev                                # aplikacja i usługi w trybie deweloperskim
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
+pnpm build                              # budowa wszystkich pakietów
+```
+
+## Zasady
+
+- Zero kodu sztywnego: każda funkcja, dostawca i zakres są sterowane zmiennymi środowiskowymi (feature flags), wzór w `.env.example`. Sekrety wyłącznie przez pliki wskazane zmiennymi `*_FILE`.
+- Jedno źródło prawdy typów w `contracts`.
+- Interfejs i dokumentacja po polsku, identyfikatory kodu po angielsku, commity zgodne z Conventional Commits.
+- Sekretów nie ma w repozytorium; hooki `pre-commit` i `pre-push` oraz kontrola PR uruchamiają gitleaks.
+
+## Testy
+
+Obowiązkowe dla każdej zmiany (hak `pre-push` i kontrola PR w `.github/workflows/pr-checks.yml`):
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`: format, analiza statyczna i typy;
+- `pnpm test`: testy jednostkowe (Vitest) wszystkich pakietów;
+- kontrola zależności (`pnpm audit --prod`), gitleaks na historii i budowa elementów `server` i `web`.
+
+Testy e2e (Playwright) i obciążeniowe (k6) wymagają działającego środowiska: `pnpm test:e2e`, opis w `tests/README.md`.
+
 ## Wydania
-Wydania robi `danaco-managed-deploy --project` według przepisu `deploy/` (staging → podgląd → produkcja). Wydania
-produkcyjne są punktami przywracania: niezmienna kopia bazowa + łańcuch wersjonowanych punktów (delta), retencja
-do 90 dni. Szczegóły: `deploy/README.md` i `environments/README.md` katalogu projektu na serwerze.
+
+Wydania prowadzi `danaco-release` według przepisu `deploy/release.conf` (elementy `server` i `web`; staging → produkcja,
+cofnięcie przestawia wskaźnik). Opis, polecenia i układ danych etapów: `deploy/README.md`. Zmiany widoczne dla
+użytkowników są w `CHANGELOG.md`.
+
+## Współpraca i bezpieczeństwo
+
+Zasady zmian i przeglądu: `CONTRIBUTING.md`. Zgłaszanie podatności: `SECURITY.md`. Licencja: `LICENSE`.

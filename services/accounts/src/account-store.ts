@@ -2,7 +2,13 @@
 import { randomUUID } from "node:crypto";
 import { sprawdzHaslo, zahaszuj } from "./auth.js";
 import { zapytaj } from "./db.js";
-import { DEFAULT_SETTINGS, applySettingsPatch, changedSettingKeys, normalizeSettings, type UserSettings } from "./settings.js";
+import {
+  DEFAULT_SETTINGS,
+  applySettingsPatch,
+  changedSettingKeys,
+  normalizeSettings,
+  type UserSettings,
+} from "./settings.js";
 import { checkPassword, type PasswordReport } from "./security.js";
 import { cleanComment, cleanName, type Page } from "./validation.js";
 
@@ -20,7 +26,14 @@ export interface Profile {
 }
 
 export async function getProfile(accountId: string): Promise<Profile | null> {
-  const result = await zapytaj<{ id: string; email: string; nazwa: string; rola: AccountRole; utworzono: string; ostatnie_logowanie: string | null }>(
+  const result = await zapytaj<{
+    id: string;
+    email: string;
+    nazwa: string;
+    rola: AccountRole;
+    utworzono: string;
+    ostatnie_logowanie: string | null;
+  }>(
     `select id, email, nazwa, rola,
             to_char(utworzono at time zone 'UTC', '${ISO}') as utworzono,
             to_char(ostatnie_logowanie at time zone 'UTC', '${ISO}') as ostatnie_logowanie
@@ -29,7 +42,14 @@ export async function getProfile(accountId: string): Promise<Profile | null> {
   );
   const row = result.rows[0];
   if (!row) return null;
-  return { id: row.id, email: row.email, name: row.nazwa, role: row.rola, createdAt: row.utworzono, lastLoginAt: row.ostatnie_logowanie };
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.nazwa,
+    role: row.rola,
+    createdAt: row.utworzono,
+    lastLoginAt: row.ostatnie_logowanie,
+  };
 }
 
 export async function updateName(accountId: string, name: string): Promise<string | null> {
@@ -43,10 +63,19 @@ export async function touchLogin(accountId: string): Promise<void> {
   await zapytaj("update konta set ostatnie_logowanie = now() where id = $1", [accountId]);
 }
 
-export type PasswordChangeResult = { ok: true } | { ok: false; error: "wrong_password" | "weak_password"; report?: PasswordReport };
+export type PasswordChangeResult =
+  { ok: true } | { ok: false; error: "wrong_password" | "weak_password"; report?: PasswordReport };
 
-export async function changePassword(accountId: string, current: string, next: string, keepToken?: string): Promise<PasswordChangeResult> {
-  const row = await zapytaj<{ haslo_hash: string; email: string }>("select haslo_hash, email from konta where id = $1", [accountId]);
+export async function changePassword(
+  accountId: string,
+  current: string,
+  next: string,
+  keepToken?: string,
+): Promise<PasswordChangeResult> {
+  const row = await zapytaj<{ haslo_hash: string; email: string }>(
+    "select haslo_hash, email from konta where id = $1",
+    [accountId],
+  );
   const account = row.rows[0];
   if (!account || !(await sprawdzHaslo(current, account.haslo_hash))) return { ok: false, error: "wrong_password" };
   const report = checkPassword(next, account.email);
@@ -81,7 +110,14 @@ export function sessionPublicId(token: string): string {
 }
 
 export async function listSessions(accountId: string, currentToken: string | undefined): Promise<SessionInfo[]> {
-  const result = await zapytaj<{ token: string; agent: string | null; ip: string | null; utworzono: string; ostatnia_aktywnosc: string; wygasa: string }>(
+  const result = await zapytaj<{
+    token: string;
+    agent: string | null;
+    ip: string | null;
+    utworzono: string;
+    ostatnia_aktywnosc: string;
+    wygasa: string;
+  }>(
     `select token, agent, ip,
             to_char(utworzono at time zone 'UTC', '${ISO}') as utworzono,
             to_char(ostatnia_aktywnosc at time zone 'UTC', '${ISO}') as ostatnia_aktywnosc,
@@ -100,19 +136,34 @@ export async function listSessions(accountId: string, currentToken: string | und
   }));
 }
 
-export async function revokeSession(accountId: string, publicId: string, currentToken: string | undefined): Promise<boolean> {
+export async function revokeSession(
+  accountId: string,
+  publicId: string,
+  currentToken: string | undefined,
+): Promise<boolean> {
   if (currentToken && sessionPublicId(currentToken) === publicId) return false;
   const result = await zapytaj("delete from sesje where konto_id = $1 and left(token, 12) = $2", [accountId, publicId]);
   return (result.rowCount ?? 0) > 0;
 }
 
 export async function revokeOtherSessions(accountId: string, currentToken: string | undefined): Promise<number> {
-  const result = await zapytaj("delete from sesje where konto_id = $1 and token <> coalesce($2, '')", [accountId, currentToken ?? null]);
+  const result = await zapytaj("delete from sesje where konto_id = $1 and token <> coalesce($2, '')", [
+    accountId,
+    currentToken ?? null,
+  ]);
   return result.rowCount ?? 0;
 }
 
-export async function annotateSession(token: string, userAgent: string | undefined, ip: string | undefined): Promise<void> {
-  await zapytaj("update sesje set agent = left($2, 200), ip = $3, ostatnia_aktywnosc = now() where token = $1", [token, userAgent ?? "", ip ?? ""]);
+export async function annotateSession(
+  token: string,
+  userAgent: string | undefined,
+  ip: string | undefined,
+): Promise<void> {
+  await zapytaj("update sesje set agent = left($2, 200), ip = $3, ostatnia_aktywnosc = now() where token = $1", [
+    token,
+    userAgent ?? "",
+    ip ?? "",
+  ]);
 }
 
 export async function loadSettings(accountId: string): Promise<UserSettings> {
@@ -120,7 +171,10 @@ export async function loadSettings(accountId: string): Promise<UserSettings> {
   return normalizeSettings(result.rows[0]?.dane, DEFAULT_SETTINGS);
 }
 
-export async function saveSettings(accountId: string, patch: unknown): Promise<{ settings: UserSettings; changed: string[] }> {
+export async function saveSettings(
+  accountId: string,
+  patch: unknown,
+): Promise<{ settings: UserSettings; changed: string[] }> {
   const before = await loadSettings(accountId);
   const after = applySettingsPatch(before, patch);
   await zapytaj(
@@ -136,7 +190,12 @@ export async function resetSettings(accountId: string): Promise<UserSettings> {
   return DEFAULT_SETTINGS;
 }
 
-export async function logEvent(accountId: string | null, event: string, details: Record<string, unknown> = {}, ip?: string): Promise<void> {
+export async function logEvent(
+  accountId: string | null,
+  event: string,
+  details: Record<string, unknown> = {},
+  ip?: string,
+): Promise<void> {
   try {
     await zapytaj("insert into dziennik_zdarzen (konto_id, zdarzenie, szczegoly, ip) values ($1, $2, $3::jsonb, $4)", [
       accountId,
@@ -158,12 +217,24 @@ export interface EventRecord {
 }
 
 export async function listEvents(accountId: string, page: Page): Promise<EventRecord[]> {
-  const result = await zapytaj<{ id: string; zdarzenie: string; szczegoly: Record<string, unknown>; ip: string | null; utworzono: string }>(
+  const result = await zapytaj<{
+    id: string;
+    zdarzenie: string;
+    szczegoly: Record<string, unknown>;
+    ip: string | null;
+    utworzono: string;
+  }>(
     `select id, zdarzenie, szczegoly, ip, to_char(utworzono at time zone 'UTC', '${ISO}') as utworzono
      from dziennik_zdarzen where konto_id = $1 order by utworzono desc, id desc limit $2 offset $3`,
     [accountId, page.limit, page.offset],
   );
-  return result.rows.map((row) => ({ id: Number(row.id), event: row.zdarzenie, details: row.szczegoly, ip: row.ip ?? "", createdAt: row.utworzono }));
+  return result.rows.map((row) => ({
+    id: Number(row.id),
+    event: row.zdarzenie,
+    details: row.szczegoly,
+    ip: row.ip ?? "",
+    createdAt: row.utworzono,
+  }));
 }
 
 export interface UsageDay {
@@ -173,7 +244,10 @@ export interface UsageDay {
   searches: number;
 }
 
-export async function addUsage(accountId: string, delta: { messages?: number; voiceSeconds?: number; searches?: number }): Promise<void> {
+export async function addUsage(
+  accountId: string,
+  delta: { messages?: number; voiceSeconds?: number; searches?: number },
+): Promise<void> {
   await zapytaj(
     `insert into zuzycie_dzienne (konto_id, dzien, wiadomosci, sekundy_glosu, wyszukiwania)
      values ($1, (now() at time zone 'UTC')::date, $2, $3, $4)
@@ -191,7 +265,12 @@ export async function usageForDays(accountId: string, days: number): Promise<Usa
      from zuzycie_dzienne where konto_id = $1 and dzien > (now() at time zone 'UTC')::date - $2::int order by dzien`,
     [accountId, Math.min(365, Math.max(1, days))],
   );
-  return result.rows.map((row) => ({ day: row.dzien, messages: row.wiadomosci, voiceSeconds: row.sekundy_glosu, searches: row.wyszukiwania }));
+  return result.rows.map((row) => ({
+    day: row.dzien,
+    messages: row.wiadomosci,
+    voiceSeconds: row.sekundy_glosu,
+    searches: row.wyszukiwania,
+  }));
 }
 
 export interface AccountOverview {
@@ -203,7 +282,13 @@ export interface AccountOverview {
 }
 
 export async function accountOverview(accountId: string): Promise<AccountOverview> {
-  const result = await zapytaj<{ rozmowy: string; wiadomosci: string; zarchiwizowane: string; przypiete: string; pierwsza: string | null }>(
+  const result = await zapytaj<{
+    rozmowy: string;
+    wiadomosci: string;
+    zarchiwizowane: string;
+    przypiete: string;
+    pierwsza: string | null;
+  }>(
     `select count(*) as rozmowy,
             coalesce(sum(liczba_wiadomosci), 0) as wiadomosci,
             count(*) filter (where zarchiwizowana) as zarchiwizowane,
@@ -288,10 +373,25 @@ export interface AdminAccountRow {
   conversations: number;
 }
 
-export async function adminListAccounts(page: Page, search: string): Promise<{ items: AdminAccountRow[]; total: number }> {
+export async function adminListAccounts(
+  page: Page,
+  search: string,
+): Promise<{ items: AdminAccountRow[]; total: number }> {
   const like = `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-  const total = await zapytaj<{ count: string }>("select count(*) from konta where email ilike $1 escape '\\' or nazwa ilike $1 escape '\\'", [like]);
-  const rows = await zapytaj<{ id: string; email: string; nazwa: string; rola: AccountRole; zablokowane: boolean; utworzono: string; ostatnie_logowanie: string | null; rozmowy: string }>(
+  const total = await zapytaj<{ count: string }>(
+    "select count(*) from konta where email ilike $1 escape '\\' or nazwa ilike $1 escape '\\'",
+    [like],
+  );
+  const rows = await zapytaj<{
+    id: string;
+    email: string;
+    nazwa: string;
+    rola: AccountRole;
+    zablokowane: boolean;
+    utworzono: string;
+    ostatnie_logowanie: string | null;
+    rozmowy: string;
+  }>(
     `select k.id, k.email, k.nazwa, k.rola, k.zablokowane,
             to_char(k.utworzono at time zone 'UTC', '${ISO}') as utworzono,
             to_char(k.ostatnie_logowanie at time zone 'UTC', '${ISO}') as ostatnie_logowanie,
@@ -316,7 +416,10 @@ export async function adminListAccounts(page: Page, search: string): Promise<{ i
 }
 
 export async function adminSetBlocked(accountId: string, blocked: boolean): Promise<boolean> {
-  const result = await zapytaj("update konta set zablokowane = $2 where id = $1 and rola <> 'admin'", [accountId, blocked]);
+  const result = await zapytaj("update konta set zablokowane = $2 where id = $1 and rola <> 'admin'", [
+    accountId,
+    blocked,
+  ]);
   if (blocked) await zapytaj("delete from sesje where konto_id = $1", [accountId]);
   return (result.rowCount ?? 0) > 0;
 }
@@ -330,12 +433,24 @@ export interface AdminFeedbackRow {
 }
 
 export async function adminListFeedback(page: Page): Promise<AdminFeedbackRow[]> {
-  const result = await zapytaj<{ id: string; ocena: number; komentarz: string; rozmowa_id: string | null; utworzono: string }>(
+  const result = await zapytaj<{
+    id: string;
+    ocena: number;
+    komentarz: string;
+    rozmowa_id: string | null;
+    utworzono: string;
+  }>(
     `select id, ocena, komentarz, rozmowa_id, to_char(utworzono at time zone 'UTC', '${ISO}') as utworzono
      from opinie order by utworzono desc limit $1 offset $2`,
     [page.limit, page.offset],
   );
-  return result.rows.map((row) => ({ id: row.id, rating: row.ocena, comment: row.komentarz, conversationId: row.rozmowa_id, createdAt: row.utworzono }));
+  return result.rows.map((row) => ({
+    id: row.id,
+    rating: row.ocena,
+    comment: row.komentarz,
+    conversationId: row.rozmowa_id,
+    createdAt: row.utworzono,
+  }));
 }
 
 /** Czyszczenie przeterminowanych danych: wygasłe sesje, stare próby logowania i wpisy dziennika (po 180 dniach). */

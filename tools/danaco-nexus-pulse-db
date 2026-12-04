@@ -18,7 +18,7 @@ done
 
 PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
 export LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
-BAZA_DIR="$PROJEKT_DIR/environments/$ETAP/databases/postgresql"
+BAZA_DIR="$PROJEKT_DIR/data/$ETAP/server/databases/postgresql"
 PGDATA="$BAZA_DIR/data" SOCK="/run/danaco-nexus-pulse-$ETAP"
 KONTO_DB=danaco-nexus-pulse-db GRUPA=danaco-nexus-pulse
 ROLA=${NEXUS_PULSE_DB_USER:-danaco_nexus_pulse} NAZWA=${NEXUS_PULSE_DB_NAME:-nexus_pulse}

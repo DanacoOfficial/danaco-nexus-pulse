@@ -27,7 +27,9 @@ describe("kontrakt", () => {
   it("klient zgłasza koniec odtwarzania mowy komunikatem glos.odtworzono", () => {
     const m: KomunikatKlienta = { typ: "glos.odtworzono", id: "b", seq: 2, ts: 0, dane: {} };
     expect(m.typ).toBe("glos.odtworzono");
-    expectTypeOf<Extract<KomunikatKlienta, { typ: "glos.odtworzono" }>["dane"]>().toEqualTypeOf<Record<string, never>>();
+    expectTypeOf<Extract<KomunikatKlienta, { typ: "glos.odtworzono" }>["dane"]>().toEqualTypeOf<
+      Record<string, never>
+    >();
   });
 
   it("konfiguracja klienta mówi, czy synteza mowy jest dostępna", () => {

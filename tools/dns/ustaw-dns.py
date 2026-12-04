@@ -5,7 +5,7 @@ Domyślnie: pulse.danaco-nexus.pl → adres danaco-nexus (5.39.69.152). Poświad
 /etc/danaco/secrets/api/ovh.env (OVH_ENDPOINT, OVH_AK, OVH_AS, OVH_CK; konto admin albo danaco-official).
 Wyrównuje rekordy wyłącznie w obrębie podanej nazwy i typu (nie dotyka innych rekordów strefy).
 
-Użycie: deploy/dns/ustaw-dns.py [--sprawdz] [--strefa danaco-nexus.pl] [--nazwa pulse] [--ipv4 ADRES] [--ipv6 ADRES] [--ttl N]
+Użycie: tools/dns/ustaw-dns.py [--sprawdz] [--strefa danaco-nexus.pl] [--nazwa pulse] [--ipv4 ADRES] [--ipv6 ADRES] [--ttl N]
 """
 from __future__ import annotations
 

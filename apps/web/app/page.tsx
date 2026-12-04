@@ -135,7 +135,14 @@ export default function HomePage(): React.JSX.Element {
   useEffect(() => {
     if (!settings.keyboardShortcuts) return;
     const onKey = (event: KeyboardEvent): void => {
-      const id = matcher.match({ key: event.key, ctrlKey: event.ctrlKey, metaKey: event.metaKey, altKey: event.altKey, shiftKey: event.shiftKey, target: event.target as HTMLElement | null });
+      const id = matcher.match({
+        key: event.key,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        altKey: event.altKey,
+        shiftKey: event.shiftKey,
+        target: event.target as HTMLElement | null,
+      });
       if (id === "focus-input") {
         event.preventDefault();
         setMode("text");
@@ -196,7 +203,8 @@ export default function HomePage(): React.JSX.Element {
   }
 
   const showOnboarding = introRequested && introDone;
-  const saveState = status !== "authenticated" ? "anonymous" : c.conversationId ? "saved" : settings.saveHistory ? "pending" : "off";
+  const saveState =
+    status !== "authenticated" ? "anonymous" : c.conversationId ? "saved" : settings.saveHistory ? "pending" : "off";
   const showPanel = c.messages.length > 0 && (mode === "text" || settings.showTranscript);
   const active = c.listening || c.state === "mowa";
 
@@ -218,7 +226,13 @@ export default function HomePage(): React.JSX.Element {
               <i className="pulse-chip-dot" />
               {c.connected ? t(STATUS_LABEL[c.state]) : t("status.connecting")}
             </span>
-            <button type="button" className="pulse-icon-button" onClick={startNew} aria-label={t("nav.newConversation")} title={t("nav.newConversation")}>
+            <button
+              type="button"
+              className="pulse-icon-button"
+              onClick={startNew}
+              aria-label={t("nav.newConversation")}
+              title={t("nav.newConversation")}
+            >
               +
             </button>
             <a className="pulse-link" href="/conversations">
@@ -267,10 +281,24 @@ export default function HomePage(): React.JSX.Element {
                   )}
                   {w.role === "assistant" && c.state === "bezczynny" && (
                     <div className="pulse-rate" role="group" aria-label={t("home.feedback.up")}>
-                      <button type="button" data-active={rated[i] === 1} disabled={rated[i] !== undefined} onClick={() => void rate(i, 1)} aria-label={t("home.feedback.up")} title={t("home.feedback.up")}>
+                      <button
+                        type="button"
+                        data-active={rated[i] === 1}
+                        disabled={rated[i] !== undefined}
+                        onClick={() => void rate(i, 1)}
+                        aria-label={t("home.feedback.up")}
+                        title={t("home.feedback.up")}
+                      >
                         ▲
                       </button>
-                      <button type="button" data-active={rated[i] === -1} disabled={rated[i] !== undefined} onClick={() => void rate(i, -1)} aria-label={t("home.feedback.down")} title={t("home.feedback.down")}>
+                      <button
+                        type="button"
+                        data-active={rated[i] === -1}
+                        disabled={rated[i] !== undefined}
+                        onClick={() => void rate(i, -1)}
+                        aria-label={t("home.feedback.down")}
+                        title={t("home.feedback.down")}
+                      >
                         ▼
                       </button>
                     </div>
@@ -283,10 +311,20 @@ export default function HomePage(): React.JSX.Element {
           <div className="pulse-controls">
             {c.features.voice && c.features.text && (
               <div className="pulse-segment" role="tablist" aria-label={t("nav.home")}>
-                <button role="tab" data-active={mode === "voice"} aria-selected={mode === "voice"} onClick={() => setMode("voice")}>
+                <button
+                  role="tab"
+                  data-active={mode === "voice"}
+                  aria-selected={mode === "voice"}
+                  onClick={() => setMode("voice")}
+                >
                   {t("home.modeVoice")}
                 </button>
-                <button role="tab" data-active={mode === "text"} aria-selected={mode === "text"} onClick={() => setMode("text")}>
+                <button
+                  role="tab"
+                  data-active={mode === "text"}
+                  aria-selected={mode === "text"}
+                  onClick={() => setMode("text")}
+                >
                   {t("home.modeText")}
                 </button>
               </div>
@@ -297,7 +335,9 @@ export default function HomePage(): React.JSX.Element {
                 className="pulse-rec-button"
                 data-state={c.listening ? "recording" : c.state === "mowa" ? "speaking" : "idle"}
                 onClick={micClick}
-                aria-label={c.listening ? t("home.micStop") : c.state === "mowa" ? t("home.hint.speaking") : t("home.micStart")}
+                aria-label={
+                  c.listening ? t("home.micStop") : c.state === "mowa" ? t("home.hint.speaking") : t("home.micStart")
+                }
               >
                 <span className="pulse-rec-ring" aria-hidden="true" />
                 <span className="pulse-rec-core" aria-hidden="true">
