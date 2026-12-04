@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Aktywacja elementu server dla danaco-release przed restartem jednostek etapu: klaster PostgreSQL etapu (założenie przy
+# pierwszym wydaniu, start jednostki) i migracje schematu z databases/postgresql/migrations wydania.
+# Uruchamiane jako root z katalogu wydania; zmienne DANACO_PROJECT_DIR, DANACO_STAGE, DANACO_ELEMENT i DANACO_RELEASE_DIR
+# ustawia danaco-release. Migracje muszą być zgodne wstecz z poprzednim wydaniem, bo cofnięcie nie uruchamia aktywacji.
+# Użycie: deploy/steps/activate-server ETAP KATALOG_WYDANIA
+set -euo pipefail
+
+etap="${1:?brak etapu}"
+wydanie="${2:?brak katalogu wydania}"
+projekt="${DANACO_PROJECT_DIR:?brak DANACO_PROJECT_DIR}"
+narzedzie="$wydanie/tools/danaco-nexus-pulse-db"
+
+jednostka="danaco-nexus-pulse-postgres.service"
+[ "$etap" = production ] || jednostka="danaco-nexus-pulse-postgres-$etap.service"
+
+[ -x "$narzedzie" ] || { echo "activate-server: brak $narzedzie w wydaniu" >&2; exit 1; }
+"$narzedzie" init "$etap" --project-dir "$projekt"
+systemctl start "$jednostka"
+for _ in $(seq 30); do
+  systemctl is-active --quiet "$jednostka" && break
+  sleep 1
+done
+systemctl is-active --quiet "$jednostka" || { echo "activate-server: $jednostka nie jest active" >&2; exit 1; }
+
+plik_env="/etc/danaco/secrets/danaco-nexus-pulse/$etap/service.env"
+if [ -f "$plik_env" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$plik_env"
+  set +a
+fi
+"$narzedzie" migrate "$etap" --project-dir "$projekt"

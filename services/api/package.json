@@ -16,7 +16,7 @@
     "@nexus-pulse/contracts": "workspace:*",
     "@nexus-pulse/core": "workspace:*",
     "fastify": "^5.0.0",
-    "ws": "^8.18.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^20.16.5",

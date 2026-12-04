@@ -2,7 +2,7 @@
 
 ## Cel
 
-Definicje bazy qdrant dla Nexus Pulse (schemat, migracje, konfiguracja). Dane leżą w `environments/<etap>/databases/`
+Definicje bazy qdrant dla Nexus Pulse (schemat, migracje, konfiguracja). Dane leżą w `data/<etap>/server/databases/`
 projektu, nie tutaj.
 
 ## Kto korzysta

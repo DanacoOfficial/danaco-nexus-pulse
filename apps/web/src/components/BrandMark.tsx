@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { useId } from "react";
 
-// Znak Nexus Pulse jako SVG z osobno animowanymi kreskami (geometria identyczna z docs/marka/znak/generuj.py).
+// Znak Nexus Pulse jako SVG z osobno animowanymi kreskami (geometria identyczna z design/brand/znak/generuj.py).
 const PEAKS: ReadonlyArray<readonly [number, number]> = [
   [24, 0.55],
   [78, 1.0],

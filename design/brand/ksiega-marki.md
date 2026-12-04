@@ -38,7 +38,7 @@ mowy — znak, który wygląda jak zatrzymana klatka rozmowy.
 | gradient  | bursztyn → czerwień → iris                         | ciepło głosu przechodzi w rodzinny akcent |
 | kafel     | ciemny, zaokrąglony                                | ikona aplikacji                           |
 
-Źródło prawdy geometrii: `docs/marka/znak/generuj.py`; ten sam rysunek w interfejsie: `BrandMark.tsx`
+Źródło prawdy geometrii: `design/brand/znak/generuj.py`; ten sam rysunek w interfejsie: `BrandMark.tsx`
 (słupki pulsują, rdzeń oddycha). Favicon i ikony małe to osobne rysunki z mniejszą liczbą słupków.
 
 ## 5. Paleta
@@ -77,4 +77,4 @@ wyboru płci. „Bez tematów tabu” = odpowiada na każde pytanie odpowiedzial
 ## Podsumowanie dla budowy
 
 Tokeny: `packages/ui/src/tokens.ts` i `tokens.css`; znak i ikony: `apps/web/public/brand`, `apps/web/public/ikony`
-(generowane z `docs/marka/znak/generuj.py`); wizualizacja i ekran wejścia biorą kolory z `stanySwiatla`.
+(generowane z `design/brand/znak/generuj.py`); wizualizacja i ekran wejścia biorą kolory z `stanySwiatla`.

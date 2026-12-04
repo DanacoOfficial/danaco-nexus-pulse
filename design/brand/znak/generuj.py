@@ -5,7 +5,7 @@ Znak „Puls": kropka nagrywania (rdzeń) otoczona pierścieniem, którego grubo
 (fala dźwiękowa zwinięta w okrąg), oraz zewnętrzny pierścień sygnału z przerwami. Jedna idea: nagrywany głos.
 Gradient znaku: czerwień nagrywania → fiolet rodziny. Logotyp Figtree: „nexus" Medium + „pulse" Bold.
 
-Uruchomienie z korzenia repozytorium:  python3 docs/marka/znak/generuj.py
+Uruchomienie z korzenia repozytorium:  python3 design/brand/znak/generuj.py
 Wymaga: rsvg-convert (render PNG). Wynik: apps/web/public/brand/, apps/web/public/ikony/, plansza-znaku.png.
 """
 from __future__ import annotations

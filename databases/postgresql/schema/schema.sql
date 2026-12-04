@@ -1,5 +1,5 @@
 -- Nexus Pulse — schemat PostgreSQL (konta, sesje, rozmowy, wiadomości).
--- Dane leżą w environments/<etap>/databases/postgresql projektu; tu tylko definicje. Migracje: ../migrations.
+-- Dane leżą w data/<etap>/server/databases/postgresql projektu; tu tylko definicje. Migracje: ../migrations.
 
 create table if not exists konta (
     id         uuid primary key,

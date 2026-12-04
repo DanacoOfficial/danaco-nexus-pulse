@@ -8,7 +8,7 @@ przed wydaniem do staging.
 
 ## Kto korzysta
 
-Sesje rozwoju, potok CI (`.github/workflows/ci.yml`), wydanie do staging.
+Sesje rozwoju, potok CI (`.github/workflows/pr-checks.yml`), wydanie do staging.
 
 ## Wykaz
 

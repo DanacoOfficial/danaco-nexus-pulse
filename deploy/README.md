@@ -1,50 +1,83 @@
-# deploy — przepis wydania projektu danaco-nexus-pulse
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+
+# deploy — przepis wydań Danaco Nexus Pulse
 
 ## Cel
 
-Przepis, według którego `danaco-managed-deploy --project` (program `danaco-code-cli-config/deploy/danaco-project-release`)
-robi wydanie: commit → `build/releases/` → `environments/staging/releases/<data>-<wersja>/` →
-`environments/staging/current` → kontrola → podgląd dla Danaco Official → `environments/production/current` →
-kontrola, z powrotem do poprzedniego wydania przy błędzie. Program czyta przepis z wydawanego commita. Jednostki
-aplikacji mają źródło w `deploy/systemd/` i są instalowane przez krok `activate` jako pochodne z nagłówkiem
-„wygenerowane z …".
+Opis, jak z commita tego repozytorium powstaje wydanie i jak trafia na staging i produkcję. Wydania prowadzi
+wspólny program serwera `danaco-release` (danaco-config: `danaco-server-config/bin/nexus/sbin/danaco-release`,
+na serwerze `/usr/local/sbin/danaco-release`). Każde wydanie jest niezmienne, etapy tylko wskazują wydanie,
+promocja na produkcję nie przebudowuje kodu, a cofnięcie przestawia wskaźnik.
 
-Funkcja przywracania produkcji: krok `activate` na produkcji woła `tools/danaco-nexus-pulse-rollback-base register`,
-który ustanawia niezmienną kopię bazową (`environments/rollback/bazowa` → pierwsze wydanie) i prowadzi rejestr
-punktów przywracania. Każde wydanie produkcyjne w oknie 90 dni jest punktem przywracania (`--release <data>-<wersja>`);
-retencja i ochrona bazy: `danaco-releases-retention.timer` + zmienne `DANACO_CODE_CLI_PROJECT_RELEASES_*`.
+## Elementy
 
-## Kto korzysta
+| Element  | Zawartość wydania                                                                                                             | Jak powstaje                                                                                                                     | Staging                                                                                                               | Produkcja                                                                                             |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `server` | `services/api`, `services/accounts` (`pnpm deploy --prod`), `databases`, `contracts`, `tools`, `deploy/steps/activate-server` | `deploy/steps/build-server`; przed restartem etapu klaster PostgreSQL etapu i migracje schematu (`deploy/steps/activate-server`) | `danaco-nexus-pulse-api-staging.service` (127.0.0.1:9080), `danaco-nexus-pulse-auth-staging.service` (127.0.0.1:9081) | `danaco-nexus-pulse-api.service` (127.0.0.1:9070), `danaco-nexus-pulse-auth.service` (127.0.0.1:9071) |
+| `web`    | aplikacja Next.js w trybie standalone (`apps/web/apps/web/server.js`)                                                         | `deploy/steps/build-web`                                                                                                         | `danaco-nexus-pulse-web-staging.service` (127.0.0.1:9082), https://pulse.danaco-nexus.pl                              | `danaco-nexus-pulse-web.service` (127.0.0.1:9072)                                                     |
 
-`danaco-managed-deploy --project` (uruchamiany przez `sudo` z konta Danaco Official albo `danaco-agent`),
-Danaco Official (podgląd `…/previews/danaco-nexus-pulse/index.html`).
+Klastry PostgreSQL etapów (`danaco-nexus-pulse-postgres-staging.service`, `danaco-nexus-pulse-postgres.service`)
+są stałymi jednostkami: `activate-server` zakłada klaster przy pierwszym wydaniu, uruchamia jednostkę i stosuje
+migracje, ale nie restartuje bazy przy kolejnych wydaniach.
 
-## Kolejność kroków
+## Skrypty kroków
 
-| Krok                 | Plik             | Wynik / warunek                                                                                                                                                                                                      |
-| -------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. wersja            | —                | `<data UTC>-<skrót commita 8>`                                                                                                                                                                                       |
-| 2. budowa            | `steps/build`    | `pnpm install && pnpm build`; do wydania wynik budowy aplikacji i usług + migracje                                                                                                                                   |
-| 3. przełączenie      | —                | `environments/<etap>/current → releases/<wydanie>`; produkcja dostaje kopię staging z twardymi dowiązaniami                                                                                                          |
-| 4. aktywacja         | `steps/activate` | jednostki z `systemd/`, `daemon-reload`; najpierw baza (`tools/danaco-nexus-pulse-db init`, restart klastra, `migrate`), potem restart usług aplikacji; na produkcji utrzymanie kopii bazowej i punktów przywracania |
-| 5. kontrola          | `steps/check`    | HTTP 2xx–3xx + wersja z `/api/health`; inaczej powrót do poprzedniego wydania                                                                                                                                        |
-| 6. podgląd (staging) | `steps/preview`  | `index.html` + `screenshot.png` strony staging                                                                                                                                                                       |
-| 7. rejestr           | —                | wiersz w `environments/rollback/releases.tsv`                                                                                                                                                                        |
-| 8. sprzątanie        | —                | starsze wydania (poza chronionymi) do kosza                                                                                                                                                                          |
+| Plik                           | Wywołanie                       | Rola                                                          |
+| ------------------------------ | ------------------------------- | ------------------------------------------------------------- |
+| `deploy/steps/build-server`    | `<skrypt> ŹRÓDŁO WYJŚCIE`       | budowa elementu `server`                                      |
+| `deploy/steps/build-web`       | `<skrypt> ŹRÓDŁO WYJŚCIE`       | budowa elementu `web`                                         |
+| `deploy/steps/activate-server` | `<skrypt> ETAP KATALOG_WYDANIA` | klaster PostgreSQL etapu i migracje przed restartem jednostek |
 
-## Wykaz
+## Dane i logi etapu
 
-| Plik/katalog     | Rola                                                                                                                 | Kto tworzy     | Trwały |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------- | -------------- | ------ |
-| `README.md`      | ten opis                                                                                                             | konto projektu | tak    |
-| `release.conf`   | parametry wydania `KLUCZ=wartość`: `STAGES`, `HEALTH_URL_<etap>`, `SITE_URL_<etap>`, `UNITS_<etap>`, `KEEP_RELEASES` | konto projektu | tak    |
-| `steps/build`    | budowa wydania (pnpm build, kopiowanie wyniku)                                                                       | konto projektu | nie    |
-| `steps/activate` | instalacja jednostek, restart, utrzymanie kopii bazowej i punktów przywracania                                       | konto projektu | nie    |
-| `steps/check`    | kontrola etapu (wersja, strona)                                                                                      | konto projektu | nie    |
-| `steps/preview`  | zrzut strony staging do podglądu                                                                                     | konto projektu | nie    |
-| `systemd/`       | źródła jednostek aplikacji (`danaco-nexus-pulse-*[-staging].service`)                                                | konto projektu | tak    |
+Dane etapu leżą poza wydaniem, w katalogu projektu `/danaco-nexus/danaco-projects/danaco-nexus-pulse`:
 
-## Sprzątanie
+| Ścieżka                                   | Zawartość                                                              |
+| ----------------------------------------- | ---------------------------------------------------------------------- |
+| `data/<etap>/server`                      | dom kont usług api i auth oraz dane (pliki `0600`)                     |
+| `data/<etap>/server/databases/postgresql` | klaster PostgreSQL 18 etapu (gniazdo `/run/danaco-nexus-pulse-<etap>`) |
+| `data/<etap>/web`                         | dom konta aplikacji webowej                                            |
+| `logs/<etap>/server`, `logs/<etap>/web`   | logi plikowe usług                                                     |
+| `logs/deployments.tsv`                    | historia operacji `danaco-release`                                     |
 
-Nic nie przyrasta; wydania i rejestr leżą poza repozytorium (`environments/` projektu). Kroki dostają katalog wydania
-w `DANACO_RELEASE_DIR`.
+Sekrety etapu leżą poza projektem, w `/etc/danaco/secrets/danaco-nexus-pulse/<etap>/`.
+
+## Polecenia
+
+Na danaco-nexus, w katalogu `/danaco-nexus/danaco-projects/danaco-nexus-pulse`:
+
+```sh
+sudo danaco-release build server             # wydanie z origin/main (albo --ref <commit|tag>)
+sudo danaco-release build web
+sudo danaco-release preview server           # najnowsze wydanie na staging, restart, kontrola /api/health
+sudo danaco-release preview web
+sudo danaco-release promote server           # to samo wydanie na produkcję; poprzednie zostaje jako previous
+sudo danaco-release promote web
+sudo danaco-release rollback server          # produkcja wraca do previous (natychmiast)
+danaco-release status                        # wskaźniki etapów i commity wydań
+```
+
+## Plik release.conf
+
+| Klucz                     | Znaczenie                                                                                                                                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PROJECT_GROUP`           | grupa plików wydań (odczyt dla kont usług)                                                                                                                                                            |
+| `ELEMENTS`                | elementy projektu                                                                                                                                                                                     |
+| `PATHS_<element>`         | ścieżki commita kopiowane do wydania, gdy element nie ma skryptu budowy                                                                                                                               |
+| `BUILD_<element>`         | skrypt budowy: `<skrypt> ŹRÓDŁO WYJŚCIE`, uruchamiany z konta wydającego, nie z roota; zmienne `DANACO_PROJECT`, `DANACO_ELEMENT`, `DANACO_COMMIT`                                                    |
+| `ACTIVATE_<element>`      | skrypt aktywacji przed restartem (`<skrypt> ETAP KATALOG_WYDANIA`, root, z katalogu wydania); przy `preview` i `promote`, nie przy cofnięciu — migracje muszą być zgodne wstecz z poprzednim wydaniem |
+| `READERS_<element>`       | konta z odczytem wydania przez ACL                                                                                                                                                                    |
+| `UNITS_<element>_<etap>`  | jednostki systemd restartowane po zmianie wskaźnika etapu                                                                                                                                             |
+| `HEALTH_<element>_<etap>` | adres kontroli; odpowiedź 2xx w ciągu 60 s, połączenie z lokalnym serwerem                                                                                                                            |
+
+Przepis jest czytany z wydawanego commita i kopiowany do wydania (`.release/release.conf`), więc promocja i
+cofnięcie używają przepisu tego wydania, a nie bieżącego stanu repozytorium.
+
+## Retencja
+
+Jedna dla wszystkich projektów (standard katalogów danaco-config, rozdz. 8), bez klucza w przepisie; `danaco-release`
+stosuje ją samoczynnie po `build` i `promote`, ręcznie `sudo danaco-release prune <element> [--dry-run]`. Zostają
+3 najnowsze wydania elementu; gdy żadne z nich nie jest starsze niż 7 dni, zostaje też najnowsze wydanie starsze niż
+7 dni; wydania wskazywane przez `current` i `previous` zostają zawsze; reszta idzie do kosza serwera.

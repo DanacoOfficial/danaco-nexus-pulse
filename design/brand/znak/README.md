@@ -1,10 +1,10 @@
-# docs/marka/znak — generator pakietu znaku Nexus Pulse
+# design/brand/znak — generator pakietu znaku Nexus Pulse
 
 ## Cel
 
 Jedno źródło prawdy geometrii znaku „Puls głosu” (kropka nagrywania w pierścieniu 32 zaokrąglonych słupków o obwiedni fali mowy, kafel,
 gradient bursztyn–czerwień–iris, logotyp Figtree, hasło „Twój głos. Żywa odpowiedź.”). Poprawka trafia do generatora, nie do plików
-wynikowych; pakiet odtwarza się jednym poleceniem z korzenia repozytorium: `python3 docs/marka/znak/generuj.py`
+wynikowych; pakiet odtwarza się jednym poleceniem z korzenia repozytorium: `python3 design/brand/znak/generuj.py`
 (wymaga `resvg` i kroju Figtree w fontconfig).
 
 ## Kto korzysta

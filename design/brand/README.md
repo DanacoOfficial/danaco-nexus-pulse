@@ -1,4 +1,4 @@
-# docs/marka — marka i identyfikacja Nexus Pulse
+# design/brand — marka i identyfikacja Nexus Pulse
 
 ## Cel
 
