@@ -158,7 +158,8 @@ export class VizRenderer {
     this.levelIn = smoothLevel(this.levelIn, this.source.inputLevel(), dt);
     this.levelOut = smoothLevel(this.levelOut, this.source.outputLevel(), dt);
     smoothBands(this.bands, this.source.bands(), dt);
-    for (let i = 0; i < BAND_COUNT; i += 1) this.bandBytes[i] = Math.round(Math.max(0, Math.min(1, this.bands[i] ?? 0)) * 255);
+    for (let i = 0; i < BAND_COUNT; i += 1)
+      this.bandBytes[i] = Math.round(Math.max(0, Math.min(1, this.bands[i] ?? 0)) * 255);
     this.resize();
     gl.useProgram(this.program);
     gl.activeTexture(gl.TEXTURE0);

@@ -2,7 +2,19 @@
 import type * as React from "react";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { Button, Card, ConfirmDialog, Field, LinkButton, PageHeader, Segmented, Switch, TabPanel, Tabs, TextArea } from "@/components/ui";
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  Field,
+  LinkButton,
+  PageHeader,
+  Segmented,
+  Switch,
+  TabPanel,
+  Tabs,
+  TextArea,
+} from "@/components/ui";
 import { MAX_INSTRUCTION } from "@/lib/constants";
 import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
@@ -74,7 +86,11 @@ export default function SettingsPage(): React.JSX.Element {
                 ]}
               />
             </Row>
-            <Switch checked={settings.keyboardShortcuts} onChange={(value) => void updateSettings({ keyboardShortcuts: value })} label={t("settings.keyboardShortcuts")} />
+            <Switch
+              checked={settings.keyboardShortcuts}
+              onChange={(value) => void updateSettings({ keyboardShortcuts: value })}
+              label={t("settings.keyboardShortcuts")}
+            />
           </Card>
         </TabPanel>
       )}
@@ -105,14 +121,37 @@ export default function SettingsPage(): React.JSX.Element {
                   aria-label={t("settings.silence")}
                   onChange={(event) => void updateSettings({ silenceMs: Number(event.target.value) })}
                 />
-                <output>{t("settings.silenceValue", { seconds: (settings.silenceMs / 1000).toLocaleString(language === "pl" ? "pl-PL" : "en-GB", { maximumFractionDigits: 1 }) })}</output>
+                <output>
+                  {t("settings.silenceValue", {
+                    seconds: (settings.silenceMs / 1000).toLocaleString(language === "pl" ? "pl-PL" : "en-GB", {
+                      maximumFractionDigits: 1,
+                    }),
+                  })}
+                </output>
               </div>
               <p className="nz-hint">{t("settings.silenceHint")}</p>
             </Row>
-            <Switch checked={settings.autoPlayVoice} onChange={(value) => void updateSettings({ autoPlayVoice: value })} label={t("settings.autoPlayVoice")} />
-            <Switch checked={settings.showTranscript} onChange={(value) => void updateSettings({ showTranscript: value })} label={t("settings.showTranscript")} />
-            <Switch checked={settings.webSearch} onChange={(value) => void updateSettings({ webSearch: value })} label={t("settings.webSearch")} hint={t("settings.webSearchHint")} />
-            <Switch checked={settings.showSources} onChange={(value) => void updateSettings({ showSources: value })} label={t("settings.showSources")} />
+            <Switch
+              checked={settings.autoPlayVoice}
+              onChange={(value) => void updateSettings({ autoPlayVoice: value })}
+              label={t("settings.autoPlayVoice")}
+            />
+            <Switch
+              checked={settings.showTranscript}
+              onChange={(value) => void updateSettings({ showTranscript: value })}
+              label={t("settings.showTranscript")}
+            />
+            <Switch
+              checked={settings.webSearch}
+              onChange={(value) => void updateSettings({ webSearch: value })}
+              label={t("settings.webSearch")}
+              hint={t("settings.webSearchHint")}
+            />
+            <Switch
+              checked={settings.showSources}
+              onChange={(value) => void updateSettings({ showSources: value })}
+              label={t("settings.showSources")}
+            />
           </Card>
         </TabPanel>
       )}
@@ -120,7 +159,11 @@ export default function SettingsPage(): React.JSX.Element {
       {tab === "assistant" && (
         <TabPanel id="assistant">
           <Card>
-            <Field label={t("settings.customInstruction")} hint={t("settings.customInstructionHint")} htmlFor="custom-instruction">
+            <Field
+              label={t("settings.customInstruction")}
+              hint={t("settings.customInstructionHint")}
+              htmlFor="custom-instruction"
+            >
               <TextArea
                 id="custom-instruction"
                 rows={6}
@@ -128,11 +171,16 @@ export default function SettingsPage(): React.JSX.Element {
                 value={text}
                 onChange={(event) => setInstruction(event.target.value)}
                 onBlur={() => {
-                  if (instruction !== null && instruction !== settings.customInstruction) void updateSettings({ customInstruction: instruction.trim() }).then(() => toast.show(t("common.saved"), "success"));
+                  if (instruction !== null && instruction !== settings.customInstruction)
+                    void updateSettings({ customInstruction: instruction.trim() }).then(() =>
+                      toast.show(t("common.saved"), "success"),
+                    );
                 }}
               />
             </Field>
-            <p className="nz-hint nz-counter">{t("settings.customInstructionCount", { count: text.length, max: MAX_INSTRUCTION })}</p>
+            <p className="nz-hint nz-counter">
+              {t("settings.customInstructionCount", { count: text.length, max: MAX_INSTRUCTION })}
+            </p>
           </Card>
         </TabPanel>
       )}
@@ -152,8 +200,17 @@ export default function SettingsPage(): React.JSX.Element {
                 ]}
               />
             </Row>
-            <Switch checked={settings.introAnimation} onChange={(value) => void updateSettings({ introAnimation: value })} label={t("settings.introAnimation")} />
-            <Switch checked={settings.reducedMotion} onChange={(value) => void updateSettings({ reducedMotion: value })} label={t("settings.reducedMotion")} hint={t("settings.reducedMotionHint")} />
+            <Switch
+              checked={settings.introAnimation}
+              onChange={(value) => void updateSettings({ introAnimation: value })}
+              label={t("settings.introAnimation")}
+            />
+            <Switch
+              checked={settings.reducedMotion}
+              onChange={(value) => void updateSettings({ reducedMotion: value })}
+              label={t("settings.reducedMotion")}
+              hint={t("settings.reducedMotionHint")}
+            />
           </Card>
         </TabPanel>
       )}
@@ -161,10 +218,27 @@ export default function SettingsPage(): React.JSX.Element {
       {tab === "accessibility" && (
         <TabPanel id="accessibility">
           <Card>
-            <Switch checked={settings.largeText} onChange={(value) => void updateSettings({ largeText: value })} label={t("settings.largeText")} />
-            <Switch checked={settings.highContrast} onChange={(value) => void updateSettings({ highContrast: value })} label={t("settings.highContrast")} />
-            <Switch checked={settings.reducedMotion} onChange={(value) => void updateSettings({ reducedMotion: value })} label={t("settings.reducedMotion")} hint={t("settings.reducedMotionHint")} />
-            <Switch checked={settings.keyboardShortcuts} onChange={(value) => void updateSettings({ keyboardShortcuts: value })} label={t("settings.keyboardShortcuts")} />
+            <Switch
+              checked={settings.largeText}
+              onChange={(value) => void updateSettings({ largeText: value })}
+              label={t("settings.largeText")}
+            />
+            <Switch
+              checked={settings.highContrast}
+              onChange={(value) => void updateSettings({ highContrast: value })}
+              label={t("settings.highContrast")}
+            />
+            <Switch
+              checked={settings.reducedMotion}
+              onChange={(value) => void updateSettings({ reducedMotion: value })}
+              label={t("settings.reducedMotion")}
+              hint={t("settings.reducedMotionHint")}
+            />
+            <Switch
+              checked={settings.keyboardShortcuts}
+              onChange={(value) => void updateSettings({ keyboardShortcuts: value })}
+              label={t("settings.keyboardShortcuts")}
+            />
           </Card>
         </TabPanel>
       )}
@@ -172,8 +246,18 @@ export default function SettingsPage(): React.JSX.Element {
       {tab === "privacy" && (
         <TabPanel id="privacy">
           <Card>
-            <Switch checked={settings.saveHistory} onChange={(value) => void updateSettings({ saveHistory: value })} label={t("settings.saveHistory")} hint={t("settings.saveHistoryHint")} />
-            <Switch checked={settings.webSearch} onChange={(value) => void updateSettings({ webSearch: value })} label={t("settings.webSearch")} hint={t("settings.webSearchHint")} />
+            <Switch
+              checked={settings.saveHistory}
+              onChange={(value) => void updateSettings({ saveHistory: value })}
+              label={t("settings.saveHistory")}
+              hint={t("settings.saveHistoryHint")}
+            />
+            <Switch
+              checked={settings.webSearch}
+              onChange={(value) => void updateSettings({ webSearch: value })}
+              label={t("settings.webSearch")}
+              hint={t("settings.webSearchHint")}
+            />
           </Card>
           {status === "authenticated" && (
             <Card>

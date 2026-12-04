@@ -2,7 +2,18 @@
 import type * as React from "react";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorNote, PageHeader, Pagination, Skeleton, TextInput } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  ErrorNote,
+  PageHeader,
+  Pagination,
+  Skeleton,
+  TextInput,
+} from "@/components/ui";
 import { ApiError, api, type AdminAccountRow } from "@/lib/api";
 import { formatDate, formatNumber, formatRelative } from "@/lib/format";
 import type { MessageKey } from "@/lib/i18n/core";
@@ -51,7 +62,10 @@ function Accounts(): React.JSX.Element {
   const [page, setPage] = useState(1);
   const [target, setTarget] = useState<AdminAccountRow | null>(null);
   const debounced = useDebounced(query.trim(), 300);
-  const accounts = useAsync(() => api.adminAccounts({ q: debounced, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }), [debounced, page]);
+  const accounts = useAsync(
+    () => api.adminAccounts({ q: debounced, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+    [debounced, page],
+  );
 
   const toggle = async (row: AdminAccountRow, blocked: boolean): Promise<void> => {
     try {
@@ -93,7 +107,8 @@ function Accounts(): React.JSX.Element {
             {(accounts.data?.items ?? []).map((row) => (
               <tr key={row.id}>
                 <td>
-                  {row.email} {row.role === "admin" && <Badge tone="accent">admin</Badge>} {row.blocked && <Badge tone="danger">{t("admin.accounts.blocked")}</Badge>}
+                  {row.email} {row.role === "admin" && <Badge tone="accent">admin</Badge>}{" "}
+                  {row.blocked && <Badge tone="danger">{t("admin.accounts.blocked")}</Badge>}
                 </td>
                 <td>{row.name}</td>
                 <td>{formatDate(row.createdAt, language)}</td>
@@ -116,7 +131,9 @@ function Accounts(): React.JSX.Element {
           </tbody>
         </table>
       </div>
-      {accounts.data && accounts.data.items.length === 0 && <EmptyState title={t("conversations.emptySearch", { query: debounced })} />}
+      {accounts.data && accounts.data.items.length === 0 && (
+        <EmptyState title={t("conversations.emptySearch", { query: debounced })} />
+      )}
       <Pagination page={page} pages={pages} onChange={setPage} />
       <ConfirmDialog
         open={target !== null}
@@ -146,7 +163,10 @@ function FeedbackList(): React.JSX.Element {
         {items.map((item) => (
           <li key={item.id}>
             <span>
-              <Badge tone={item.rating > 0 ? "ok" : item.rating < 0 ? "danger" : "neutral"}>{item.rating > 0 ? "+1" : item.rating < 0 ? "−1" : "0"}</Badge> {item.comment}
+              <Badge tone={item.rating > 0 ? "ok" : item.rating < 0 ? "danger" : "neutral"}>
+                {item.rating > 0 ? "+1" : item.rating < 0 ? "−1" : "0"}
+              </Badge>{" "}
+              {item.comment}
             </span>
             <time className="nz-muted" dateTime={item.createdAt}>
               {formatRelative(item.createdAt, language)}
@@ -189,7 +209,11 @@ export default function AdminPage(): React.JSX.Element {
 
   return (
     <AppShell wide>
-      <PageHeader title={t("admin.title")} subtitle={t("admin.subtitle")} actions={<Button onClick={() => void purge()}>{t("admin.purge")}</Button>} />
+      <PageHeader
+        title={t("admin.title")}
+        subtitle={t("admin.subtitle")}
+        actions={<Button onClick={() => void purge()}>{t("admin.purge")}</Button>}
+      />
       <Overview />
       <Accounts />
       <FeedbackList />

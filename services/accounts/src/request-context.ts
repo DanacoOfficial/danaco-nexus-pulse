@@ -18,7 +18,10 @@ declare module "fastify" {
   }
 }
 
-export const loginLimiter = new SlidingWindowLimiter(config.limits.loginPerWindow, config.limits.loginWindowMinutes * 60_000);
+export const loginLimiter = new SlidingWindowLimiter(
+  config.limits.loginPerWindow,
+  config.limits.loginWindowMinutes * 60_000,
+);
 export const registerLimiter = new SlidingWindowLimiter(config.limits.registerPerHour, 3_600_000);
 export const writeLimiter = new SlidingWindowLimiter(config.limits.writesPerMinute, 60_000);
 export const passwordCheckLimiter = new SlidingWindowLimiter(60, 60_000);
@@ -85,7 +88,10 @@ export async function limitWrites(req: FastifyRequest, reply: FastifyReply): Pro
   const key = req.auth?.accountId ?? clientIp(req);
   const decision = writeLimiter.hit(key);
   if (decision.allowed) return true;
-  await reply.code(429).header("retry-after", String(Math.ceil(decision.retryAfterMs / 1000))).send({ blad: "za_duzo_zadan" });
+  await reply
+    .code(429)
+    .header("retry-after", String(Math.ceil(decision.retryAfterMs / 1000)))
+    .send({ blad: "za_duzo_zadan" });
   return false;
 }
 

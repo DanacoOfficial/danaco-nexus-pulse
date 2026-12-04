@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, MAX_INSTRUCTION_LENGTH, MAX_SILENCE_MS, MIN_SILENCE_MS, applySettingsPatch, changedSettingKeys, cleanInstruction, normalizeSettings } from "./settings.js";
+import {
+  DEFAULT_SETTINGS,
+  MAX_INSTRUCTION_LENGTH,
+  MAX_SILENCE_MS,
+  MIN_SILENCE_MS,
+  applySettingsPatch,
+  changedSettingKeys,
+  cleanInstruction,
+  normalizeSettings,
+} from "./settings.js";
 
 describe("normalizeSettings", () => {
   it("returns defaults for non-object input", () => {
@@ -17,8 +26,20 @@ describe("normalizeSettings", () => {
   });
 
   it("accepts valid values", () => {
-    const result = normalizeSettings({ theme: "light", language: "en", speechRate: "fast", defaultMode: "text", webSearch: false });
-    expect(result).toMatchObject({ theme: "light", language: "en", speechRate: "fast", defaultMode: "text", webSearch: false });
+    const result = normalizeSettings({
+      theme: "light",
+      language: "en",
+      speechRate: "fast",
+      defaultMode: "text",
+      webSearch: false,
+    });
+    expect(result).toMatchObject({
+      theme: "light",
+      language: "en",
+      speechRate: "fast",
+      defaultMode: "text",
+      webSearch: false,
+    });
   });
 
   it("ignores non-boolean values for toggles", () => {
@@ -29,7 +50,10 @@ describe("normalizeSettings", () => {
   });
 
   it("drops unknown keys", () => {
-    const result = normalizeSettings({ admin: true, __proto__: { polluted: true } }) as unknown as Record<string, unknown>;
+    const result = normalizeSettings({ admin: true, __proto__: { polluted: true } }) as unknown as Record<
+      string,
+      unknown
+    >;
     expect(result.admin).toBeUndefined();
     expect(result.polluted).toBeUndefined();
   });

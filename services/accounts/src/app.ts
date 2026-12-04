@@ -19,7 +19,11 @@ export async function buildApp(options: { logger?: boolean } = {}): Promise<Fast
     reply.header("referrer-policy", "same-origin");
   });
 
-  app.get("/api/health", async (): Promise<OdpowiedzZdrowia> => ({ status: "ok", wersja: wersja(), etap: config.stage }));
+  app.get("/api/health", async (): Promise<OdpowiedzZdrowia> => ({
+    status: "ok",
+    wersja: wersja(),
+    etap: config.stage,
+  }));
 
   await registerAccountRoutes(app);
   await registerConversationRoutes(app);

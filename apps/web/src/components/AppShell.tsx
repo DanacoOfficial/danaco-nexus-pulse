@@ -57,7 +57,14 @@ export function useGlobalShortcuts(options: { onHelp: () => void; enabled: boole
   useEffect(() => {
     if (!options.enabled) return;
     const onKey = (event: KeyboardEvent): void => {
-      const id = matcher.match({ key: event.key, ctrlKey: event.ctrlKey, metaKey: event.metaKey, altKey: event.altKey, shiftKey: event.shiftKey, target: event.target as HTMLElement | null });
+      const id = matcher.match({
+        key: event.key,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        altKey: event.altKey,
+        shiftKey: event.shiftKey,
+        target: event.target as HTMLElement | null,
+      });
       if (id === "open-history") router.push("/conversations");
       else if (id === "open-settings") router.push("/settings");
       else if (id === "new-conversation") router.push("/?new=1");
@@ -126,7 +133,13 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
         <Brand />
         <nav className="nz-nav" aria-label={t("nav.menu")}>
           {NAV.map((item) => (
-            <a key={item.href} href={item.href} aria-current={(item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)) ? "page" : undefined}>
+            <a
+              key={item.href}
+              href={item.href}
+              aria-current={
+                (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)) ? "page" : undefined
+              }
+            >
               {t(item.label)}
             </a>
           ))}

@@ -4,12 +4,28 @@ import { utworzSesje, usunSesje, zaloguj, zarejestruj } from "./auth.js";
 import * as store from "./account-store.js";
 import { config } from "./config.js";
 import { zapytaj } from "./db.js";
-import { badRequest, clientIp, limitWrites, loadAuth, loginLimiter, passwordCheckLimiter, registerLimiter, requireUser, sessionToken } from "./request-context.js";
+import {
+  badRequest,
+  clientIp,
+  limitWrites,
+  loadAuth,
+  loginLimiter,
+  passwordCheckLimiter,
+  registerLimiter,
+  requireUser,
+  sessionToken,
+} from "./request-context.js";
 import { checkPassword, maskEmail } from "./security.js";
 import { cleanName, isRating, isUuid, parsePage } from "./validation.js";
 
 function cookieOptions(): { httpOnly: true; sameSite: "lax"; secure: boolean; path: string; maxAge: number } {
-  return { httpOnly: true, sameSite: "lax", secure: config.sesja.bezpieczne, path: "/", maxAge: config.sesja.ttlGodziny * 3600 };
+  return {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: config.sesja.bezpieczne,
+    path: "/",
+    maxAge: config.sesja.ttlGodziny * 3600,
+  };
 }
 
 interface Credentials {
@@ -33,11 +49,15 @@ async function startSession(req: FastifyRequest, reply: FastifyReply, accountId:
 export async function registerAccountRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/auth/register", async (req, reply) => {
     const { email, nazwa, haslo } = body<Credentials>(req);
-    if (typeof email !== "string" || typeof haslo !== "string" || !email || !haslo) return badRequest(reply, "brak_danych");
+    if (typeof email !== "string" || typeof haslo !== "string" || !email || !haslo)
+      return badRequest(reply, "brak_danych");
     const ip = clientIp(req);
     const decision = registerLimiter.hit(ip);
     if (!decision.allowed) {
-      return reply.code(429).header("retry-after", String(Math.ceil(decision.retryAfterMs / 1000))).send({ blad: "za_duzo_zadan" });
+      return reply
+        .code(429)
+        .header("retry-after", String(Math.ceil(decision.retryAfterMs / 1000)))
+        .send({ blad: "za_duzo_zadan" });
     }
     const report = checkPassword(haslo, email);
     if (!report.ok) {
@@ -56,13 +76,17 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
 
   app.post("/api/auth/login", async (req, reply) => {
     const { email, haslo } = body<Credentials>(req);
-    if (typeof email !== "string" || typeof haslo !== "string" || !email || !haslo) return badRequest(reply, "brak_danych");
+    if (typeof email !== "string" || typeof haslo !== "string" || !email || !haslo)
+      return badRequest(reply, "brak_danych");
     const ip = clientIp(req);
     const key = `${ip}|${email.trim().toLowerCase()}`;
     const decision = loginLimiter.hit(key);
     if (!decision.allowed) {
       await store.logEvent(null, "login.rate_limited", { email: maskEmail(email) }, ip);
-      return reply.code(429).header("retry-after", String(Math.ceil(decision.retryAfterMs / 1000))).send({ blad: "za_duzo_prob" });
+      return reply
+        .code(429)
+        .header("retry-after", String(Math.ceil(decision.retryAfterMs / 1000)))
+        .send({ blad: "za_duzo_prob" });
     }
     try {
       const user = await zaloguj(email, haslo);
@@ -148,7 +172,8 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
   const saveSettings = async (req: FastifyRequest, reply: FastifyReply): Promise<FastifyReply> => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
     const { settings, changed } = await store.saveSettings(req.auth!.accountId, req.body);
-    if (changed.length > 0) await store.logEvent(req.auth!.accountId, "settings.changed", { keys: changed }, clientIp(req));
+    if (changed.length > 0)
+      await store.logEvent(req.auth!.accountId, "settings.changed", { keys: changed }, clientIp(req));
     return reply.send({ settings, changed });
   };
   app.put("/api/auth/settings", saveSettings);
@@ -200,8 +225,10 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
     if (!(await limitWrites(req, reply))) return reply;
     const input = body<{ rating?: unknown; comment?: unknown; conversationId?: unknown; messageId?: unknown }>(req);
     if (!isRating(input.rating)) return badRequest(reply, "niepoprawna_ocena");
-    if (input.conversationId !== undefined && !isUuid(input.conversationId)) return badRequest(reply, "niepoprawny_identyfikator");
-    if (input.messageId !== undefined && !isUuid(input.messageId)) return badRequest(reply, "niepoprawny_identyfikator");
+    if (input.conversationId !== undefined && !isUuid(input.conversationId))
+      return badRequest(reply, "niepoprawny_identyfikator");
+    if (input.messageId !== undefined && !isUuid(input.messageId))
+      return badRequest(reply, "niepoprawny_identyfikator");
     const id = await store.addFeedback(auth?.accountId ?? null, {
       rating: input.rating,
       comment: input.comment,

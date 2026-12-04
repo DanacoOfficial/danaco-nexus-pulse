@@ -2,7 +2,14 @@
 // Hook rozmowy: połączenie WebSocket, maszyna stanów po stronie klienta, tryb głosowy i tekstowy oraz odtwarzanie mowy.
 // Wizualizator czyta poziomy i pasma widma z obiektu `signals` co klatkę (bez renderowania Reacta).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { KomunikatKlienta, KomunikatSerwera, KonfiguracjaKlienta, StanAsystenta, UstawieniaRozmowy, ZrodloInternetowe } from "@nexus-pulse/contracts";
+import type {
+  KomunikatKlienta,
+  KomunikatSerwera,
+  KonfiguracjaKlienta,
+  StanAsystenta,
+  UstawieniaRozmowy,
+  ZrodloInternetowe,
+} from "@nexus-pulse/contracts";
 import { CONTRACT_VERSION } from "@nexus-pulse/contracts";
 import { KlientGlosu } from "@nexus-pulse/voice";
 
@@ -66,7 +73,11 @@ interface Turn {
 
 const newTurn = (): Turn => ({ audio: false, ended: false, reported: false });
 
-function mergeAnswer(messages: ConversationMessage[], text: string, sources?: ZrodloInternetowe[]): ConversationMessage[] {
+function mergeAnswer(
+  messages: ConversationMessage[],
+  text: string,
+  sources?: ZrodloInternetowe[],
+): ConversationMessage[] {
   const last = messages[messages.length - 1];
   const entry: ConversationMessage = { role: "assistant", text, ...(sources ? { sources } : {}) };
   if (last && last.role === "assistant") return [...messages.slice(0, -1), entry];
@@ -101,11 +112,14 @@ export function useConversation(options: ConversationOptions = {}): Conversation
     [],
   );
 
-  const send = useCallback(<T extends KomunikatKlienta["typ"]>(typ: T, dane: Extract<KomunikatKlienta, { typ: T }>["dane"]) => {
-    const ws = socket.current;
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    ws.send(JSON.stringify({ typ, id: crypto.randomUUID(), seq: ++seq.current, ts: Date.now(), dane }));
-  }, []);
+  const send = useCallback(
+    <T extends KomunikatKlienta["typ"]>(typ: T, dane: Extract<KomunikatKlienta, { typ: T }>["dane"]) => {
+      const ws = socket.current;
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({ typ, id: crypto.randomUUID(), seq: ++seq.current, ts: Date.now(), dane }));
+    },
+    [],
+  );
 
   /** Koniec mowy tury: dźwięk odegrany do końca — serwer może przejść do „bezczynny”. */
   const checkSpeechEnd = useCallback(() => {
@@ -269,7 +283,11 @@ export function useConversation(options: ConversationOptions = {}): Conversation
     setTranscript("");
     setConversationId(null);
     const o = optionsRef.current;
-    send("sesja.start", { tryb: o.mode === "text" ? "tekst" : "glos", jezyk: "pl-PL", ...(o.settings ? { settings: o.settings } : {}) });
+    send("sesja.start", {
+      tryb: o.mode === "text" ? "tekst" : "glos",
+      jezyk: "pl-PL",
+      ...(o.settings ? { settings: o.settings } : {}),
+    });
   }, [send, startTurn]);
 
   return useMemo(
@@ -289,6 +307,21 @@ export function useConversation(options: ConversationOptions = {}): Conversation
       conversationId,
       newConversation,
     }),
-    [connected, state, listening, transcript, messages, features, signals, notice, startListening, stopListening, sendText, interrupt, conversationId, newConversation],
+    [
+      connected,
+      state,
+      listening,
+      transcript,
+      messages,
+      features,
+      signals,
+      notice,
+      startListening,
+      stopListening,
+      sendText,
+      interrupt,
+      conversationId,
+      newConversation,
+    ],
   );
 }

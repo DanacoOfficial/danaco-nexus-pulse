@@ -41,16 +41,27 @@ function escapeMarkdown(text: string): string {
 }
 
 export function toMarkdown(conversation: ExportConversation): string {
-  const lines: string[] = [`# ${escapeMarkdown(conversation.title)}`, "", `*Rozmowa z Nexus Pulse, ${formatDate(conversation.createdAt)}*`, ""];
+  const lines: string[] = [
+    `# ${escapeMarkdown(conversation.title)}`,
+    "",
+    `*Rozmowa z Nexus Pulse, ${formatDate(conversation.createdAt)}*`,
+    "",
+  ];
   for (const message of conversation.messages) {
     lines.push(`## ${ROLE_LABEL[message.role]} — ${formatDate(message.createdAt)}`, "", message.text.trim(), "");
     if (message.sources.length > 0) {
       lines.push("Źródła:", "");
-      for (const source of message.sources) lines.push(`- [${escapeMarkdown(source.title || source.url)}](${source.url})`);
+      for (const source of message.sources)
+        lines.push(`- [${escapeMarkdown(source.title || source.url)}](${source.url})`);
       lines.push("");
     }
   }
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+  return (
+    lines
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trimEnd() + "\n"
+  );
 }
 
 export function toPlainText(conversation: ExportConversation): string {
@@ -60,7 +71,12 @@ export function toPlainText(conversation: ExportConversation): string {
     for (const source of message.sources) lines.push(`  źródło: ${source.title || source.url} <${source.url}>`);
     if (message.sources.length > 0) lines.push("");
   }
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+  return (
+    lines
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trimEnd() + "\n"
+  );
 }
 
 export function toJson(conversation: ExportConversation): string {

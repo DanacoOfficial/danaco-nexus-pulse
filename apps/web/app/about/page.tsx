@@ -7,7 +7,10 @@ import { useI18n } from "@/state/i18n";
 
 export default function AboutPage(): React.JSX.Element {
   const { t } = useI18n();
-  const health = useAsync((signal) => fetch("/api/health", { signal }).then((r) => r.json() as Promise<{ wersja?: string }>), []);
+  const health = useAsync(
+    (signal) => fetch("/api/health", { signal }).then((r) => r.json() as Promise<{ wersja?: string }>),
+    [],
+  );
   return (
     <AppShell>
       <PageHeader title={t("about.title")} />

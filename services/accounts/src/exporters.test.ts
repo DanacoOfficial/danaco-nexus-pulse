@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { exportFileName, isExportFormat, renderExport, toMarkdown, toPlainText, type ExportConversation } from "./exporters.js";
+import {
+  exportFileName,
+  isExportFormat,
+  renderExport,
+  toMarkdown,
+  toPlainText,
+  type ExportConversation,
+} from "./exporters.js";
 
 const conversation: ExportConversation = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -47,11 +54,18 @@ describe("toPlainText", () => {
 
 describe("renderExport", () => {
   it("returns content types and extensions for each format", () => {
-    expect(renderExport(conversation, "markdown")).toMatchObject({ extension: "md", contentType: "text/markdown; charset=utf-8" });
+    expect(renderExport(conversation, "markdown")).toMatchObject({
+      extension: "md",
+      contentType: "text/markdown; charset=utf-8",
+    });
     expect(renderExport(conversation, "text")).toMatchObject({ extension: "txt" });
     const json = renderExport(conversation, "json");
     expect(json.extension).toBe("json");
-    expect(JSON.parse(json.body)).toMatchObject({ format: "nexus-pulse-conversation", version: 1, title: "Pogoda w Łodzi" });
+    expect(JSON.parse(json.body)).toMatchObject({
+      format: "nexus-pulse-conversation",
+      version: 1,
+      title: "Pogoda w Łodzi",
+    });
   });
 });
 

@@ -220,7 +220,8 @@ export const pl = {
   "account.event.conversations.deleted_all": "Usunięcie wszystkich rozmów",
   "account.event.data.exported": "Eksport danych",
   "account.danger.title": "Usunięcie konta",
-  "account.danger.text": "Usunięcie konta kasuje na stałe profil, ustawienia i wszystkie rozmowy. Tej operacji nie można cofnąć.",
+  "account.danger.text":
+    "Usunięcie konta kasuje na stałe profil, ustawienia i wszystkie rozmowy. Tej operacji nie można cofnąć.",
   "account.danger.passwordLabel": "Podaj hasło, aby potwierdzić",
   "account.danger.submit": "Usuń konto na stałe",
   "account.danger.done": "Konto zostało usunięte.",
@@ -257,11 +258,14 @@ export const pl = {
   "auth.problem.too_long": "Hasło jest zbyt długie.",
   "onboarding.title": "Witaj w Nexus Pulse",
   "onboarding.step1.title": "Rozmawiaj głosem",
-  "onboarding.step1.text": "Dotknij mikrofonu i mów po polsku. Nexus odpowie głosem, a animacja na ekranie zareaguje na Twój głos.",
+  "onboarding.step1.text":
+    "Dotknij mikrofonu i mów po polsku. Nexus odpowie głosem, a animacja na ekranie zareaguje na Twój głos.",
   "onboarding.step2.title": "Albo pisz",
-  "onboarding.step2.text": "Przełącz się na tryb tekstowy, gdy nie możesz mówić. Odpowiedzi mogą zawierać źródła z internetu.",
+  "onboarding.step2.text":
+    "Przełącz się na tryb tekstowy, gdy nie możesz mówić. Odpowiedzi mogą zawierać źródła z internetu.",
   "onboarding.step3.title": "Czytaj kolory",
-  "onboarding.step3.text": "Czerwień z napisem REC to nagrywanie Twojego głosu, fiolet to myślenie, a lodowy błękit — mowa Nexusa.",
+  "onboarding.step3.text":
+    "Czerwień z napisem REC to nagrywanie Twojego głosu, fiolet to myślenie, a lodowy błękit — mowa Nexusa.",
   "onboarding.step4.title": "Twoje rozmowy",
   "onboarding.step4.text": "Zalogowany użytkownik ma historię rozmów, wyszukiwarkę i eksport. Dane należą do Ciebie.",
   "onboarding.start": "Zaczynam",
@@ -271,17 +275,21 @@ export const pl = {
   "help.faq.q1": "Jak zacząć rozmowę?",
   "help.faq.a1": "Na ekranie głównym dotknij mikrofonu i mów albo przełącz tryb na „Tekst” i napisz wiadomość.",
   "help.faq.q2": "Dlaczego Nexus mnie nie słyszy?",
-  "help.faq.a2": "Sprawdź, czy przeglądarka ma zgodę na użycie mikrofonu (ikona kłódki przy adresie) i czy wybrano właściwy mikrofon w systemie.",
+  "help.faq.a2":
+    "Sprawdź, czy przeglądarka ma zgodę na użycie mikrofonu (ikona kłódki przy adresie) i czy wybrano właściwy mikrofon w systemie.",
   "help.faq.q3": "Czy rozmowy są zapisywane?",
-  "help.faq.a3": "Tylko gdy jesteś zalogowany i nie wyłączyłeś zapisu w ustawieniach. Niezalogowane rozmowy nie są zapisywane.",
+  "help.faq.a3":
+    "Tylko gdy jesteś zalogowany i nie wyłączyłeś zapisu w ustawieniach. Niezalogowane rozmowy nie są zapisywane.",
   "help.faq.q4": "Jak usunąć rozmowy i konto?",
   "help.faq.a4": "Rozmowy usuniesz w Historii, a konto w sekcji „Dane i usunięcie” na stronie Konto.",
   "help.faq.q5": "Skąd Nexus zna aktualne informacje?",
-  "help.faq.a5": "Przy pytaniach o bieżące sprawy Nexus korzysta z wyszukiwarki internetowej i podaje źródła. Możesz to wyłączyć w ustawieniach.",
+  "help.faq.a5":
+    "Przy pytaniach o bieżące sprawy Nexus korzysta z wyszukiwarki internetowej i podaje źródła. Możesz to wyłączyć w ustawieniach.",
   "help.faq.q6": "Czy mogę korzystać na telefonie?",
   "help.faq.a6": "Tak. Nexus Pulse działa jak aplikacja: w przeglądarce wybierz „Dodaj do ekranu głównego”.",
   "help.faq.q7": "Nexus się myli. Co robić?",
-  "help.faq.a7": "Asystent AI może popełniać błędy. Sprawdź ważne informacje w źródłach, a odpowiedź oceń kciukiem w dół — to pomaga nam poprawiać jakość.",
+  "help.faq.a7":
+    "Asystent AI może popełniać błędy. Sprawdź ważne informacje w źródłach, a odpowiedź oceń kciukiem w dół — to pomaga nam poprawiać jakość.",
   "help.intro.title": "Wprowadzenie",
   "help.intro.text": "Krótki przewodnik po rozmowie głosowej, trybie tekstowym i historii.",
   "help.intro.open": "Pokaż wprowadzenie",
@@ -298,32 +306,43 @@ export const pl = {
   "privacy.title": "Polityka prywatności",
   "privacy.updated": "Wersja z 22 października 2026",
   "privacy.s1.title": "Jakie dane przetwarzamy",
-  "privacy.s1.text": "Adres e-mail, imię i hasło (zapisane wyłącznie w postaci skrótu), ustawienia, a także rozmowy, jeśli masz konto i zapis rozmów jest włączony. Mowa jest przesyłana do rozpoznania tylko na czas obsługi wypowiedzi i nie jest zapisywana.",
+  "privacy.s1.text":
+    "Adres e-mail, imię i hasło (zapisane wyłącznie w postaci skrótu), ustawienia, a także rozmowy, jeśli masz konto i zapis rozmów jest włączony. Mowa jest przesyłana do rozpoznania tylko na czas obsługi wypowiedzi i nie jest zapisywana.",
   "privacy.s2.title": "Po co",
-  "privacy.s2.text": "Do działania asystenta (odpowiedzi, synteza mowy, wyszukiwanie), logowania i zapamiętania Twoich ustawień oraz historii rozmów.",
+  "privacy.s2.text":
+    "Do działania asystenta (odpowiedzi, synteza mowy, wyszukiwanie), logowania i zapamiętania Twoich ustawień oraz historii rozmów.",
   "privacy.s3.title": "Podmioty przetwarzające",
-  "privacy.s3.text": "Rozpoznawanie i synteza mowy oraz wyszukiwarka są realizowane przez usługi Google; odpowiedzi generuje model językowy dostarczany przez Danaco przez bramę modelu.",
+  "privacy.s3.text":
+    "Rozpoznawanie i synteza mowy oraz wyszukiwarka są realizowane przez usługi Google; odpowiedzi generuje model językowy dostarczany przez Danaco przez bramę modelu.",
   "privacy.s4.title": "Twoje prawa",
-  "privacy.s4.text": "Możesz w każdej chwili pobrać swoje dane, usunąć rozmowy i usunąć konto — w ustawieniach i na stronie Konto. Usunięcie jest trwałe.",
+  "privacy.s4.text":
+    "Możesz w każdej chwili pobrać swoje dane, usunąć rozmowy i usunąć konto — w ustawieniach i na stronie Konto. Usunięcie jest trwałe.",
   "privacy.s5.title": "Pliki cookie",
-  "privacy.s5.text": "Używamy jednego, niezbędnego pliku cookie sesji (httpOnly), który utrzymuje zalogowanie. Nie stosujemy cookies reklamowych ani śledzących.",
+  "privacy.s5.text":
+    "Używamy jednego, niezbędnego pliku cookie sesji (httpOnly), który utrzymuje zalogowanie. Nie stosujemy cookies reklamowych ani śledzących.",
   "privacy.s6.title": "Bezpieczeństwo",
-  "privacy.s6.text": "Połączenia są szyfrowane (HTTPS), hasła haszowane algorytmem scrypt, a próby logowania ograniczane. Zdarzenia konta (logowania, zmiany) zapisujemy dla Twojego bezpieczeństwa i usuwamy po 180 dniach.",
+  "privacy.s6.text":
+    "Połączenia są szyfrowane (HTTPS), hasła haszowane algorytmem scrypt, a próby logowania ograniczane. Zdarzenia konta (logowania, zmiany) zapisujemy dla Twojego bezpieczeństwa i usuwamy po 180 dniach.",
   "terms.title": "Regulamin",
   "terms.updated": "Wersja z 22 października 2026",
   "terms.s1.title": "Usługa",
-  "terms.s1.text": "Nexus Pulse to asystent AI z głosem, dostępny w przeglądarce. Usługa jest w fazie rozwoju i może zawierać błędy.",
+  "terms.s1.text":
+    "Nexus Pulse to asystent AI z głosem, dostępny w przeglądarce. Usługa jest w fazie rozwoju i może zawierać błędy.",
   "terms.s2.title": "Odpowiedzi AI",
-  "terms.s2.text": "Odpowiedzi generuje model językowy i mogą być nieprawdziwe lub niepełne. Nie stanowią porady prawnej, medycznej ani finansowej. Ważne informacje weryfikuj w źródłach.",
+  "terms.s2.text":
+    "Odpowiedzi generuje model językowy i mogą być nieprawdziwe lub niepełne. Nie stanowią porady prawnej, medycznej ani finansowej. Ważne informacje weryfikuj w źródłach.",
   "terms.s3.title": "Zasady korzystania",
-  "terms.s3.text": "Nie wolno używać usługi do działań niezgodnych z prawem, do nękania innych ani do zautomatyzowanego nadużywania. Możemy ograniczyć lub zablokować konto naruszające zasady.",
+  "terms.s3.text":
+    "Nie wolno używać usługi do działań niezgodnych z prawem, do nękania innych ani do zautomatyzowanego nadużywania. Możemy ograniczyć lub zablokować konto naruszające zasady.",
   "terms.s4.title": "Konto",
   "terms.s4.text": "Odpowiadasz za bezpieczeństwo hasła. Możesz w każdej chwili usunąć konto, co kasuje Twoje dane.",
   "terms.s5.title": "Zmiany",
   "terms.s5.text": "Możemy zmieniać usługę i regulamin; o istotnych zmianach poinformujemy w aplikacji.",
   "about.title": "O Nexus Pulse",
-  "about.text1": "Nexus Pulse to głosowy asystent AI. Mówisz, a on słucha, myśli i odpowiada głosem, a żywa animacja pokazuje, co się dzieje: nagrywanie, myślenie i mowę.",
-  "about.text2": "To produkt rodziny Danaco Nexus. Animacja jest generowana w czasie rzeczywistym w przeglądarce i reaguje na dźwięk, a odpowiedzi opierają się na modelu językowym i aktualnych informacjach z internetu.",
+  "about.text1":
+    "Nexus Pulse to głosowy asystent AI. Mówisz, a on słucha, myśli i odpowiada głosem, a żywa animacja pokazuje, co się dzieje: nagrywanie, myślenie i mowę.",
+  "about.text2":
+    "To produkt rodziny Danaco Nexus. Animacja jest generowana w czasie rzeczywistym w przeglądarce i reaguje na dźwięk, a odpowiedzi opierają się na modelu językowym i aktualnych informacjach z internetu.",
   "about.version": "Wersja {version}",
   "admin.title": "Administracja",
   "admin.subtitle": "Przegląd użycia i zarządzanie kontami.",
@@ -349,7 +368,8 @@ export const pl = {
   "admin.purge": "Wyczyść wygasłe dane",
   "admin.purgeDone": "Usunięto: sesje {sessions}, próby {attempts}, zdarzenia {events}",
   "offline.title": "Brak połączenia",
-  "offline.text": "Nie masz połączenia z internetem. Nexus Pulse potrzebuje sieci, aby rozmawiać. Wróć, gdy połączenie się pojawi.",
+  "offline.text":
+    "Nie masz połączenia z internetem. Nexus Pulse potrzebuje sieci, aby rozmawiać. Wróć, gdy połączenie się pojawi.",
   "offline.retry": "Sprawdź ponownie",
   "notFound.title": "Nie ma takiej strony",
   "notFound.text": "Adres jest niepoprawny albo strona została przeniesiona.",

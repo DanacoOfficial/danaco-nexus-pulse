@@ -61,7 +61,9 @@ export class ConversationRecorder {
     if (!this.active) return null;
     const response = await this.call("GET", `/api/auth/conversations/${conversationId}`);
     if (!response?.ok) return null;
-    const data = (await response.json().catch(() => null)) as { conversation?: { messages?: { role: "user" | "assistant"; text: string }[] } } | null;
+    const data = (await response.json().catch(() => null)) as {
+      conversation?: { messages?: { role: "user" | "assistant"; text: string }[] };
+    } | null;
     const messages = data?.conversation?.messages ?? [];
     this.conversationId = conversationId;
     return messages.slice(-limit).map((m) => ({ role: m.role, text: m.text }));
@@ -87,7 +89,11 @@ export class ConversationRecorder {
 
   async record(role: "user" | "assistant", text: string, sources?: RecordedSource[]): Promise<boolean> {
     if (!this.active || !this.conversationId || !text.trim()) return false;
-    const response = await this.call("POST", `/api/auth/conversations/${this.conversationId}/messages`, { role, text, sources });
+    const response = await this.call("POST", `/api/auth/conversations/${this.conversationId}/messages`, {
+      role,
+      text,
+      sources,
+    });
     return Boolean(response?.ok);
   }
 

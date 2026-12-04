@@ -115,14 +115,37 @@ export function AuthForm({ onDone }: { onDone?: () => void }): React.JSX.Element
       >
         {mode === "register" && (
           <Field label={t("auth.name")} htmlFor="auth-name">
-            <TextInput id="auth-name" autoComplete="given-name" value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
+            <TextInput
+              id="auth-name"
+              autoComplete="given-name"
+              value={name}
+              maxLength={60}
+              onChange={(event) => setName(event.target.value)}
+            />
           </Field>
         )}
         <Field label={t("auth.email")} htmlFor="auth-email">
-          <TextInput id="auth-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+          <TextInput
+            id="auth-email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
         </Field>
-        <Field label={t("auth.password")} hint={mode === "register" ? t("auth.passwordHint") : undefined} htmlFor="auth-password">
-          <TextInput id="auth-password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} />
+        <Field
+          label={t("auth.password")}
+          hint={mode === "register" ? t("auth.passwordHint") : undefined}
+          htmlFor="auth-password"
+        >
+          <TextInput
+            id="auth-password"
+            type="password"
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
         </Field>
         {mode === "register" && <PasswordStrength password={password} email={email} />}
         {error && (

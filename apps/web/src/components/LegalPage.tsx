@@ -5,7 +5,15 @@ import { useI18n } from "@/state/i18n";
 import { AppShell } from "./AppShell";
 import { Card, PageHeader } from "./ui";
 
-export function LegalPage({ title, updated, sections }: { title: MessageKey; updated: MessageKey; sections: readonly { title: MessageKey; text: MessageKey }[] }): React.JSX.Element {
+export function LegalPage({
+  title,
+  updated,
+  sections,
+}: {
+  title: MessageKey;
+  updated: MessageKey;
+  sections: readonly { title: MessageKey; text: MessageKey }[];
+}): React.JSX.Element {
   const { t } = useI18n();
   return (
     <AppShell>

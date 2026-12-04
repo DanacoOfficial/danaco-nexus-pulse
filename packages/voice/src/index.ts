@@ -22,7 +22,12 @@ function arrayBufferNaBase64(bufor: ArrayBuffer): string {
  * Zamienia widmo FFT (bajty 0..255) na `count` pasm 0..1 w skali logarytmicznej (domyślnie 90 Hz – 7 kHz),
  * z lekkim podbiciem wyższych pasm (głos ma mniej energii w górze widma).
  */
-export function bandsFromSpectrum(spectrum: ArrayLike<number>, sampleRate: number, fftSize: number, count = 16): Float32Array {
+export function bandsFromSpectrum(
+  spectrum: ArrayLike<number>,
+  sampleRate: number,
+  fftSize: number,
+  count = 16,
+): Float32Array {
   const out = new Float32Array(count);
   const hzPerBin = sampleRate / fftSize;
   const low = 90;
@@ -124,7 +129,9 @@ export class KlientGlosu {
     const mikrofon = this.nagrywa && this.analizatorWej;
     const analizator = mikrofon ? this.analizatorWej : this.analizatorWyj;
     if (!analizator || !this.ctx || (!mikrofon && this.odtwarzane.size === 0)) return new Float32Array(ile);
-    const bufor = mikrofon ? (this.widmoWej ??= new Uint8Array(analizator.frequencyBinCount)) : (this.widmoWyj ??= new Uint8Array(analizator.frequencyBinCount));
+    const bufor = mikrofon
+      ? (this.widmoWej ??= new Uint8Array(analizator.frequencyBinCount))
+      : (this.widmoWyj ??= new Uint8Array(analizator.frequencyBinCount));
     analizator.getByteFrequencyData(bufor as Uint8Array<ArrayBuffer>);
     return bandsFromSpectrum(bufor, this.ctx.sampleRate, analizator.fftSize, ile);
   }
@@ -160,7 +167,8 @@ export class KlientGlosu {
     const wyslij = (): void => {
       if (zebrane.length === 0) return;
       const pcm = new Int16Array(zebrane.length);
-      for (let i = 0; i < zebrane.length; i += 1) pcm[i] = Math.max(-32768, Math.min(32767, Math.round(zebrane[i]! * 32767)));
+      for (let i = 0; i < zebrane.length; i += 1)
+        pcm[i] = Math.max(-32768, Math.min(32767, Math.round(zebrane[i]! * 32767)));
       zebrane = [];
       opcje.naFragment(arrayBufferNaBase64(pcm.buffer));
     };
@@ -283,7 +291,8 @@ export class KlientGlosu {
               this.odtwarzane.delete(zrodlo);
               gotowe();
             };
-            const opoznienieMs = ((ctx as AudioContext & { outputLatency?: number }).outputLatency ?? ctx.baseLatency ?? 0) * 1000;
+            const opoznienieMs =
+              ((ctx as AudioContext & { outputLatency?: number }).outputLatency ?? ctx.baseLatency ?? 0) * 1000;
             zrodlo.start();
             zagrano = true;
             naStart?.({ startMs: performance.now() + opoznienieMs, czasMs: audioBufor.duration * 1000 });

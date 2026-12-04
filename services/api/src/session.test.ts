@@ -31,7 +31,8 @@ function koperta<T extends KomunikatKlienta["typ"]>(typ: T, dane: Extract<Komuni
   return { typ, id: "x", seq: 1, ts: 0, dane } as Extract<KomunikatKlienta, { typ: T }>;
 }
 
-const stany = (w: KomunikatSerwera[]): string[] => w.filter((m) => m.typ === "stan").map((m) => (m.typ === "stan" ? m.dane.stan : ""));
+const stany = (w: KomunikatSerwera[]): string[] =>
+  w.filter((m) => m.typ === "stan").map((m) => (m.typ === "stan" ? m.dane.stan : ""));
 
 describe("sesja: stan mowy do końca odtwarzania", () => {
   beforeEach(() => {

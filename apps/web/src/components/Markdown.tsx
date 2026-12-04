@@ -29,7 +29,7 @@ function renderBlock(block: Block, index: number): React.ReactNode {
     case "paragraph":
       return <p key={index}>{renderInline(block.children)}</p>;
     case "heading": {
-      const Tag = (`h${block.level + 2}` as "h3" | "h4" | "h5");
+      const Tag = `h${block.level + 2}` as "h3" | "h4" | "h5";
       return <Tag key={index}>{renderInline(block.children)}</Tag>;
     }
     case "list": {

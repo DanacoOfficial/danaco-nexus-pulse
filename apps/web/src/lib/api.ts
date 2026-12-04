@@ -190,7 +190,11 @@ function buildQuery(query?: Query): string {
   return text ? `?${text}` : "";
 }
 
-export async function request<T>(method: string, path: string, options: { body?: unknown; query?: Query; signal?: AbortSignal } = {}): Promise<T> {
+export async function request<T>(
+  method: string,
+  path: string,
+  options: { body?: unknown; query?: Query; signal?: AbortSignal } = {},
+): Promise<T> {
   const init: RequestInit = { method, credentials: "include", headers: { accept: "application/json" } };
   if (options.signal) init.signal = options.signal;
   if (options.body !== undefined) {
@@ -215,28 +219,42 @@ export async function request<T>(method: string, path: string, options: { body?:
   }
   if (!response.ok) {
     const retry = response.headers.get("retry-after");
-    throw new ApiError(response.status, typeof data.blad === "string" ? data.blad : "unknown_error", data, retry ? Number(retry) || null : null);
+    throw new ApiError(
+      response.status,
+      typeof data.blad === "string" ? data.blad : "unknown_error",
+      data,
+      retry ? Number(retry) || null : null,
+    );
   }
   return data as T;
 }
 
 export const api = {
-  me: (signal?: AbortSignal) => request<{ user: Profile; settings: UserSettings }>("GET", "/api/auth/me", signal ? { signal } : {}),
-  login: (email: string, password: string) => request<{ uzytkownik: { id: string } }>("POST", "/api/auth/login", { body: { email, haslo: password } }),
+  me: (signal?: AbortSignal) =>
+    request<{ user: Profile; settings: UserSettings }>("GET", "/api/auth/me", signal ? { signal } : {}),
+  login: (email: string, password: string) =>
+    request<{ uzytkownik: { id: string } }>("POST", "/api/auth/login", { body: { email, haslo: password } }),
   register: (email: string, name: string, password: string) =>
-    request<{ uzytkownik: { id: string } }>("POST", "/api/auth/register", { body: { email, nazwa: name, haslo: password } }),
+    request<{ uzytkownik: { id: string } }>("POST", "/api/auth/register", {
+      body: { email, nazwa: name, haslo: password },
+    }),
   logout: () => request<{ ok: true }>("POST", "/api/auth/logout"),
-  checkPassword: (password: string, email: string) => request<PasswordReport>("POST", "/api/auth/password/check", { body: { password, email } }),
+  checkPassword: (password: string, email: string) =>
+    request<PasswordReport>("POST", "/api/auth/password/check", { body: { password, email } }),
   updateName: (name: string) => request<{ name: string }>("PATCH", "/api/auth/profile", { body: { name } }),
-  changePassword: (current: string, next: string) => request<{ ok: true }>("POST", "/api/auth/password", { body: { current, next } }),
+  changePassword: (current: string, next: string) =>
+    request<{ ok: true }>("POST", "/api/auth/password", { body: { current, next } }),
   deleteAccount: (password: string) => request<{ ok: true }>("DELETE", "/api/auth/account", { body: { password } }),
-  saveSettings: (patch: Partial<UserSettings>) => request<{ settings: UserSettings; changed: string[] }>("PATCH", "/api/auth/settings", { body: patch }),
+  saveSettings: (patch: Partial<UserSettings>) =>
+    request<{ settings: UserSettings; changed: string[] }>("PATCH", "/api/auth/settings", { body: patch }),
   resetSettings: () => request<{ settings: UserSettings }>("POST", "/api/auth/settings/reset"),
   sessions: () => request<{ sessions: SessionInfo[] }>("GET", "/api/auth/sessions"),
   revokeSession: (id: string) => request<{ ok: true }>("DELETE", `/api/auth/sessions/${id}`),
   revokeOtherSessions: () => request<{ revoked: number }>("POST", "/api/auth/sessions/revoke-others"),
-  activity: (query?: Query) => request<{ events: ActivityEvent[] }>("GET", "/api/auth/activity", query ? { query } : {}),
-  usage: (days = 30) => request<{ days: UsageDay[]; overview: AccountOverview }>("GET", "/api/auth/usage", { query: { days } }),
+  activity: (query?: Query) =>
+    request<{ events: ActivityEvent[] }>("GET", "/api/auth/activity", query ? { query } : {}),
+  usage: (days = 30) =>
+    request<{ days: UsageDay[]; overview: AccountOverview }>("GET", "/api/auth/usage", { query: { days } }),
   sendFeedback: (input: { rating: -1 | 0 | 1; comment?: string; conversationId?: string; messageId?: string }) =>
     request<{ id: string }>("POST", "/api/auth/feedback", { body: input }),
   listConversations: (query: { q?: string; archived?: boolean; limit?: number; offset?: number }) =>
@@ -248,14 +266,20 @@ export const api = {
   updateConversation: (id: string, patch: { title?: string; pinned?: boolean; archived?: boolean }) =>
     request<{ conversation: ConversationSummary }>("PATCH", `/api/auth/conversations/${id}`, { body: patch }),
   deleteConversation: (id: string) => request<{ ok: true }>("DELETE", `/api/auth/conversations/${id}`),
-  deleteAllConversations: () => request<{ removed: number }>("DELETE", "/api/auth/conversations", { query: { confirm: "yes" } }),
-  searchMessages: (q: string, limit = 20) => request<{ hits: MessageHit[] }>("GET", "/api/auth/search", { query: { q, limit } }),
-  exportUrl: (id: string, format: "json" | "markdown" | "text") => `${API_BASE}/api/auth/conversations/${id}/export?format=${format}`,
+  deleteAllConversations: () =>
+    request<{ removed: number }>("DELETE", "/api/auth/conversations", { query: { confirm: "yes" } }),
+  searchMessages: (q: string, limit = 20) =>
+    request<{ hits: MessageHit[] }>("GET", "/api/auth/search", { query: { q, limit } }),
+  exportUrl: (id: string, format: "json" | "markdown" | "text") =>
+    `${API_BASE}/api/auth/conversations/${id}/export?format=${format}`,
   exportAllUrl: () => `${API_BASE}/api/auth/export`,
   adminOverview: () => request<{ overview: AdminOverview }>("GET", "/api/auth/admin/overview"),
   adminAccounts: (query: { q?: string; limit?: number; offset?: number }) =>
     request<{ items: AdminAccountRow[]; total: number }>("GET", "/api/auth/admin/accounts", { query }),
-  adminSetBlocked: (id: string, blocked: boolean) => request<{ ok: true }>("POST", `/api/auth/admin/accounts/${id}/${blocked ? "block" : "unblock"}`),
-  adminFeedback: (query: { limit?: number; offset?: number }) => request<{ items: AdminFeedbackRow[] }>("GET", "/api/auth/admin/feedback", { query }),
-  adminPurge: () => request<{ removed: { sessions: number; attempts: number; events: number } }>("POST", "/api/auth/admin/purge"),
+  adminSetBlocked: (id: string, blocked: boolean) =>
+    request<{ ok: true }>("POST", `/api/auth/admin/accounts/${id}/${blocked ? "block" : "unblock"}`),
+  adminFeedback: (query: { limit?: number; offset?: number }) =>
+    request<{ items: AdminFeedbackRow[] }>("GET", "/api/auth/admin/feedback", { query }),
+  adminPurge: () =>
+    request<{ removed: { sessions: number; attempts: number; events: number } }>("POST", "/api/auth/admin/purge"),
 };

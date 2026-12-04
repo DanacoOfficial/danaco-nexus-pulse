@@ -35,7 +35,10 @@ export const config = {
   limits: {
     loginPerWindow: liczbaEnv("NEXUS_PULSE_LOGIN_ATTEMPTS", 8),
     loginWindowMinutes: liczbaEnv("NEXUS_PULSE_LOGIN_WINDOW_MINUTES", 10),
-    registerPerHour: liczbaEnv("NEXUS_PULSE_REGISTER_PER_HOUR", env("NEXUS_PULSE_STAGE", "staging") === "production" ? 6 : 120),
+    registerPerHour: liczbaEnv(
+      "NEXUS_PULSE_REGISTER_PER_HOUR",
+      env("NEXUS_PULSE_STAGE", "staging") === "production" ? 6 : 120,
+    ),
     writesPerMinute: liczbaEnv("NEXUS_PULSE_WRITES_PER_MINUTE", 120),
     maxConversationsPerAccount: liczbaEnv("NEXUS_PULSE_MAX_CONVERSATIONS", 2000),
   },

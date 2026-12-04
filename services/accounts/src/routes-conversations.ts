@@ -48,7 +48,11 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
     if (!isUuid(req.params.id)) return badRequest(reply, "niepoprawny_identyfikator");
     const input = (req.body ?? {}) as { role?: unknown; text?: unknown; sources?: unknown };
     if (!isMessageRole(input.role) || typeof input.text !== "string") return badRequest(reply, "brak_danych");
-    const message = await conversations.addMessage(req.auth!.accountId, req.params.id, { role: input.role, text: input.text, sources: input.sources });
+    const message = await conversations.addMessage(req.auth!.accountId, req.params.id, {
+      role: input.role,
+      text: input.text,
+      sources: input.sources,
+    });
     if (!message) return reply.code(404).send({ blad: "nie_znaleziono" });
     const sourceCount = message.sources.length;
     await store.addUsage(req.auth!.accountId, { messages: 1, searches: sourceCount > 0 ? 1 : 0 });
@@ -61,9 +65,12 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
     const input = (req.body ?? {}) as { title?: unknown; pinned?: unknown; archived?: unknown };
     const accountId = req.auth!.accountId;
     let touched = false;
-    if (typeof input.title === "string") touched = (await conversations.renameConversation(accountId, req.params.id, input.title)) || touched;
-    if (typeof input.pinned === "boolean") touched = (await conversations.setPinned(accountId, req.params.id, input.pinned)) || touched;
-    if (typeof input.archived === "boolean") touched = (await conversations.setArchived(accountId, req.params.id, input.archived)) || touched;
+    if (typeof input.title === "string")
+      touched = (await conversations.renameConversation(accountId, req.params.id, input.title)) || touched;
+    if (typeof input.pinned === "boolean")
+      touched = (await conversations.setPinned(accountId, req.params.id, input.pinned)) || touched;
+    if (typeof input.archived === "boolean")
+      touched = (await conversations.setArchived(accountId, req.params.id, input.archived)) || touched;
     if (!touched) return reply.code(404).send({ blad: "nie_znaleziono" });
     const summary = await conversations.getConversationSummary(accountId, req.params.id);
     return reply.send({ conversation: summary });
@@ -115,7 +122,20 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
     return reply
       .header("content-type", "application/json; charset=utf-8")
       .header("content-disposition", 'attachment; filename="nexus-pulse-dane.json"')
-      .send(JSON.stringify({ format: "nexus-pulse-export", version: 1, exportedAt: new Date().toISOString(), account: profile, settings, conversations: all }, null, 2));
+      .send(
+        JSON.stringify(
+          {
+            format: "nexus-pulse-export",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            account: profile,
+            settings,
+            conversations: all,
+          },
+          null,
+          2,
+        ),
+      );
   });
 }
 
