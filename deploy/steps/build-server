@@ -24,7 +24,9 @@ pnpm install --frozen-lockfile
 pnpm exec turbo run build --filter='@nexus-pulse/api...' --filter='@nexus-pulse/accounts...'
 
 # pnpm deploy składa katalog samowystarczalny (dist i zależności produkcyjne w node_modules); pakiety workspace
-# są wbudowane w dist przez tsup.
+# są wbudowane w dist przez tsup. Pliki zależności są kopiowane, a nie dowiązywane twardo z magazynu pnpm: wydanie
+# dostaje właściciela root i prawa tylko do odczytu, co przy wspólnym i-węźle zmieniłoby też pliki magazynu.
+export npm_config_package_import_method=copy
 for usluga in api accounts; do
   [ -f "services/$usluga/dist/server.js" ] || { echo "build-server: brak services/$usluga/dist/server.js po budowie" >&2; exit 1; }
   pnpm --filter "@nexus-pulse/$usluga" deploy --prod "$wyjscie/services/$usluga"
