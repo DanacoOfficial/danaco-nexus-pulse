@@ -24,11 +24,11 @@ migracje, ale nie restartuje bazy przy kolejnych wydaniach.
 
 ## Skrypty kroków
 
-| Plik                           | Wywołanie                       | Rola                                                          |
-| ------------------------------ | ------------------------------- | ------------------------------------------------------------- |
-| `deploy/steps/build-server`    | `<skrypt> ŹRÓDŁO WYJŚCIE`       | budowa elementu `server`                                      |
-| `deploy/steps/build-web`       | `<skrypt> ŹRÓDŁO WYJŚCIE`       | budowa elementu `web`                                         |
-| `deploy/steps/activate-server` | `<skrypt> ETAP KATALOG_WYDANIA` | klaster PostgreSQL etapu i migracje przed restartem jednostek |
+| Plik                           | Wywołanie                    | Rola                                                          |
+| ------------------------------ | ---------------------------- | ------------------------------------------------------------- |
+| `deploy/steps/build-server`    | `<skrypt> ŹRÓDŁO WYJŚCIE`    | budowa elementu `server`                                      |
+| `deploy/steps/build-web`       | `<skrypt> ŹRÓDŁO WYJŚCIE`    | budowa elementu `web`                                         |
+| `deploy/steps/activate-server` | `<skrypt> STAGE RELEASE_DIR` | klaster PostgreSQL etapu i migracje przed restartem jednostek |
 
 ## Dane i logi etapu
 
@@ -43,6 +43,16 @@ Dane etapu leżą poza wydaniem, w katalogu projektu `/danaco-nexus/danaco-proje
 | `logs/deployments.tsv`                    | historia operacji `danaco-release`                                     |
 
 Sekrety etapu leżą poza projektem, w `/etc/danaco/secrets/danaco-nexus-pulse/<etap>/`.
+
+## Baza danych i migracje
+
+Migracje leżą w `databases/migrations/` jako pliki `NNN_<description>.sql` (numer trzycyfrowy, opis po angielsku,
+SQL idempotentny) i są stosowane w kolejności numerów przez `tools/danaco-nexus-pulse-db migrate STAGE --project-dir DIR`.
+Rejestr zastosowanych migracji to tabela `schema_migrations` (`name`, `applied_at`) w bazie `nexus_pulse`; rola aplikacyjna to
+`danaco_nexus_pulse`, dostęp wyłącznie przez gniazdo uniksowe klastra etapu (grupa projektu). Nowa migracja to nowy plik z
+kolejnym numerem; zastosowanego pliku nie zmienia się. Migracja musi być zgodna wstecz z poprzednim wydaniem, bo
+`danaco-release rollback` przestawia wskaźnik bez uruchamiania aktywacji. Polecenie `init STAGE --project-dir DIR` zakłada
+klaster etapu (wymaga root) i jest wywoływane z `deploy/steps/activate-server` przed pierwszą migracją.
 
 ## Polecenia
 
@@ -61,16 +71,16 @@ danaco-release status                        # wskaźniki etapów i commity wyda
 
 ## Plik release.conf
 
-| Klucz                     | Znaczenie                                                                                                                                                                                             |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PROJECT_GROUP`           | grupa plików wydań (odczyt dla kont usług)                                                                                                                                                            |
-| `ELEMENTS`                | elementy projektu                                                                                                                                                                                     |
-| `PATHS_<element>`         | ścieżki commita kopiowane do wydania, gdy element nie ma skryptu budowy                                                                                                                               |
-| `BUILD_<element>`         | skrypt budowy: `<skrypt> ŹRÓDŁO WYJŚCIE`, uruchamiany z konta wydającego, nie z roota; zmienne `DANACO_PROJECT`, `DANACO_ELEMENT`, `DANACO_COMMIT`                                                    |
-| `ACTIVATE_<element>`      | skrypt aktywacji przed restartem (`<skrypt> ETAP KATALOG_WYDANIA`, root, z katalogu wydania); przy `preview` i `promote`, nie przy cofnięciu — migracje muszą być zgodne wstecz z poprzednim wydaniem |
-| `READERS_<element>`       | konta z odczytem wydania przez ACL                                                                                                                                                                    |
-| `UNITS_<element>_<etap>`  | jednostki systemd restartowane po zmianie wskaźnika etapu                                                                                                                                             |
-| `HEALTH_<element>_<etap>` | adres kontroli; odpowiedź 2xx w ciągu 60 s, połączenie z lokalnym serwerem                                                                                                                            |
+| Klucz                     | Znaczenie                                                                                                                                                                                           |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PROJECT_GROUP`           | grupa plików wydań (odczyt dla kont usług)                                                                                                                                                          |
+| `ELEMENTS`                | elementy projektu                                                                                                                                                                                   |
+| `PATHS_<element>`         | ścieżki commita kopiowane do wydania, gdy element nie ma skryptu budowy                                                                                                                             |
+| `BUILD_<element>`         | skrypt budowy: `<skrypt> ŹRÓDŁO WYJŚCIE`, uruchamiany z konta wydającego, nie z roota; zmienne `DANACO_PROJECT`, `DANACO_ELEMENT`, `DANACO_COMMIT`                                                  |
+| `ACTIVATE_<element>`      | skrypt aktywacji przed restartem (`<skrypt> STAGE RELEASE_DIR` , root, z katalogu wydania); przy `preview` i `promote`, nie przy cofnięciu — migracje muszą być zgodne wstecz z poprzednim wydaniem |
+| `READERS_<element>`       | konta z odczytem wydania przez ACL                                                                                                                                                                  |
+| `UNITS_<element>_<etap>`  | jednostki systemd restartowane po zmianie wskaźnika etapu                                                                                                                                           |
+| `HEALTH_<element>_<etap>` | adres kontroli; odpowiedź 2xx w ciągu 60 s, połączenie z lokalnym serwerem                                                                                                                          |
 
 Przepis jest czytany z wydawanego commita i kopiowany do wydania (`.release/release.conf`), więc promocja i
 cofnięcie używają przepisu tego wydania, a nie bieżącego stanu repozytorium.

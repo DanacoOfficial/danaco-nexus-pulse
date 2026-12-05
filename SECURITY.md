@@ -20,7 +20,7 @@ Zgłoszenie zawiera, w miarę możliwości:
 ## Zakres
 
 - usługi `services/api` (WebSocket, tor głosowy) i `services/accounts` (konta, sesje, uwierzytelnianie);
-- aplikacja webowa `apps/web` i jej PWA;
+- aplikacja webowa `apps/web` i jej service worker;
 - schemat i migracje bazy (`databases/`);
 - konfiguracja ciągłej integracji tego repozytorium.
 

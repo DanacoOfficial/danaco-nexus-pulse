@@ -14,28 +14,28 @@ pnpm workspaces + Turborepo).
 
 ## Metryka dokumentu
 
-| Pole         | Wartość                                                                                                                            |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Dokument     | README repozytorium `danaco-nexus-pulse`                                                                                           |
-| Właściciel   | Danaco Official                                                                                                                    |
-| Zakres       | aplikacja webowa (Next.js, PWA), usługi `api` (WebSocket, tor głosowy) i `accounts` (konta), kontrakt, schemat bazy, przepis wydań |
-| Repozytorium | GitHub `DanacoOfficial/danaco-nexus-pulse` (prywatne), gałąź `main`                                                                |
+| Pole         | Wartość                                                                                                                       |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Dokument     | README repozytorium `danaco-nexus-pulse`                                                                                      |
+| Właściciel   | Danaco Official                                                                                                               |
+| Zakres       | aplikacja webowa (Next.js), usługi `api` (WebSocket, tor głosowy) i `accounts` (konta), kontrakt, schemat bazy, przepis wydań |
+| Repozytorium | GitHub `DanacoOfficial/danaco-nexus-pulse` (prywatne), gałąź `main`                                                           |
 
 Lokalizacja na serwerze danaco-nexus: `/danaco-nexus/danaco-projects/danaco-nexus-pulse/repository`.
 
 ## Układ
 
 ```
-apps/web                    aplikacja webowa (Next.js, App Router): interfejs, wizualizator głosu, tryb głosowy i tekstowy, konta, PWA
-services/api                backend czasu rzeczywistego (Fastify + WebSocket): tor głosowy STT → model → TTS, narzędzia, sesje
+apps/web                    aplikacja webowa (Next.js, App Router): interfejs, wizualizator głosu, tryb głosowy i tekstowy, konta
+services/api                backend czasu rzeczywistego (Fastify + WebSocket): tor głosowy (rozpoznawanie mowy, model, synteza mowy), sesje
 services/accounts           konta i logowanie (osobna jednostka danaco-nexus-pulse-auth)
 packages/{typescript,ui,voice,viz}  typy i konfiguracja, komponenty i tokeny, klient audio, wizualizator WebGL
 contracts/                  kontrakt komunikatów WebSocket i API (jedno źródło typów klient ↔ serwer)
-databases/{postgresql,qdrant,valkey}  schemat i migracje PostgreSQL, definicje pozostałych baz
+databases/migrations        migracje schematu PostgreSQL (NNN_<description>.sql)
 deploy/                     przepis wydań danaco-release (release.conf, steps/build-server, steps/build-web, steps/activate-server)
-tests/{unit,e2e,load,wcag}  testy
+tests/{integration,e2e,security,performance}  testy przekrojowe; testy jednostkowe leżą w tests/ każdego składnika
 tools/                      danaco-nexus-pulse-db (klaster i migracje bazy etapu), dns/ (rekordy DNS)
-design/brand/               księga marki, generator znaku
+design/{brand,mockups}      znak marki i makiety
 docs/{architecture,adr,runbooks}
 ```
 
@@ -61,14 +61,14 @@ pnpm build                              # budowa wszystkich pakietów
 Obowiązkowe dla każdej zmiany (hak `pre-push` i kontrola PR w `.github/workflows/pr-checks.yml`):
 
 - `pnpm format:check`, `pnpm lint`, `pnpm typecheck`: format, analiza statyczna i typy;
-- `pnpm test`: testy jednostkowe (Vitest) wszystkich pakietów;
+- `pnpm test`: testy jednostkowe (Vitest) wszystkich składników oraz testy przekrojowe `tests/integration` i `tests/security`;
 - kontrola zależności (`pnpm audit --prod`), gitleaks na historii i budowa elementów `server` i `web`.
 
-Testy e2e (Playwright) i obciążeniowe (k6) wymagają działającego środowiska: `pnpm test:e2e`, opis w `tests/README.md`.
+Testy wydajnościowe (`pnpm test:performance`) i e2e (Playwright, wymagają działającego środowiska) opisuje `tests/README.md`.
 
 ## Wydania
 
-Wydania prowadzi `danaco-release` według przepisu `deploy/release.conf` (elementy `server` i `web`; staging → produkcja,
+Wydania prowadzi `danaco-release` według przepisu `deploy/release.conf` (elementy `server` i `web`; staging, następnie produkcja,
 cofnięcie przestawia wskaźnik). Opis, polecenia i układ danych etapów: `deploy/README.md`. Zmiany widoczne dla
 użytkowników są w `CHANGELOG.md`.
 

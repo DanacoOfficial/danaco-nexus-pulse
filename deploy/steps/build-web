@@ -11,24 +11,24 @@
 # Krok działa z konta wydającego (nie root).
 set -euo pipefail
 
-zrodlo="${1:?brak katalogu źródła}"
-wyjscie="${2:?brak katalogu wyjścia}"
+source="${1:?brak katalogu źródła}"
+output="${2:?brak katalogu wyjścia}"
 
-export XDG_CACHE_HOME="$zrodlo/.cache" TURBO_CACHE_DIR="$zrodlo/.turbo" TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1
+export XDG_CACHE_HOME="$source/.cache" TURBO_CACHE_DIR="$source/.turbo" TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1
 
 command -v pnpm > /dev/null 2>&1 || corepack enable > /dev/null 2>&1 || true
 command -v pnpm > /dev/null 2>&1 || { echo "build-web: brak pnpm w PATH" >&2; exit 1; }
 
-cd "$zrodlo"
+cd "$source"
 pnpm install --frozen-lockfile
 pnpm exec turbo run build --filter='web...'
 
-aplikacja="$wyjscie/apps/web/apps/web"
+application="$output/apps/web/apps/web"
 [ -d apps/web/.next/standalone ] || { echo "build-web: brak apps/web/.next/standalone po budowie" >&2; exit 1; }
-mkdir -p "$wyjscie/apps/web"
-cp -a apps/web/.next/standalone/. "$wyjscie/apps/web/"
-[ -f "$aplikacja/server.js" ] || { echo "build-web: brak $aplikacja/server.js w wyniku standalone" >&2; exit 1; }
-mkdir -p "$aplikacja/.next"
-cp -a apps/web/.next/static "$aplikacja/.next/static"
-[ -d apps/web/public ] && cp -a apps/web/public "$aplikacja/public"
-printf '%s\n' "${DANACO_COMMIT:?brak DANACO_COMMIT}" > "$wyjscie/VERSION"
+mkdir -p "$output/apps/web"
+cp -a apps/web/.next/standalone/. "$output/apps/web/"
+[ -f "$application/server.js" ] || { echo "build-web: brak $application/server.js w wyniku standalone" >&2; exit 1; }
+mkdir -p "$application/.next"
+cp -a apps/web/.next/static "$application/.next/static"
+[ -d apps/web/public ] && cp -a apps/web/public "$application/public"
+printf '%s\n' "${DANACO_COMMIT:?brak DANACO_COMMIT}" > "$output/VERSION"

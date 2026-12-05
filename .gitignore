@@ -11,7 +11,7 @@ __pycache__/
 /target/
 /vendor/
 
-# Wyniki budowy (miejsce: build/ projektu, poza repozytorium)
+# Wyniki budowy (powstają w katalogu tymczasowym danaco-release, poza repozytorium)
 dist/
 /build/
 /out/
@@ -23,7 +23,7 @@ playwright-report/
 coverage/
 *.tsbuildinfo
 
-# Dane, dzienniki i wydania (miejsce: environments/ i build/ projektu)
+# Dane, dzienniki i wydania (miejsce: data/, logs/, releases/ i environments/ katalogu projektu)
 /data/
 /logs/
 *.log
@@ -34,7 +34,6 @@ coverage/
 .env
 .env.*
 !.env.example
-!.env.przyklad
 _backups_env_*
 *.pem
 *.key
@@ -54,5 +53,3 @@ id_rsa*
 /apps/web/public/sw.js
 /apps/web/public/sw.js.map
 /apps/web/public/swe-worker-*.js
-
-# Reguły projektu: zasoby ciężkie 3D/audio idą do build/, nie do repozytorium

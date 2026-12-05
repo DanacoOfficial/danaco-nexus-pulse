@@ -21,14 +21,25 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
 
 ### Zmienione
 
-- Układ katalogów repozytorium według standardu projektów: dokumentacja marki w `design/brand`, architektura w
-  `docs/architecture`, rekordy DNS w `tools/dns`; jednostki systemd i konfiguracja Caddy są prowadzone w repozytorium
-  danaco-config, nie w `deploy/`.
+- Układ katalogów repozytorium według rozdziału 2.1 standardu projektów: migracje w `databases/migrations`, schematy
+  kontraktu w `contracts/schemas`, testy jednostkowe w `tests/` każdego składnika, testy przekrojowe w
+  `tests/{integration,e2e,security,performance}`, dokumentacja w `docs/{architecture,adr,runbooks}`, rekordy DNS w
+  `tools/dns`; jednostki systemd i konfiguracja Caddy są prowadzone w repozytorium danaco-config, nie w `deploy/`.
+- Nazwy plików, katalogów, identyfikatorów, kluczy, tras, typów komunikatów WebSocket, kodów błędów, tabel i kolumn są po
+  angielsku (`docs/adr/001-english-identifiers.md`). Zmiany w kontrakcie publicznym wchodzą bez aliasów: kontrakt ma
+  wersję 3.0.0, trasa `/konto` to `/account`, a `GET /api/health` zwraca `status`, `version` i `stage`.
+- Schemat bazy to migracja bazowa `001_initial_schema.sql` z angielskimi nazwami; rejestr migracji to tabela
+  `schema_migrations`. Migracja `002_import_legacy_tables.sql` kopiuje dane z tabel o polskich nazwach (jeśli istnieją),
+  porównuje liczby wierszy i usuwa stare tabele razem z rejestrem `migracje`.
 - Dane etapu (klaster PostgreSQL, konta usług) leżą w `data/<etap>/` katalogu projektu, logi w `logs/<etap>/`.
 - Nazwa projektu na serwerze: `danaco-nexus-pulse` (katalog, grupa, konta, jednostki, sekrety).
 
 ### Usunięte
 
+- Zasoby marki w aplikacji webowej (`apps/web/public/brand`, `apps/web/public/ikony`, manifest aplikacji), generator znaku
+  i plansza znaku (`design/brand/znak`), księga marki oraz opisy katalogów `contracts`, `databases`, `docs`,
+  `design/brand`, `packages/ui` i `tools/dns`; znak marki w interfejsie rysuje komponent `BrandMark`.
+- Atrapy baz `databases/qdrant` i `databases/valkey` oraz katalogi `tests/load`, `tests/unit` i `tests/wcag`.
 - Funkcja punktów przywracania produkcji (`tools/danaco-nexus-pulse-rollback-base`, retencja 90 dni): zastąpiona
   jednolitym cofnięciem `danaco-release rollback` i jedną retencją wydań dla wszystkich projektów.
 - Dotychczasowy przepis wydań `danaco-managed-deploy` (`deploy/steps/{build,activate,check,preview}`) oraz kopie
