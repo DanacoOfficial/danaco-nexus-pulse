@@ -1,4 +1,4 @@
-// @nexus-pulse/ui — tokeny projektowe (jedno źródło wartości identyfikacji; księga marki design/brand).
+// @nexus-pulse/ui — tokeny projektowe (jedno źródło wartości identyfikacji).
 // Pulse jest produktem w rodzinie Danaco Nexus: neutralne i akcent Iris wspólne z rodziną, gradient własny
 // bursztyn–czerwień–iris tylko w znaku, ikonie i ekranie startowym (dyscyplina użycia jak w rodzinie).
 

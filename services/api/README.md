@@ -6,7 +6,7 @@ Fastify + WebSocket: tor głosowy (STT→brama modelu→TTS), narzędzia (wyszuk
 
 ## Kto korzysta
 
-Aplikacja `apps/web` (WebSocket), brama modelu Danaco, Google STT/TTS, PostgreSQL/Valkey.
+Aplikacja `apps/web` (WebSocket), brama modelu Danaco, Google STT/TTS, usługa `accounts`.
 
 ## Wykaz
 

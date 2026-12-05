@@ -35,7 +35,6 @@ databases/migrations        migracje schematu PostgreSQL (NNN_<description>.sql)
 deploy/                     przepis wydań danaco-release (release.conf, steps/build-server, steps/build-web, steps/activate-server)
 tests/{integration,e2e,security,performance}  testy przekrojowe; testy jednostkowe leżą w tests/ każdego składnika
 tools/                      danaco-nexus-pulse-db (klaster i migracje bazy etapu), dns/ (rekordy DNS)
-design/{brand,mockups}      znak marki i makiety
 docs/{architecture,adr,runbooks}
 ```
 
