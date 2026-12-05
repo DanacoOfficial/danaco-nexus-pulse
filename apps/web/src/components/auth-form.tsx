@@ -3,7 +3,7 @@ import type * as React from "react";
 import { useEffect, useState } from "react";
 import { ApiError, api, type PasswordReport } from "@/lib/api";
 import type { MessageKey } from "@/lib/i18n/core";
-import { useDebounced } from "@/lib/useAsync";
+import { useDebounced } from "@/lib/use-async";
 import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
 import { Button, Card, Field, Meter, Segmented, TextInput } from "./ui";

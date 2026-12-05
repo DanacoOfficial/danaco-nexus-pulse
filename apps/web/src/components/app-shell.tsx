@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ShortcutMatcher, SHORTCUTS } from "@/lib/shortcuts";
 import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
-import { BrandMark } from "./BrandMark";
+import { BrandMark } from "./brand-mark";
 import { Avatar, Kbd, Menu, MenuItem, Modal } from "./ui";
 
 interface NavItem {

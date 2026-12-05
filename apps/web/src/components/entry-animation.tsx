@@ -4,7 +4,7 @@ import type * as React from "react";
 // potem ekran odsłania wizualizator. Honoruje ograniczony ruch; wariant skrócony dla powracających (sessionStorage).
 import { useEffect, useState } from "react";
 import { slogan } from "@nexus-pulse/ui";
-import { BrandMark } from "./BrandMark";
+import { BrandMark } from "./brand-mark";
 
 export function EntryAnimation({ onDone }: { onDone: () => void }): React.JSX.Element {
   const [leaving, setLeaving] = useState(false);

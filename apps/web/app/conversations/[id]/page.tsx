@@ -2,8 +2,8 @@
 import type * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { AppShell } from "@/components/AppShell";
-import { Markdown } from "@/components/Markdown";
+import { AppShell } from "@/components/app-shell";
+import { Markdown } from "@/components/markdown";
 import {
   Badge,
   Button,
@@ -24,7 +24,7 @@ import { ApiError, api, type StoredMessage } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { messageCountLabel } from "@/lib/i18n/core";
 import { stripMarkdown } from "@/lib/markdown";
-import { useAsync } from "@/lib/useAsync";
+import { useAsync } from "@/lib/use-async";
 import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
 import { useToast } from "@/state/toast";

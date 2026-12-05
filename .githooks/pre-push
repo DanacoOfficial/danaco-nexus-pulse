@@ -4,8 +4,8 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Hook pre-push Nexus Pulse: kontrola przed wypchnięciem zmian na GitHub.
 # Hook odrzuca push do main (zmiana idzie gałęzią i pull requestem), nadpisanie historii zdalnej gałęzi
-# (cel nie jest przodkiem wypychanego commita), skan gitleaks nowych commitów z trafieniem
-# oraz zmiany, po których pnpm format:check, lint, typecheck albo test kończy się błędem.
+# (cel nie jest przodkiem wypychanego commita), skan gitleaks nowych commitów z trafieniem,
+# kontrolę standardu projektu (tools/standard, --full) oraz zmiany, po których pnpm format:check, lint, typecheck albo test kończy się błędem.
 # Aktywacja: git config core.hooksPath .githooks
 set -u
 ROOT_DIR="$(git rev-parse --show-toplevel)"
@@ -47,6 +47,14 @@ done
 
 [ "$ERRORS" -eq 0 ] || exit 1
 [ "$PUSHES_CODE" -eq 1 ] || exit 0
+command -v python3 > /dev/null 2>&1 || {
+  echo "pre-push: odmowa — brak programu python3 (kontrola standardu projektu)." >&2
+  exit 1
+}
+python3 -I tools/standard/check-project-standard.py --full || {
+  echo "pre-push: odmowa — kontrola standardu projektu (--full) zgłosiła naruszenia." >&2
+  exit 1
+}
 command -v pnpm > /dev/null 2>&1 || {
   echo "pre-push: odmowa — brak programu pnpm." >&2
   exit 1

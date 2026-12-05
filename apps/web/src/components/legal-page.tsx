@@ -2,7 +2,7 @@
 import type * as React from "react";
 import type { MessageKey } from "@/lib/i18n/core";
 import { useI18n } from "@/state/i18n";
-import { AppShell } from "./AppShell";
+import { AppShell } from "./app-shell";
 import { Card, PageHeader } from "./ui";
 
 export function LegalPage({

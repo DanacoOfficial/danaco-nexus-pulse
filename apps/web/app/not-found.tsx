@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { Brand } from "@/components/AppShell";
+import { Brand } from "@/components/app-shell";
 import { EmptyState, LinkButton } from "@/components/ui";
 import { useI18n } from "@/state/i18n";
 

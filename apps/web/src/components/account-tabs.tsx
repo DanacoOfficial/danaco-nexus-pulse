@@ -2,7 +2,7 @@
 import type * as React from "react";
 import { useState } from "react";
 import { useI18n } from "@/state/i18n";
-import { DangerPanel, ProfilePanel, SecurityPanel, SessionsPanel, UsagePanel } from "./AccountPanels";
+import { DangerPanel, ProfilePanel, SecurityPanel, SessionsPanel, UsagePanel } from "./account-panels";
 import { TabPanel, Tabs } from "./ui";
 
 type AccountTab = "profile" | "security" | "sessions" | "usage" | "danger";

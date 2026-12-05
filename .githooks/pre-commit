@@ -3,7 +3,7 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Hook pre-commit Nexus Pulse: kontrola zmiany przed utworzeniem rewizji.
-# Hook sprawdza białe znaki w zindeksowanych zmianach, format zmienionych plików programem prettier, analizę statyczną
+# Hook sprawdza białe znaki w zindeksowanych zmianach, standard projektu (tools/standard, --staged), format zmienionych plików programem prettier, analizę statyczną
 # zmienionych skryptów powłoki (shellcheck) i plików Pythona (ruff check) oraz skanuje zindeksowane zmiany programem gitleaks.
 # Brak programu prettier, ruff albo shellcheck jest zgłaszany i pomijany; brak programu gitleaks kończy hook odmową.
 # Pełna kontrola (lint, typy, testy): DANACO_HOOK_FULL=1 git commit … albo pnpm lint && pnpm typecheck && pnpm test.
@@ -20,6 +20,10 @@ refuse() {
 # Format: białe znaki w zindeksowanych zmianach (zgodnie z .editorconfig).
 git diff --cached --check || refuse "błędy białych znaków w zindeksowanych zmianach (git diff --cached --check)."
 
+# Standard projektu (warstwa 1): podzbiór reguł dla zmian w indeksie; w trybie report kontrola kończy się kodem 0.
+command -v python3 > /dev/null 2>&1 || refuse "brak programu python3 (kontrola standardu projektu)."
+python3 -I tools/standard/check-project-standard.py --staged || refuse "kontrola standardu projektu (--staged) zgłosiła naruszenia."
+
 FORMAT_FILES=()
 PYTHON_FILES=()
 SHELL_FILES=()
@@ -29,6 +33,7 @@ while IFS= read -r -d '' file; do
     *.ts | *.tsx | *.js | *.jsx | *.json | *.md) FORMAT_FILES+=("$file") ;;
   esac
   case "$file" in
+    tools/standard/* | tests/standard/*) ;; # kopie wzorca: nie zmienia się ich lokalnie
     *.py) PYTHON_FILES+=("$file") ;;
     *.sh | .githooks/* | deploy/steps/* | tools/danaco-nexus-pulse-db) SHELL_FILES+=("$file") ;;
   esac
