@@ -295,7 +295,7 @@ export const pl = {
   "help.intro.open": "Pokaż wprowadzenie",
   "help.shortcuts.title": "Skróty klawiszowe",
   "help.contact": "Kontakt",
-  "help.contactText": "Masz pytanie albo uwagę? Napisz do nas: kontakt@nexus-pulse.com",
+  "help.contactText": "Masz pytanie albo uwagę? Napisz do nas: {email}",
   "shortcut.focusInput": "Przejdź do pola wiadomości",
   "shortcut.toggleMic": "Włącz lub wyłącz mikrofon",
   "shortcut.newConversation": "Nowa rozmowa",

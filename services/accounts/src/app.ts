@@ -1,7 +1,6 @@
 // services/accounts — budowa aplikacji Fastify (bez nasłuchu), żeby testy mogły używać `app.inject`.
 import Fastify, { type FastifyInstance } from "fastify";
 import cookie from "@fastify/cookie";
-import { version } from "@nexus-pulse/core";
 import type { HealthResponse } from "@nexus-pulse/contracts";
 import { config } from "./config.js";
 import { registerAccountRoutes } from "./routes-account.js";
@@ -21,7 +20,7 @@ export async function buildApp(options: { logger?: boolean } = {}): Promise<Fast
 
   app.get("/api/health", async (): Promise<HealthResponse> => ({
     status: "ok",
-    version: version(),
+    version: config.version,
     stage: config.stage,
   }));
 

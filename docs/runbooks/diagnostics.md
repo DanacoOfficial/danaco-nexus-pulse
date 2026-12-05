@@ -49,10 +49,10 @@ sesji rozmowy bez restartu. Zmiana `session-secret` unieważnia podpisane ciaste
 
 ## Typowe objawy
 
-| Objaw                                                 | Sprawdzenie                                                                                         |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `502` z `https://pulse.danaco-nexus.pl`               | `systemctl is-active danaco-nexus-pulse-web-staging`; dziennik jednostki; port 9082 w `ss -ltnp`    |
-| rozmowa głosowa kończy się błędem `voice_unavailable` | klucz Google (`NEXUS_PULSE_GOOGLE_KEY_FILE` w `service.env`) i dziennik jednostki `api`             |
-| błąd `model_unavailable`                              | adres bramy `NEXUS_PULSE_API_GATEWAY_URL`, poświadczenie jednostki `api` (dziennik, `ExecStartPre`) |
-| logowanie zwraca `500`                                | gniazdo bazy `/run/danaco-nexus-pulse-<stage>/.s.PGSQL.5432` i stan jednostki `postgres` etapu      |
-| `migrate: brak gniazda`                               | jednostka `danaco-nexus-pulse-postgres[-staging]` nie działa; `systemctl start` i ponów aktywację   |
+| Objaw                                                 | Sprawdzenie                                                                                                |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `502` z `https://pulse.danaco-nexus.pl`               | `systemctl is-active danaco-nexus-pulse-web-staging`; dziennik jednostki; port 9082 w `ss -ltnp`           |
+| rozmowa głosowa kończy się błędem `voice_unavailable` | klucz Google (`DANACO_NEXUS_PULSE_GOOGLE_KEY_FILE` w `service.env`) i dziennik jednostki `api`             |
+| błąd `model_unavailable`                              | adres bramy `DANACO_NEXUS_PULSE_API_GATEWAY_URL`, poświadczenie jednostki `api` (dziennik, `ExecStartPre`) |
+| logowanie zwraca `500`                                | gniazdo bazy `/run/danaco-nexus-pulse-<stage>/.s.PGSQL.5432` i stan jednostki `postgres` etapu             |
+| `migrate: brak gniazda`                               | jednostka `danaco-nexus-pulse-postgres[-staging]` nie działa; `systemctl start` i ponów aktywację          |

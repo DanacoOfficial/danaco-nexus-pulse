@@ -3,9 +3,10 @@
 #   init    STAGE --project-dir DIR   initdb klastra (gdy pusty) jako konto danaco-nexus-pulse-db; wymaga root
 #   migrate STAGE --project-dir DIR   rola danaco_nexus_pulse, baza nexus_pulse, migracje z katalogu databases/migrations
 #                                    (rejestr zastosowanych w tabeli schema_migrations); wymaga działającej jednostki postgres etapu
-# Hasło roli: plik wskazany NEXUS_PULSE_DB_PASSWORD_FILE (gdy brak — rola bez hasła, dostęp tylko przez gniazdo 0770).
-# Zmienne dla prób na klastrze tymczasowym (poza root): NEXUS_PULSE_DB_SOCKET_DIR (katalog gniazda),
-# NEXUS_PULSE_DB_RUN_AS=none (bez zmiany konta), NEXUS_PULSE_DB_SUPERUSER (rola administracyjna klastra).
+# Zmienne środowiskowe czyta wyłącznie funkcja read_configuration (typ, wartość domyślna, walidacja przy starcie); opis każdej
+# zmiennej jest w .env.example. Hasło roli: plik wskazany DANACO_NEXUS_PULSE_DB_PASSWORD_FILE (gdy brak — rola bez hasła,
+# dostęp tylko przez gniazdo 0770). Próby na klastrze tymczasowym (poza root): DANACO_NEXUS_PULSE_DB_SOCKET_DIR,
+# DANACO_NEXUS_PULSE_DB_RUN_AS=none (bez zmiany konta), DANACO_NEXUS_PULSE_DB_SUPERUSER (rola administracyjna klastra).
 set -euo pipefail
 
 COMMAND=${1:-}; STAGE=${2:-}; shift 2 || true
@@ -18,18 +19,50 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$STAGE" ] && [ -n "$PROJECT_DIR" ] || { echo "użycie: $0 init|migrate STAGE --project-dir DIR" >&2; exit 2; }
 
-PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
-export LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
+# --- Konfiguracja: jedyne miejsce odczytu zmiennych środowiskowych (przedrostek DANACO_NEXUS_PULSE_DB_) ---
+CONFIGURATION_PROBLEMS=()
+config_problem() { CONFIGURATION_PROBLEMS+=("$1: $2"); }
+# config_text ZMIENNA NAZWA WARTOŚĆ_DOMYŚLNA WZORZEC OPIS — ustawia ZMIENNA na tekst zgodny ze wzorcem (regex rozszerzony)
+config_text() {
+	local target="$1" name="DANACO_NEXUS_PULSE_DB_$2" value
+	value="${!name:-}"
+	[ -n "$value" ] || value="$3"
+	[[ "$value" =~ $4 ]] || config_problem "$name" "wartość [$value] nie jest poprawna ($5)"
+	printf -v "$target" '%s' "$value"
+}
+read_configuration() {
+	config_text PG_BIN PG_BIN_DIR /danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin '^/[^[:space:]]+$' 'ścieżka bezwzględna katalogu programów PostgreSQL'
+	config_text PG_LIB PG_LIB_DIR /danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu '^/[^[:space:]]+$' 'ścieżka bezwzględna katalogu bibliotek PostgreSQL'
+	config_text SOCKET_DIR SOCKET_DIR "/run/danaco-nexus-pulse-$STAGE" '^/[^[:space:]]+$' 'ścieżka bezwzględna katalogu gniazda'
+	config_text DB_ACCOUNT ACCOUNT danaco-nexus-pulse-db '^[a-z_][a-z0-9_-]*$' 'nazwa konta systemowego klastra'
+	config_text DB_GROUP GROUP danaco-nexus-pulse '^[a-z_][a-z0-9_-]*$' 'nazwa grupy projektu'
+	config_text ROLE USER danaco_nexus_pulse '^[a-z_][a-z0-9_]*$' 'nazwa roli bazy: małe litery, cyfry, podkreślenia'
+	config_text DB_NAME NAME nexus_pulse '^[a-z_][a-z0-9_]*$' 'nazwa bazy: małe litery, cyfry, podkreślenia'
+	config_text RUN_AS RUN_AS account '^(account|none)$' 'account albo none'
+	config_text SUPERUSER SUPERUSER "$DB_ACCOUNT" '^[a-z_][a-z0-9_-]*$' 'nazwa roli administracyjnej klastra'
+	PASSWORD_FILE=${DANACO_NEXUS_PULSE_DB_PASSWORD_FILE:-}
+	if [ -n "$PASSWORD_FILE" ]; then
+		[[ "$PASSWORD_FILE" == /* ]] || config_problem DANACO_NEXUS_PULSE_DB_PASSWORD_FILE "ścieżka [$PASSWORD_FILE] nie jest bezwzględna"
+		[ -r "$PASSWORD_FILE" ] || config_problem DANACO_NEXUS_PULSE_DB_PASSWORD_FILE "plik [$PASSWORD_FILE] nie istnieje albo nie jest czytelny"
+	fi
+	if [ "${#CONFIGURATION_PROBLEMS[@]}" -gt 0 ]; then
+		echo "konfiguracja: błędna konfiguracja środowiska (tools/danaco-nexus-pulse-db), liczba problemów: ${#CONFIGURATION_PROBLEMS[@]}" >&2
+		printf ' - %s\n' "${CONFIGURATION_PROBLEMS[@]}" >&2
+		exit 2
+	fi
+}
+case "$STAGE" in staging | production) ;; *) echo "etap [$STAGE] jest niedozwolony (staging albo production)" >&2; exit 2 ;; esac
+read_configuration
+export LD_LIBRARY_PATH="$PG_LIB"
+
 DB_DIR="$PROJECT_DIR/data/$STAGE/server/databases/postgresql"
-PGDATA="$DB_DIR/data" SOCKET_DIR="${NEXUS_PULSE_DB_SOCKET_DIR:-/run/danaco-nexus-pulse-$STAGE}"
-DB_ACCOUNT=danaco-nexus-pulse-db DB_GROUP=danaco-nexus-pulse
-ROLE=${NEXUS_PULSE_DB_USER:-danaco_nexus_pulse} DB_NAME=${NEXUS_PULSE_DB_NAME:-nexus_pulse}
+PGDATA="$DB_DIR/data"
 MIGRATIONS_DIR=$(cd "$(dirname "$0")/.." && pwd)/databases/migrations
 
 run_as_db() {
-	if [ "${NEXUS_PULSE_DB_RUN_AS:-}" = none ]; then "$@"; else runuser -u "$DB_ACCOUNT" -- "$@"; fi
+	if [ "$RUN_AS" = none ]; then "$@"; else runuser -u "$DB_ACCOUNT" -- "$@"; fi
 }
-sql() { run_as_db "$PG_BIN/psql" -h "$SOCKET_DIR" -U "${NEXUS_PULSE_DB_SUPERUSER:-$DB_ACCOUNT}" -X -q -v ON_ERROR_STOP=1 "$@"; }
+sql() { run_as_db "$PG_BIN/psql" -h "$SOCKET_DIR" -U "$SUPERUSER" -X -q -v ON_ERROR_STOP=1 "$@"; }
 
 case "$COMMAND" in
 	init)
@@ -56,7 +89,7 @@ HBA
 	migrate)
 		[ -S "$SOCKET_DIR/.s.PGSQL.5432" ] || { echo "migrate: brak gniazda $SOCKET_DIR — jednostka postgres etapu nie działa" >&2; exit 1; }
 		PASSWORD=""
-		[ -n "${NEXUS_PULSE_DB_PASSWORD_FILE:-}" ] && [ -r "$NEXUS_PULSE_DB_PASSWORD_FILE" ] && PASSWORD=$(tr -d '\n' <"$NEXUS_PULSE_DB_PASSWORD_FILE")
+		[ -n "$PASSWORD_FILE" ] && PASSWORD=$(tr -d '\n' <"$PASSWORD_FILE")
 		if [ "$(sql -d postgres -At -c "select 1 from pg_roles where rolname = '$ROLE'")" != 1 ]; then
 			sql -d postgres -c "create role \"$ROLE\" login"
 		fi

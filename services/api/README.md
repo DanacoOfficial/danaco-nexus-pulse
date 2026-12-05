@@ -10,13 +10,13 @@ Aplikacja `apps/web` (WebSocket), brama modelu Danaco, Google STT/TTS, usługa `
 
 ## Wykaz
 
-| Plik/katalog                      | Rola                                                                                        | Kto tworzy     | Trwały |
-| --------------------------------- | ------------------------------------------------------------------------------------------- | -------------- | ------ |
-| `package.json`                    | manifest pakietu                                                                            | konto projektu | tak    |
-| `README.md`                       | ten opis                                                                                    | konto projektu | tak    |
-| `src/server.ts`, `src/session.ts` | serwer HTTP/WebSocket i maszyna stanów sesji rozmowy                                        | konto projektu | tak    |
-| `src/recorder.ts`                 | zapis rozmów do usługi kont (adres `NEXUS_PULSE_ACCOUNTS_URL`, przekazane ciasteczko sesji) | konto projektu | tak    |
-| `src/config.ts`                   | konfiguracja ze zmiennych środowiskowych                                                    | konto projektu | tak    |
+| Plik/katalog                      | Rola                                                                                               | Kto tworzy     | Trwały |
+| --------------------------------- | -------------------------------------------------------------------------------------------------- | -------------- | ------ |
+| `package.json`                    | manifest pakietu                                                                                   | konto projektu | tak    |
+| `README.md`                       | ten opis                                                                                           | konto projektu | tak    |
+| `src/server.ts`, `src/session.ts` | serwer HTTP/WebSocket i maszyna stanów sesji rozmowy                                               | konto projektu | tak    |
+| `src/recorder.ts`                 | zapis rozmów do usługi kont (adres `DANACO_NEXUS_PULSE_ACCOUNTS_URL`, przekazane ciasteczko sesji) | konto projektu | tak    |
+| `src/config.ts`                   | konfiguracja ze zmiennych środowiskowych                                                           | konto projektu | tak    |
 
 ## Sprzątanie
 

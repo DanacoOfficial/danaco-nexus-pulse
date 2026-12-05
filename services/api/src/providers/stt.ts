@@ -23,7 +23,7 @@ export async function recognize(
   const key = config.google.key();
   if (!key || !audioBase64) return { text: "", confidence: 0 };
 
-  const url = new URL("https://speech.googleapis.com/v1/speech:recognize");
+  const url = new URL(config.google.stt.url);
   url.searchParams.set("key", key);
   const body = {
     config: {

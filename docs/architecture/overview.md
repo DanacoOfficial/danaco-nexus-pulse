@@ -28,7 +28,7 @@ importuje usług.
 3. Klient wysyła fragmenty mikrofonu jako `voice.fragment` (audio zakodowane w base64) i kończy turę komunikatem
    `voice.end`.
 4. Usługa `api` rozpoznaje mowę (Google Speech-to-Text), wysyła `transcript` i przekazuje tekst do modelu przez bramę API
-   Danaco (`NEXUS_PULSE_API_GATEWAY_URL`).
+   Danaco (`DANACO_NEXUS_PULSE_API_GATEWAY_URL`).
 5. Odpowiedź modelu płynie strumieniem komunikatów `answer.fragment`; po jej zakończeniu serwer wysyła `answer.end` z
    listą źródeł internetowych (wyszukiwanie Google Custom Search, gdy włączone).
 6. Synteza mowy (Google Text-to-Speech) powstaje zdanie po zdaniu; każde zdanie wraca do klienta jako `voice.fragment`

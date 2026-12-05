@@ -7,7 +7,7 @@
 ## Cel
 
 Narzędzia pomocnicze projektu. `danaco-nexus-pulse-db` zakłada klaster PostgreSQL etapu i stosuje migracje schematu;
-woła go `deploy/steps/activate-server` przy każdym wydaniu elementu `server`. `dns/` ustawia rekordy DNS projektu.
+woła go `deploy/steps/activate-server` przy każdym wydaniu elementu `server`. `dns/` ustawia rekordy DNS projektu. Oba narzędzia czytają wyłącznie zmienne `DANACO_NEXUS_PULSE_DB_*` i `DANACO_NEXUS_PULSE_DNS_*` (opis w `.env.example`); błędna konfiguracja kończy start kodem 2 z listą problemów.
 
 ## Kto korzysta
 

@@ -32,7 +32,7 @@ export class NexusSession {
   private state: AssistantState = "idle";
   private readonly history: ModelMessage[] = [{ role: "system", content: config.model.systemPrompt() }];
   private audioChunks: string[] = [];
-  // Klient wysyła surowe PCM 16-bit mono (LINEAR16) w kawałkach; częstotliwość z NEXUS_PULSE_STT_SAMPLE_RATE.
+  // Klient wysyła surowe PCM 16-bit mono (LINEAR16) w kawałkach; częstotliwość z DANACO_NEXUS_PULSE_STT_SAMPLE_RATE.
   private audioEncoding = "LINEAR16";
   private audioSampleRate = config.google.stt.sampleRate;
   private currentTurn: AbortController | null = null;

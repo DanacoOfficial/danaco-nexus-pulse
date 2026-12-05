@@ -15,6 +15,7 @@ import { Onboarding } from "@/components/onboarding";
 import { VoiceOrb } from "@/components/voice-orb";
 import { api } from "@/lib/api";
 import type { MessageKey } from "@/lib/i18n/core";
+import { webConfig } from "@/lib/config";
 import { ShortcutMatcher } from "@/lib/shortcuts";
 import { useConversation } from "@/lib/use-conversation";
 import { useAuth } from "@/state/auth";
@@ -28,7 +29,7 @@ const STATUS_LABEL: Record<AssistantState, MessageKey> = {
   speaking: "status.speaking",
 };
 
-const INTRO_FLAG = process.env.NEXT_PUBLIC_NEXUS_PULSE_INTRO !== "false";
+const INTRO_FLAG = webConfig.features.introAnimation;
 
 interface Entry {
   conversationId: string | null;

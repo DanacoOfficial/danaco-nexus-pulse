@@ -15,12 +15,12 @@ export async function searchWeb(query: string, signal: AbortSignal): Promise<Web
   const engine = config.google.search.engineId;
   if (!key || !engine || !query.trim()) return [];
 
-  const url = new URL("https://www.googleapis.com/customsearch/v1");
+  const url = new URL(config.google.search.url);
   url.searchParams.set("key", key);
   url.searchParams.set("cx", engine);
   url.searchParams.set("q", query);
   url.searchParams.set("num", String(config.google.search.maxResults));
-  url.searchParams.set("hl", "pl");
+  url.searchParams.set("hl", config.google.search.language);
 
   const response = await fetch(url, { signal: signal });
   if (!response.ok) return [];

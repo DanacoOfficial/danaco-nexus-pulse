@@ -1,8 +1,10 @@
-// Konfiguracja testów e2e Nexus Pulse (Playwright). Adres badanego etapu w NEXUS_PULSE_E2E_URL (domyślnie staging).
-// Uruchomienie na serwerze: NODE_PATH=/danaco-nexus/danaco-programs/kod/node/lib/node_modules playwright test -c tests/e2e/playwright.config.cjs
+// Konfiguracja testów e2e Nexus Pulse (Playwright). Zmienne DANACO_NEXUS_PULSE_E2E_* czyta wyłącznie environment.cjs
+// (wymagany adres badanego etapu DANACO_NEXUS_PULSE_E2E_URL). Uruchomienie: playwright test -c tests/e2e/playwright.config.cjs,
+// a na serwerze z NODE_PATH wskazującym katalog modułów globalnych Playwright.
 const { defineConfig, devices } = require("@playwright/test");
+const { readEnvironment } = require("./environment.cjs");
 
-const baseURL = process.env.NEXUS_PULSE_E2E_URL || "https://pulse.danaco-nexus.pl";
+const { baseURL, report, locale, workers } = readEnvironment();
 // Wprowadzenie dla nowych użytkowników zakrywa stronę; testy startują z ustawieniem „wprowadzenie ukończone”.
 const storageState = {
   cookies: [],
@@ -19,13 +21,13 @@ module.exports = defineConfig({
   testMatch: /.*\.spec\.cjs/,
   timeout: 90_000,
   expect: { timeout: 20_000 },
-  workers: 2,
+  workers: workers,
   retries: 1,
-  reporter: [["list"], ["json", { outputFile: process.env.NEXUS_PULSE_E2E_REPORT || "/tmp/nexus-pulse-e2e.json" }]],
+  reporter: report ? [["list"], ["json", { outputFile: report }]] : [["list"]],
   use: {
     baseURL,
     storageState,
-    locale: "pl-PL",
+    locale: locale,
     viewport: { width: 1280, height: 800 },
     trace: "retain-on-failure",
   },

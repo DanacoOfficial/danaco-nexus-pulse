@@ -8,6 +8,13 @@ export default defineConfig({
   root: import.meta.dirname,
   test: {
     environment: "node",
+    env: {
+      DANACO_NEXUS_PULSE_API_PORT: "9080",
+      DANACO_NEXUS_PULSE_ACCOUNTS_URL: "http://127.0.0.1:9081",
+      DANACO_NEXUS_PULSE_ACCOUNTS_PORT: "9081",
+      DANACO_NEXUS_PULSE_DB_HOST: "127.0.0.1",
+      DANACO_NEXUS_PULSE_SESSION_SECRET_FILE: new URL("./fixtures/session-secret.txt", import.meta.url).pathname,
+    },
     include: ["integration/**/*.test.ts", "security/**/*.test.ts", "performance/**/*.perf.ts"],
     testTimeout: 30_000,
   },

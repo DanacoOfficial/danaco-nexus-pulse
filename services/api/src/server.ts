@@ -1,7 +1,6 @@
 // services/api — backend czasu rzeczywistego Nexus Pulse: HTTP (zdrowie, konfiguracja klienta) + WebSocket (rozmowa).
 import Fastify from "fastify";
 import { WebSocketServer, type WebSocket } from "ws";
-import { version } from "@nexus-pulse/core";
 import type { ClientMessage, ClientConfig, HealthResponse } from "@nexus-pulse/contracts";
 import { CONTRACT_VERSION } from "@nexus-pulse/contracts";
 import { config } from "./config.js";
@@ -9,7 +8,7 @@ import { NexusSession } from "./session.js";
 
 const app = Fastify({ logger: true });
 
-// CORS tylko dla źródeł z NEXUS_PULSE_CORS_ORIGINS (dev: aplikacja na innym porcie); w produkcji ten sam host przez Caddy.
+// CORS tylko dla źródeł z DANACO_NEXUS_PULSE_CORS_ORIGINS (dev: aplikacja na innym porcie); w produkcji ten sam host przez Caddy.
 app.addHook("onRequest", async (req, reply) => {
   const origin = req.headers.origin;
   if (origin && config.http.corsOrigins.includes(origin)) {
@@ -21,7 +20,7 @@ app.addHook("onRequest", async (req, reply) => {
 
 app.get("/api/health", async (): Promise<HealthResponse> => ({
   status: "ok",
-  version: version(),
+  version: config.version,
   stage: config.stage,
 }));
 

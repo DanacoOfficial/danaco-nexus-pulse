@@ -23,6 +23,12 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
 
 ### Zmienione
 
+- Zmienne środowiska: wszystkie mają schemat `DANACO_NEXUS_PULSE_<NAZWA>` (bez aliasów dla dawnych `NEXUS_PULSE_*`). Każdy składnik
+  (`services/api`, `services/accounts`, `apps/web`, `packages/typescript`, `tools/*`, `deploy/steps`, `tests/e2e`) czyta środowisko w jednym
+  module konfiguracji z typem, wartością domyślną albo statusem wymaganej i walidacją przy starcie (`EnvironmentReader` w
+  `packages/typescript`); `.env.example` opisuje każdą zmienną. Adresy Google API, język STT i osobny język TTS, adres kontaktowy
+  (domyślnie `support@danaco-group.pl`), adres i konto bazy, katalog sekretów i parametry DNS są zmiennymi. Domyślny sekret sesji
+  i domyślny adres usługi kont zostały usunięte: ich brak zatrzymuje start usługi.
 - Układ katalogów repozytorium według rozdziału 2.1 standardu projektów: migracje w `databases/migrations`, schematy
   kontraktu w `contracts/schemas`, testy jednostkowe w `tests/` każdego składnika, testy przekrojowe w
   `tests/{integration,e2e,security,performance}`, dokumentacja w `docs/{architecture,adr,runbooks}`, rekordy DNS w

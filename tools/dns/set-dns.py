@@ -4,27 +4,110 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rekordy DNS Nexus Pulse w domenie OVH (idempotentnie): A (i AAAA, gdy podano) dla nazw etapu bieżącego.
 
-Domyślnie rekord pulse.danaco-nexus.pl wskazuje adres serwera (5.39.69.152). Poświadczenia API OVH:
-/etc/danaco/secrets/api/ovh.env (OVH_ENDPOINT, OVH_AK, OVH_AS, OVH_CK; konto admin albo danaco-official).
+Konfiguracja wyłącznie ze zmiennych DANACO_NEXUS_PULSE_DNS_* (opis w .env.example) albo z argumentów, które mają pierwszeństwo:
+  DANACO_NEXUS_PULSE_DNS_CREDENTIALS_FILE  plik poświadczeń API OVH (OVH_ENDPOINT, OVH_AK, OVH_AS, OVH_CK); domyślnie /etc/danaco/secrets/api/ovh.env
+  DANACO_NEXUS_PULSE_DNS_ZONE              strefa (wymagana)
+  DANACO_NEXUS_PULSE_DNS_NAME              nazwa rekordu w strefie (wymagana)
+  DANACO_NEXUS_PULSE_DNS_IPV4              adres IPv4 serwera (wymagany)
+  DANACO_NEXUS_PULSE_DNS_IPV6              adres IPv6; pusty = brak rekordu AAAA
+  DANACO_NEXUS_PULSE_DNS_TTL               TTL w sekundach (60-86400), domyślnie 300
 Wyrównuje rekordy wyłącznie w obrębie podanej nazwy i typu (nie dotyka innych rekordów strefy).
 
-Użycie: set-dns.py [--check] [--zone danaco-nexus.pl] [--name pulse] [--ipv4 ADRES] [--ipv6 ADRES] [--ttl N]
+Użycie: set-dns.py [--check] [--zone STREFA] [--name NAZWA] [--ipv4 ADRES] [--ipv6 ADRES] [--ttl N]
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
+import os
+import re
 import sys
 import urllib.request
+from collections.abc import Mapping
+from dataclasses import dataclass
 
-CREDENTIALS_FILE = "/etc/danaco/secrets/api/ovh.env"
+PREFIX = "DANACO_NEXUS_PULSE_DNS_"
+DEFAULT_CREDENTIALS_FILE = "/etc/danaco/secrets/api/ovh.env"
 ENDPOINTS = {"ovh-eu": "https://eu.api.ovh.com/1.0", "ovh-ca": "https://ca.api.ovh.com/1.0", "ovh-us": "https://api.us.ovhcloud.com/1.0"}
+LABEL = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?$")
+ZONE = re.compile(r"^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$")
 
 
-def read_credentials() -> dict[str, str]:
+class ConfigurationError(Exception):
+    """Błędna konfiguracja środowiska; komunikat wymienia wszystkie problemy."""
+
+    def __init__(self, problems: list[str]) -> None:
+        super().__init__("Błędna konfiguracja środowiska (tools/dns/set-dns.py), liczba problemów: " + str(len(problems)) + "\n" + "\n".join(" - " + p for p in problems))
+        self.problems = problems
+
+
+@dataclass(frozen=True)
+class Configuration:
+    credentials_file: str
+    zone: str
+    name: str
+    ipv4: str
+    ipv6: str
+    ttl: int
+
+
+def load_configuration(environment: Mapping[str, str] | None = None, overrides: Mapping[str, str | int | None] | None = None) -> Configuration:
+    """Jedyne miejsce odczytu zmiennych środowiskowych: typ, wartość domyślna albo wymagana, walidacja przy starcie."""
+    source = os.environ if environment is None else environment
+    given = overrides or {}
+    problems: list[str] = []
+
+    def value(name: str, default: str | None) -> str | None:
+        override = given.get(name.lower())
+        if override not in (None, ""):
+            return str(override)
+        raw = source.get(PREFIX + name, "")
+        return raw if raw != "" else default
+
+    def required(name: str) -> str:
+        found = value(name, None)
+        if found is None:
+            problems.append(f"{PREFIX}{name}: brak wymaganej zmiennej (można podać argument --{name.lower()})")
+            return ""
+        return found
+
+    credentials_file = value("CREDENTIALS_FILE", DEFAULT_CREDENTIALS_FILE) or DEFAULT_CREDENTIALS_FILE
+    if not credentials_file.startswith("/"):
+        problems.append(f"{PREFIX}CREDENTIALS_FILE: ścieżka [{credentials_file}] nie jest bezwzględna")
+    zone = required("ZONE")
+    if zone and not ZONE.match(zone):
+        problems.append(f"{PREFIX}ZONE: wartość [{zone}] nie jest nazwą strefy DNS")
+    name = required("NAME")
+    if name and not LABEL.match(name):
+        problems.append(f"{PREFIX}NAME: wartość [{name}] nie jest poprawną etykietą DNS")
+    ipv4 = required("IPV4")
+    if ipv4:
+        try:
+            ipaddress.IPv4Address(ipv4)
+        except ValueError:
+            problems.append(f"{PREFIX}IPV4: wartość [{ipv4}] nie jest adresem IPv4")
+    ipv6 = value("IPV6", "") or ""
+    if ipv6:
+        try:
+            ipaddress.IPv6Address(ipv6)
+        except ValueError:
+            problems.append(f"{PREFIX}IPV6: wartość [{ipv6}] nie jest adresem IPv6")
+    ttl_text = value("TTL", "300") or "300"
+    ttl = 0
+    if not re.fullmatch(r"\d+", ttl_text) or not 60 <= int(ttl_text) <= 86400:
+        problems.append(f"{PREFIX}TTL: wartość [{ttl_text}] nie jest liczbą całkowitą z zakresu 60-86400")
+    else:
+        ttl = int(ttl_text)
+    if problems:
+        raise ConfigurationError(problems)
+    return Configuration(credentials_file, zone, name, ipv4, ipv6, ttl)
+
+
+def read_credentials(credentials_file: str) -> dict[str, str]:
     values = {}
-    with open(CREDENTIALS_FILE, encoding="utf-8") as file:
+    with open(credentials_file, encoding="utf-8") as file:
         for line in file:
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
@@ -34,8 +117,8 @@ def read_credentials() -> dict[str, str]:
 
 
 class Ovh:
-    def __init__(self) -> None:
-        data = read_credentials()
+    def __init__(self, credentials_file: str) -> None:
+        data = read_credentials(credentials_file)
         self.url = ENDPOINTS.get(data["OVH_ENDPOINT"], data["OVH_ENDPOINT"])
         self.app_key, self.app_secret, self.consumer_key = data["OVH_AK"], data["OVH_AS"], data["OVH_CK"]
 
@@ -83,17 +166,23 @@ def reconcile(ovh: Ovh, zone: str, name: str, record_type: str, target: str | No
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--zone", default="danaco-nexus.pl")
-    parser.add_argument("--name", default="pulse")
-    parser.add_argument("--ipv4", default="5.39.69.152")
-    parser.add_argument("--ipv6", default="")
-    parser.add_argument("--ttl", type=int, default=300)
+    parser.add_argument("--zone")
+    parser.add_argument("--name")
+    parser.add_argument("--ipv4")
+    parser.add_argument("--ipv6")
+    parser.add_argument("--ttl", type=int)
     args = parser.parse_args()
-    ovh = Ovh()
-    changed = reconcile(ovh, args.zone, args.name, "A", args.ipv4, args.ttl, args.check)
-    changed |= reconcile(ovh, args.zone, args.name, "AAAA", args.ipv6 or None, args.ttl, args.check)
+    try:
+        configuration = load_configuration(overrides=vars(args))
+    except ConfigurationError as error:
+        print(error, file=sys.stderr)
+        return 2
+    ovh = Ovh(configuration.credentials_file)
+    ttl = configuration.ttl
+    changed = reconcile(ovh, configuration.zone, configuration.name, "A", configuration.ipv4, ttl, args.check)
+    changed |= reconcile(ovh, configuration.zone, configuration.name, "AAAA", configuration.ipv6 or None, ttl, args.check)
     if changed and not args.check:
-        ovh("POST", f"/domain/zone/{args.zone}/refresh")
+        ovh("POST", f"/domain/zone/{configuration.zone}/refresh")
         print("strefa odświeżona")
     return 0
 

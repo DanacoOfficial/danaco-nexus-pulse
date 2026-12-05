@@ -297,7 +297,7 @@ export const en: Record<MessageKey, string> = {
   "help.intro.open": "Show introduction",
   "help.shortcuts.title": "Keyboard shortcuts",
   "help.contact": "Contact",
-  "help.contactText": "Have a question or feedback? Write to us: kontakt@nexus-pulse.com",
+  "help.contactText": "Have a question or feedback? Write to us: {email}",
   "shortcut.focusInput": "Go to the message field",
   "shortcut.toggleMic": "Turn the microphone on or off",
   "shortcut.newConversation": "New conversation",

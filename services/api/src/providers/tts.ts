@@ -42,11 +42,11 @@ export async function synthesize(
   text = forSpeech(text);
   if (!key || !text) return null;
 
-  const url = new URL("https://texttospeech.googleapis.com/v1/text:synthesize");
+  const url = new URL(config.google.tts.url);
   url.searchParams.set("key", key);
   const body = {
     input: { text: text },
-    voice: { languageCode: config.google.stt.language, name: voice },
+    voice: { languageCode: config.google.tts.language, name: voice },
     audioConfig: {
       audioEncoding: "OGG_OPUS",
       sampleRateHertz: config.google.tts.sampleRate,

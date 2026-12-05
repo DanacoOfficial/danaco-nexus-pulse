@@ -12,6 +12,7 @@ import type {
 } from "@nexus-pulse/contracts";
 import { CONTRACT_VERSION } from "@nexus-pulse/contracts";
 import { VoiceClient } from "@nexus-pulse/voice";
+import { webConfig } from "./config";
 
 export interface ConversationMessage {
   role: "user" | "assistant";
@@ -56,7 +57,7 @@ export interface ConversationOptions {
   mode?: "voice" | "text";
 }
 
-const API_BASE = process.env.NEXUS_PULSE_PUBLIC_API_URL ?? "";
+const API_BASE = webConfig.publicApiUrl;
 
 function socketUrl(wsPath: string): string {
   if (API_BASE) return API_BASE.replace(/^http/, "ws").replace(/\/$/, "") + wsPath;
@@ -149,7 +150,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
           const o = optionsRef.current;
           send("session.start", {
             mode: o.mode === "text" ? "text" : "voice",
-            language: "pl-PL",
+            language: webConfig.speechLanguage,
             ...(o.conversationId ? { conversationId: o.conversationId } : {}),
             ...(o.settings ? { settings: o.settings } : {}),
           });
@@ -281,7 +282,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
     const o = optionsRef.current;
     send("session.start", {
       mode: o.mode === "text" ? "text" : "voice",
-      language: "pl-PL",
+      language: webConfig.speechLanguage,
       ...(o.settings ? { settings: o.settings } : {}),
     });
   }, [send, startTurn]);

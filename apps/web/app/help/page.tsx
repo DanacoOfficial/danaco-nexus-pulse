@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { Card, Kbd, LinkButton, PageHeader } from "@/components/ui";
 import type { MessageKey } from "@/lib/i18n/core";
 import { SHORTCUTS } from "@/lib/shortcuts";
+import { webConfig } from "@/lib/config";
 import { useI18n } from "@/state/i18n";
 
 const FAQ: readonly { q: MessageKey; a: MessageKey }[] = [
@@ -51,7 +52,7 @@ export default function HelpPage(): React.JSX.Element {
       </Card>
       <Card>
         <h2>{t("help.contact")}</h2>
-        <p>{t("help.contactText")}</p>
+        <p>{t("help.contactText", { email: webConfig.contactEmail })}</p>
       </Card>
     </AppShell>
   );

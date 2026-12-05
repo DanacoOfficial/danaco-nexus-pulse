@@ -1,82 +1,88 @@
-// services/api — konfiguracja usługi z zmiennych środowiskowych (zero kodu sztywnego). Sekrety z plików *_FILE.
-import { readFileSync } from "node:fs";
-import { env, numberEnv, flag } from "@nexus-pulse/core";
+// services/api — jedyny moduł konfiguracji: zmienne DANACO_NEXUS_PULSE_* (typ, wartość domyślna albo wymagana,
+// walidacja przy starcie). Opis każdej zmiennej jest w .env.example. Sekrety z plików *_FILE.
+import {
+  readServiceConfiguration,
+  readServiceFeatures,
+  readStage,
+  readVersion,
+  type EnvironmentReader,
+  type EnvironmentSource,
+} from "@nexus-pulse/core";
 
-function optionalSecret(fileEnvName: string): string {
-  const path = process.env[fileEnvName];
-  if (!path) return "";
-  try {
-    return readFileSync(path, "utf8").trim();
-  } catch {
-    return "";
-  }
+const DEFAULT_SYSTEM_PROMPT =
+  "Jesteś Nexus Pulse, asystent głosowy AI; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos.";
+
+export const MODEL_PROTOCOLS = ["anthropic-messages", "openai-chat"] as const;
+
+export function describeConfiguration(env: EnvironmentReader) {
+  const promptFile = env.secretFile("MODEL_SYSTEM_PROMPT_FILE", { optional: true });
+  const promptText = env.text("MODEL_SYSTEM_PROMPT", { default: DEFAULT_SYSTEM_PROMPT });
+  return {
+    stage: readStage(env),
+    version: readVersion(env),
+    http: {
+      host: env.text("API_HOST", { default: "127.0.0.1" }),
+      port: env.integer("API_PORT", { required: true, min: 1, max: 65535 }),
+      wsPath: env.text("WS_PATH", { default: "/ws", pattern: /^\/\S*$/ }),
+      // źródła dopuszczone do żądań między hostami (dev, aplikacja na innym porcie); produkcja za Caddy: puste
+      corsOrigins: env.list("CORS_ORIGINS", { default: [] }),
+    },
+    accounts: {
+      /** Adres wewnętrzny usługi kont (zapis rozmów zalogowanych użytkowników). */
+      url: env.url("ACCOUNTS_URL", { required: true }),
+    },
+    features: readServiceFeatures(env),
+    model: {
+      /** Pusty adres bramy = tryb zapasowy bez modelu. */
+      gatewayUrl: env.url("API_GATEWAY_URL", { default: "" }),
+      token: env.secretFile("API_GATEWAY_TOKEN_FILE", { optional: true }),
+      protocol: env.text("MODEL_PROTOCOL", { default: "anthropic-messages", allowed: MODEL_PROTOCOLS }),
+      apiVersion: env.text("MODEL_API_VERSION", { default: "2023-06-01" }),
+      retries: env.integer("MODEL_RETRIES", { default: 3, min: 0, max: 10 }),
+      systemPrefix: env.text("MODEL_SYSTEM_PREFIX", { default: "" }),
+      name: env.text("MODEL_NAME", { default: "" }),
+      maxTokens: env.integer("MODEL_MAX_TOKENS", { default: 2048, min: 1 }),
+      // prompt rozmowy z pliku (czytany przy każdej sesji — zmiana pliku działa bez restartu); zmienna z treścią tylko awaryjnie
+      systemPrompt: () => promptFile() || promptText,
+    },
+    google: {
+      key: env.secretFile("GOOGLE_KEY_FILE", { optional: true }),
+      stt: {
+        url: env.url("GOOGLE_STT_URL", { default: "https://speech.googleapis.com/v1/speech:recognize" }),
+        model: env.text("STT_MODEL", { default: "latest_long" }),
+        language: env.text("STT_LANGUAGE", { default: "pl-PL" }),
+        sampleRate: env.integer("STT_SAMPLE_RATE", { default: 16000, min: 8000 }),
+      },
+      tts: {
+        url: env.url("GOOGLE_TTS_URL", { default: "https://texttospeech.googleapis.com/v1/text:synthesize" }),
+        language: env.text("TTS_LANGUAGE", { default: "pl-PL" }),
+        tempo: env.decimal("TTS_SPEAKING_RATE", { default: 1.05, min: 0.25, max: 2 }),
+        // pierwsze zdanie idzie do syntezy samo (szybki start), kolejne w blokach co najmniej tylu znaków — ciągła intonacja
+        charGroup: env.integer("TTS_GROUP_CHARS", { default: 160, min: 1 }),
+        voice: env.text("TTS_VOICE", { default: "pl-PL-Chirp3-HD-Achird" }),
+        sampleRate: env.integer("TTS_SAMPLE_RATE", { default: 24000, min: 8000 }),
+        streaming: env.flag("TTS_STREAMING", { default: true }),
+      },
+      search: {
+        url: env.url("GOOGLE_SEARCH_URL", { default: "https://www.googleapis.com/customsearch/v1" }),
+        language: env.text("SEARCH_LANGUAGE", { default: "pl" }),
+        engineId: env.text("SEARCH_ENGINE_ID", { default: "" }),
+        maxResults: env.integer("SEARCH_MAX_RESULTS", { default: 5, min: 1, max: 10 }),
+      },
+    },
+    limits: {
+      maxMessagesPerSession: env.integer("MAX_MESSAGES_PER_SESSION", { default: 200, min: 1 }),
+      maxTextLength: env.integer("MAX_TEXT_LENGTH", { default: 4000, min: 1 }),
+      // zapas czasu na sygnał klienta „voice.played” ponad szacowaną długość mowy (stan „mowa” → „bezczynny”)
+      playbackSlackMs: env.integer("PLAYBACK_GRACE_MS", { default: 5000, min: 0 }),
+    },
+  } as const;
 }
 
-export const config = {
-  stage: env("NEXUS_PULSE_STAGE", "staging"),
-  http: {
-    host: env("NEXUS_PULSE_API_HOST", "127.0.0.1"),
-    port: numberEnv("NEXUS_PULSE_API_PORT", 9070),
-    wsPath: env("NEXUS_PULSE_WS_PATH", "/ws"),
-    publicUrl: env("NEXUS_PULSE_PUBLIC_URL", "http://127.0.0.1:9070"),
-    // źródła dopuszczone do żądań między hostami (dev, aplikacja na innym porcie); produkcja za Caddy: puste
-    corsOrigins: env("NEXUS_PULSE_CORS_ORIGINS", "")
-      .split(",")
-      .map((o) => o.trim())
-      .filter(Boolean),
-  },
-  accounts: {
-    /** Adres wewnętrzny usługi kont (zapis rozmów zalogowanych użytkowników); staging 9081, produkcja 9071. */
-    url: env("NEXUS_PULSE_ACCOUNTS_URL", "http://127.0.0.1:9081"),
-  },
-  features: {
-    voice: flag("DANACO_NEXUS_PULSE_FEATURE_VOICE", true),
-    text: flag("DANACO_NEXUS_PULSE_FEATURE_TEXT", true),
-    search: flag("DANACO_NEXUS_PULSE_FEATURE_WEB_SEARCH", true),
-    memory: flag("DANACO_NEXUS_PULSE_FEATURE_MEMORY", false),
-  },
-  model: {
-    gatewayUrl: env("NEXUS_PULSE_API_GATEWAY_URL", ""),
-    token: () => optionalSecret("NEXUS_PULSE_API_GATEWAY_TOKEN_FILE"),
-    name: env("NEXUS_PULSE_MODEL_NAME", ""),
-    maxTokens: numberEnv("NEXUS_PULSE_MODEL_MAX_TOKENS", 2048),
-    // prompt rozmowy z pliku w konfiguracji konta usługi (zmienne *_FILE, czytane przy każdej sesji — zmiana pliku działa bez restartu);
-    // zmienna z samą treścią i krótki neutralny zapas tylko awaryjnie
-    systemPrompt: () =>
-      optionalSecret("NEXUS_PULSE_MODEL_SYSTEM_PROMPT_FILE") ||
-      env(
-        "NEXUS_PULSE_MODEL_SYSTEM_PROMPT",
-        "Jesteś Nexus Pulse, asystent głosowy AI; mówisz po polsku, krótko i naturalnie, zwykłym tekstem do przeczytania na głos.",
-      ),
-  },
-  google: {
-    keyFile: env("NEXUS_PULSE_GOOGLE_KEY_FILE", ""),
-    key: () => optionalSecret("NEXUS_PULSE_GOOGLE_KEY_FILE"),
-    stt: {
-      model: env("NEXUS_PULSE_STT_MODEL", "latest_long"),
-      language: env("NEXUS_PULSE_STT_LANGUAGE", "pl-PL"),
-      sampleRate: numberEnv("NEXUS_PULSE_STT_SAMPLE_RATE", 16000),
-    },
-    tts: {
-      tempo: numberEnv("NEXUS_PULSE_TTS_SPEAKING_RATE", 1.05),
-      // pierwsze zdanie idzie do syntezy samo (szybki start), kolejne w blokach co najmniej tylu znaków — ciągła intonacja
-      charGroup: numberEnv("NEXUS_PULSE_TTS_GROUP_CHARS", 160),
-      model: env("NEXUS_PULSE_TTS_MODEL", "pl-PL-Chirp3-HD"),
-      voice: env("NEXUS_PULSE_TTS_VOICE", "pl-PL-Chirp3-HD-Achird"),
-      sampleRate: numberEnv("NEXUS_PULSE_TTS_SAMPLE_RATE", 24000),
-      streaming: flag("NEXUS_PULSE_TTS_STREAMING", true),
-    },
-    search: {
-      engineId: env("NEXUS_PULSE_SEARCH_ENGINE_ID", ""),
-      maxResults: numberEnv("NEXUS_PULSE_SEARCH_MAX_RESULTS", 5),
-    },
-  },
-  limits: {
-    maxMessagesPerSession: numberEnv("NEXUS_PULSE_MAX_MESSAGES_PER_SESSION", 200),
-    maxTextLength: numberEnv("NEXUS_PULSE_MAX_TEXT_LENGTH", 4000),
-    // zapas czasu na sygnał klienta „voice.played” ponad szacowaną długość mowy (stan „mowa” → „bezczynny”)
-    playbackSlackMs: numberEnv("NEXUS_PULSE_PLAYBACK_GRACE_MS", 5000),
-  },
-} as const;
+export type Config = ReturnType<typeof describeConfiguration>;
 
-export type Config = typeof config;
+export function loadConfiguration(source?: EnvironmentSource): Config {
+  return readServiceConfiguration("services/api", describeConfiguration, source);
+}
+
+export const config = loadConfiguration();

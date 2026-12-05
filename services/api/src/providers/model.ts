@@ -7,8 +7,6 @@ export interface ModelMessage {
   content: string;
 }
 
-const PROTOCOL = process.env.NEXUS_PULSE_MODEL_PROTOCOL ?? "anthropic-messages";
-
 function toGatewayFormat(messages: ModelMessage[]): unknown {
   const roleMap: Record<ModelMessage["role"], string> = {
     system: "system",
@@ -19,7 +17,7 @@ function toGatewayFormat(messages: ModelMessage[]): unknown {
     .filter((w) => w.role !== "system")
     .map((w) => ({ role: roleMap[w.role], content: w.content }));
   const system = messages.find((w) => w.role === "system")?.content ?? config.model.systemPrompt();
-  if (PROTOCOL === "openai-chat") {
+  if (config.model.protocol === "openai-chat") {
     return {
       model: config.model.name || undefined,
       stream: true,
@@ -27,10 +25,10 @@ function toGatewayFormat(messages: ModelMessage[]): unknown {
       messages: [{ role: "system", content: system }, ...conversation],
     };
   }
-  // anthropic-messages (domyślny). Przedrostek systemowy (NEXUS_PULSE_MODEL_SYSTEM_PREFIX) to osobny blok przed
+  // anthropic-messages (domyślny). Przedrostek systemowy (DANACO_NEXUS_PULSE_MODEL_SYSTEM_PREFIX) to osobny blok przed
   // promptem produktu — brama Danaco przekazuje żądania w kształcie klienta Code CLI, a dostawca rozpoznaje ten kształt
   // po pierwszym bloku systemowym; pusty przedrostek = zwykły prompt tekstowy.
-  const prefix = process.env.NEXUS_PULSE_MODEL_SYSTEM_PREFIX ?? "";
+  const prefix = config.model.systemPrefix;
   return {
     model: config.model.name || undefined,
     stream: true,
@@ -66,14 +64,14 @@ export async function* streamAnswer(messages: ModelMessage[], signal: AbortSigna
   }
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (token) headers.authorization = `Bearer ${token}`;
-  // Protokół anthropic-messages wymaga wersji API (zmienna NEXUS_PULSE_MODEL_API_VERSION; dostawca odrzuca żądanie bez niej).
-  if (PROTOCOL === "anthropic-messages") {
-    headers["anthropic-version"] = process.env.NEXUS_PULSE_MODEL_API_VERSION ?? "2023-06-01";
+  // Protokół anthropic-messages wymaga wersji API (zmienna DANACO_NEXUS_PULSE_MODEL_API_VERSION; dostawca odrzuca żądanie bez niej).
+  if (config.model.protocol === "anthropic-messages") {
+    headers["anthropic-version"] = config.model.apiVersion;
   }
 
   // Odmowa limitu (429) i przeciążenie (529) ponawiane z odstępem (Retry-After albo wykładniczo), do
-  // NEXUS_PULSE_MODEL_RETRIES prób; brama Danaco nie przełącza kont, więc to jedyne złagodzenie chwilowego limitu.
-  const prob = Math.max(1, Number(process.env.NEXUS_PULSE_MODEL_RETRIES ?? "3") + 1);
+  // DANACO_NEXUS_PULSE_MODEL_RETRIES ponowień; brama Danaco nie przełącza kont, więc to jedyne złagodzenie chwilowego limitu.
+  const prob = config.model.retries + 1;
   const body = JSON.stringify(toGatewayFormat(messages));
   let answer: Response | undefined;
   for (let attempt = 1; attempt <= prob; attempt++) {

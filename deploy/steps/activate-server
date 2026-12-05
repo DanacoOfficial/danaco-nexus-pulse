@@ -6,13 +6,19 @@
 # Aktywacja elementu server dla danaco-release przed restartem jednostek etapu: klaster PostgreSQL etapu (założenie przy
 # pierwszym wydaniu, start jednostki) i migracje schematu z databases/migrations wydania.
 # Uruchamiane jako root z katalogu wydania; zmienne DANACO_PROJECT_DIR, DANACO_STAGE, DANACO_ELEMENT i DANACO_RELEASE_DIR
-# ustawia danaco-release. Migracje muszą być zgodne wstecz z poprzednim wydaniem, bo cofnięcie nie uruchamia aktywacji.
+# ustawia danaco-release (kontrakt programu danaco-release, nie zmienne projektu). Migracje muszą być zgodne wstecz z poprzednim wydaniem, bo cofnięcie nie uruchamia aktywacji.
 # Użycie: deploy/steps/activate-server STAGE RELEASE_DIR
 set -euo pipefail
 
 stage="${1:?brak etapu}"
 release_dir="${2:?brak katalogu wydania}"
 project_dir="${DANACO_PROJECT_DIR:?brak DANACO_PROJECT_DIR}"
+
+# --- Konfiguracja: jedyne miejsce odczytu zmiennych projektu (DANACO_NEXUS_PULSE_*), z walidacją przy starcie ---
+# DANACO_NEXUS_PULSE_SECRETS_DIR: katalog sekretów projektu (ścieżka bezwzględna); plik service.env etapu leży w <katalog>/<etap>/.
+secrets_dir="${DANACO_NEXUS_PULSE_SECRETS_DIR:-/etc/danaco/secrets/danaco-nexus-pulse}"
+case "$stage" in staging | production) ;; *) echo "activate-server: etap [$stage] jest niedozwolony (staging albo production)" >&2; exit 2 ;; esac
+[[ "$secrets_dir" == /* ]] || { echo "activate-server: DANACO_NEXUS_PULSE_SECRETS_DIR=[$secrets_dir] nie jest ścieżką bezwzględną" >&2; exit 2; }
 db_tool="$release_dir/tools/danaco-nexus-pulse-db"
 
 unit="danaco-nexus-pulse-postgres.service"
@@ -27,7 +33,7 @@ for _ in $(seq 30); do
 done
 systemctl is-active --quiet "$unit" || { echo "activate-server: $unit nie jest active" >&2; exit 1; }
 
-env_file="/etc/danaco/secrets/danaco-nexus-pulse/$stage/service.env"
+env_file="$secrets_dir/$stage/service.env"
 if [ -f "$env_file" ]; then
   set -a
   # shellcheck disable=SC1090

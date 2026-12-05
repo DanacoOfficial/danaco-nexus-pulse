@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Testy konfiguracji narzędzi projektu: set-dns.py (unittest), tools/danaco-nexus-pulse-db i deploy/steps/activate-server
+# (błędna konfiguracja kończy start kodem 2 z komunikatem). Testy niczego nie zapisują poza katalogiem roboczym procesu.
+set -euo pipefail
+
+cd "$(dirname "$0")/../.."
+PYTHONDONTWRITEBYTECODE=1 python3 -I -B -m unittest discover -s tests/tools -p 'test_*.py'
+
+failures=0
+expect_failure() {
+  local description="$1" pattern="$2"
+  shift 2
+  local output status=0
+  output=$("$@" 2>&1) || status=$?
+  if [ "$status" -ne 2 ] || ! grep -q -- "$pattern" <<<"$output"; then
+    echo "BŁĄD: $description (kod $status): $output" >&2
+    failures=$((failures + 1))
+  else
+    echo "ok: $description"
+  fi
+}
+
+expect_failure "baza: błędne wartości" "DANACO_NEXUS_PULSE_DB_USER: wartość" \
+  env DANACO_NEXUS_PULSE_DB_USER=Zly DANACO_NEXUS_PULSE_DB_RUN_AS=x bash tools/danaco-nexus-pulse-db migrate staging --project-dir /nie/ma
+expect_failure "baza: nieczytelny plik hasła" "DANACO_NEXUS_PULSE_DB_PASSWORD_FILE: plik" \
+  env DANACO_NEXUS_PULSE_DB_PASSWORD_FILE=/nie/ma/pliku bash tools/danaco-nexus-pulse-db migrate staging --project-dir /nie/ma
+expect_failure "baza: niedozwolony etap" "jest niedozwolony" \
+  bash tools/danaco-nexus-pulse-db migrate test --project-dir /nie/ma
+expect_failure "activate-server: niedozwolony etap" "jest niedozwolony" \
+  env DANACO_PROJECT_DIR=/nie/ma bash deploy/steps/activate-server test /nie/ma
+expect_failure "activate-server: katalog sekretów nie jest bezwzględny" "nie jest ścieżką bezwzględną" \
+  env DANACO_PROJECT_DIR=/nie/ma DANACO_NEXUS_PULSE_SECRETS_DIR=wzgledny bash deploy/steps/activate-server staging /nie/ma
+
+[ "$failures" -eq 0 ]
