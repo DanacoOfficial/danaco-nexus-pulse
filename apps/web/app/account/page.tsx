@@ -2,9 +2,9 @@
 import type * as React from "react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AppShell } from "@/components/AppShell";
-import { AccountPanelsTabs } from "@/components/AccountTabs";
-import { AuthForm } from "@/components/AuthForm";
+import { AppShell } from "@/components/app-shell";
+import { AccountPanelsTabs } from "@/components/account-tabs";
+import { AuthForm } from "@/components/auth-form";
 import { PageHeader, Skeleton } from "@/components/ui";
 import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";

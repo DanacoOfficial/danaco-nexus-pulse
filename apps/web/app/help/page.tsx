@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/app-shell";
 import { Card, Kbd, LinkButton, PageHeader } from "@/components/ui";
 import type { MessageKey } from "@/lib/i18n/core";
 import { SHORTCUTS } from "@/lib/shortcuts";

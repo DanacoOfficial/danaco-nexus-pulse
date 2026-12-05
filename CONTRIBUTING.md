@@ -13,8 +13,8 @@
 - Nazwa gałęzi: `<typ>/<opis>`, typ jak w commitach.
 - Po scaleniu gałąź i drzewo robocze są usuwane; na GitHubie zostaje `main` i gałęzie otwartych PR.
 - Hooki: `git config core.hooksPath .githooks`. Hak `pre-commit` sprawdza białe znaki, format (prettier),
-  analizę statyczną (ruff, shellcheck) i gitleaks; hak `pre-push` uruchamia gitleaks, `pnpm format:check`,
-  `pnpm lint`, `pnpm typecheck` i `pnpm test`.
+  analizę statyczną (ruff, shellcheck), kontrolę standardu projektu (`--staged`) i gitleaks; hak `pre-push` uruchamia gitleaks,
+  kontrolę standardu projektu (`--full`), `pnpm format:check`, `pnpm lint`, `pnpm typecheck` i `pnpm test`.
 - Scalanie wyłącznie przez kolejkę scalania: `gh pr merge <numer> --merge`.
 
 ## Kontrole przed pull requestem
@@ -28,7 +28,7 @@ pnpm test
 gitleaks git --redact --no-banner .
 ```
 
-Kontrola PR (`.github/workflows/pr-checks.yml`) powtarza te kontrole, sprawdza zależności i buduje każdy element wydania.
+Hak `pre-push` uruchamia te kontrole oraz `python3 -I tools/standard/check-project-standard.py --full`; repozytorium nie ma przepływów GitHub Actions.
 
 ## Wydania
 

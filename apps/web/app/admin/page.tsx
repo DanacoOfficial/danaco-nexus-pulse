@@ -1,7 +1,7 @@
 "use client";
 import type * as React from "react";
 import { useState } from "react";
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/app-shell";
 import {
   Badge,
   Button,
@@ -17,7 +17,7 @@ import {
 import { ApiError, api, type AdminAccountRow } from "@/lib/api";
 import { formatDate, formatNumber, formatRelative } from "@/lib/format";
 import type { MessageKey } from "@/lib/i18n/core";
-import { useAsync, useDebounced } from "@/lib/useAsync";
+import { useAsync, useDebounced } from "@/lib/use-async";
 import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
 import { useToast } from "@/state/toast";

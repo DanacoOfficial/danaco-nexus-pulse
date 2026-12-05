@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { LegalPage } from "@/components/LegalPage";
+import { LegalPage } from "@/components/legal-page";
 
 export default function PrivacyPage(): React.JSX.Element {
   return (

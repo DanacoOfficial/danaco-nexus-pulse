@@ -5,11 +5,11 @@ import { api, ApiError, type ActivityEvent, type SessionInfo } from "@/lib/api";
 import { USAGE_DAYS } from "@/lib/constants";
 import { describeUserAgent, fillDays, formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
 import type { MessageKey } from "@/lib/i18n/core";
-import { useAsync } from "@/lib/useAsync";
+import { useAsync } from "@/lib/use-async";
 import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
 import { useToast } from "@/state/toast";
-import { PasswordStrength } from "./AuthForm";
+import { PasswordStrength } from "./auth-form";
 import { BarChart, Badge, Button, Card, ConfirmDialog, ErrorNote, Field, Skeleton, TextInput } from "./ui";
 
 export function ProfilePanel(): React.JSX.Element | null {

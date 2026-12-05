@@ -16,8 +16,10 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
 - Budowa `deploy/steps/build-server` i `deploy/steps/build-web`; klaster PostgreSQL etapu i migracje schematu przy
   `preview` i `promote` elementu `server` (`deploy/steps/activate-server`).
 - Pliki repozytorium: `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE`, `.editorconfig`, `.gitattributes`.
-- Kontrola PR i kolejki scalania `.github/workflows/pr-checks.yml`: analiza statyczna, testy, zależności, gitleaks,
-  budowa elementów; szablony PR i zgłoszeń; hooki `pre-commit` i `pre-push`.
+- Szablony PR i zgłoszeń; hooki `pre-commit` i `pre-push`.
+- Kontrola standardu projektu (warstwa 1): `tools/standard/check-project-standard.py`, konfiguracja
+  `.github/project-standard.json` (profil `wieloskladnikowy`, tryb `report`), wyjątki `.github/standard-exceptions.tsv`,
+  testy `tests/standard/test-standard.sh`; wywołanie w hakach `pre-commit` (`--staged`) i `pre-push` (`--full`).
 
 ### Zmienione
 

@@ -1,8 +1,8 @@
 "use client";
 import type * as React from "react";
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/app-shell";
 import { Card, LinkButton, PageHeader } from "@/components/ui";
-import { useAsync } from "@/lib/useAsync";
+import { useAsync } from "@/lib/use-async";
 import { useI18n } from "@/state/i18n";
 
 export default function AboutPage(): React.JSX.Element {

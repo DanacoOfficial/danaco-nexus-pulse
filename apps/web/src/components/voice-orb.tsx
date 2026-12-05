@@ -5,7 +5,7 @@ import type * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import type { AssistantState } from "@nexus-pulse/contracts";
 import { VizRenderer, webglAvailable, type VizState } from "@nexus-pulse/viz";
-import type { VoiceSignals } from "@/lib/useConversation";
+import type { VoiceSignals } from "@/lib/use-conversation";
 
 const STATE_MAP: Record<AssistantState, VizState> = {
   idle: "idle",

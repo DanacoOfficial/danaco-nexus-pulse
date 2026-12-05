@@ -53,15 +53,16 @@ pnpm build                              # budowa wszystkich pakietów
 - Zero kodu sztywnego: każda funkcja, dostawca i zakres są sterowane zmiennymi środowiskowymi (feature flags), wzór w `.env.example`. Sekrety wyłącznie przez pliki wskazane zmiennymi `*_FILE`.
 - Jedno źródło prawdy typów w `contracts`.
 - Interfejs i dokumentacja po polsku, identyfikatory kodu po angielsku, commity zgodne z Conventional Commits.
-- Sekretów nie ma w repozytorium; hooki `pre-commit` i `pre-push` oraz kontrola PR uruchamiają gitleaks.
+- Sekretów nie ma w repozytorium; hooki `pre-commit` i `pre-push` uruchamiają gitleaks.
 
 ## Testy
 
-Obowiązkowe dla każdej zmiany (hak `pre-push` i kontrola PR w `.github/workflows/pr-checks.yml`):
+Obowiązkowe dla każdej zmiany (hak `pre-push`):
 
+- `python3 -I tools/standard/check-project-standard.py --full`: kontrola standardu projektu (warstwa 1; opis w `tools/standard/README.md`);
 - `pnpm format:check`, `pnpm lint`, `pnpm typecheck`: format, analiza statyczna i typy;
 - `pnpm test`: testy jednostkowe (Vitest) wszystkich składników oraz testy przekrojowe `tests/integration` i `tests/security`;
-- kontrola zależności (`pnpm audit --prod`), gitleaks na historii i budowa elementów `server` i `web`.
+- gitleaks na historii (hak `pre-push`); budowę elementów `server` i `web` wykonuje `danaco-release build`.
 
 Testy wydajnościowe (`pnpm test:performance`) i e2e (Playwright, wymagają działającego środowiska) opisuje `tests/README.md`.
 
