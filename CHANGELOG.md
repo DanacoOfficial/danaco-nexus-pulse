@@ -30,6 +30,9 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
 
 ### Zmienione
 
+- Migracje `databases/migrations/*` wróciły bajt w bajt do treści z `main` i są wyłączone z nagłówków (`header_exempt`, wyjątki `headers.required`
+  i `host.paths` z uzasadnieniem). Wykaz `databases/migrations-checksums.tsv` i test `tests/integration/migrations.test.ts` pilnują, żeby zastosowanej
+  migracji nie zmieniać, a nowa migracja miała wiersz w wykazie.
 - Limity czasu i ponowień, rozmiary pul, buforów, stron i pól oraz wartości progowe są zmiennymi `DANACO_NEXUS_PULSE_*` z dotychczasowymi wartościami
   domyślnymi (usługi `api` i `accounts`, aplikacja web, biblioteka audio, narzędzia i testy e2e); wspólne z klientem wartości (limit tekstu, częstotliwość
   próbkowania) aplikacja web pobiera z `GET /api/config` (kontrakt 3.1.0). Pole Responsibility nagłówków opisuje zadanie pliku, dane i wynik.

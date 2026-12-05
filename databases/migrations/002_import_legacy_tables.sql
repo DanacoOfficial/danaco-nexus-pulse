@@ -1,13 +1,6 @@
 -- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 -- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 -- https://github.com/DanacoOfficial | support@danaco-group.pl
---
--- Module:           databases/migrations/002_import_legacy_tables.sql
--- Responsibility:   Copies data from legacy tables with Polish names into the base schema, compares row counts and drops the old tables.
--- Dependencies:     none
--- Author:           Danaco Official
--- Version:          0.1.0, 2026-12-05
--- License:          see the LICENSE file or https://www.danaco-group.pl
 -- Nexus Pulse — jednorazowy import danych z tabel o polskich nazwach (konta, sesje, rozmowy, wiadomosci, ustawienia_kont, opinie, dziennik_zdarzen, zuzycie_dzienne, proby_logowania) do schematu angielskiego.
 -- Migracja nie robi nic, gdy tabela konta nie istnieje (baza założona od migracji 001). Po skopiowaniu danych i porównaniu liczby wierszy usuwa stare tabele oraz rejestr migracje.
 
@@ -93,7 +86,3 @@ begin
     drop table if exists migracje;
 end
 $$;
-
--- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
--- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
--- Support: support@danaco-group.pl

@@ -1,15 +1,8 @@
 -- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 -- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 -- https://github.com/DanacoOfficial | support@danaco-group.pl
---
--- Module:           databases/migrations/001_initial_schema.sql
--- Responsibility:   Base PostgreSQL schema: accounts, sessions, conversations, messages, settings, feedback, audit log, usage and login attempts.
--- Dependencies:     none
--- Author:           Danaco Official
--- Version:          0.1.0, 2026-12-05
--- License:          see the LICENSE file or https://www.danaco-group.pl
 -- Nexus Pulse — schemat bazowy PostgreSQL: konta, sesje, rozmowy, wiadomości, ustawienia, opinie, dziennik zdarzeń, zużycie i próby logowania.
--- Migracja idempotentna (if not exists); stosowana przez tools/danaco-nexus-pulse-db migrate przy aktywacji wydania.
+-- Migracja idempotentna (if not exists); stosowana przez /danaco-nexus/danaco-projects/danaco-nexus-pulse/repository/tools/danaco-nexus-pulse-db migrate przy aktywacji wydania.
 
 create table if not exists accounts (
     id            uuid primary key,
@@ -103,7 +96,3 @@ create table if not exists login_attempts (
     created_at  timestamptz not null default now()
 );
 create index if not exists login_attempts_key_idx on login_attempts (attempt_key, created_at desc);
-
--- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
--- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
--- Support: support@danaco-group.pl
