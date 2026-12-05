@@ -44,3 +44,4 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
   jednolitym cofnięciem `danaco-release rollback` i jedną retencją wydań dla wszystkich projektów.
 - Dotychczasowy przepis wydań `danaco-managed-deploy` (`deploy/steps/{build,activate,check,preview}`) oraz kopie
   jednostek i konfiguracji Caddy w `deploy/`.
+- Pusty katalog `design/` (`brand/`, `mockups/`): znak i makiety nie są prowadzone w repozytorium, a odwołania do księgi marki w komentarzach `packages/ui` usunięto.
