@@ -9,62 +9,62 @@
 # Pełna kontrola (lint, typy, testy): DANACO_HOOK_FULL=1 git commit … albo pnpm lint && pnpm typecheck && pnpm test.
 # Aktywacja: git config core.hooksPath .githooks
 set -u
-KORZEN="$(git rev-parse --show-toplevel)"
-cd "$KORZEN" || exit 1
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+cd "$ROOT_DIR" || exit 1
 
-odmowa() {
-  echo "pre-commit: odmowa — $1" >&2
+refuse() {
+  echo "pre-commit: refuse — $1" >&2
   exit 1
 }
 
 # Format: białe znaki w zindeksowanych zmianach (zgodnie z .editorconfig).
-git diff --cached --check || odmowa "błędy białych znaków w zindeksowanych zmianach (git diff --cached --check)."
+git diff --cached --check || refuse "błędy białych znaków w zindeksowanych zmianach (git diff --cached --check)."
 
-PLIKI_FORMAT=()
-PLIKI_PYTHON=()
-PLIKI_POWLOKI=()
-while IFS= read -r -d '' plik; do
-  case "$plik" in
-    pnpm-lock.yaml | apps/web/public/sw.js | apps/web/public/brand/* | apps/web/public/ikony/*) ;;
-    *.ts | *.tsx | *.js | *.jsx | *.json | *.md) PLIKI_FORMAT+=("$plik") ;;
+FORMAT_FILES=()
+PYTHON_FILES=()
+SHELL_FILES=()
+while IFS= read -r -d '' file; do
+  case "$file" in
+    pnpm-lock.yaml | apps/web/public/sw.js) ;;
+    *.ts | *.tsx | *.js | *.jsx | *.json | *.md) FORMAT_FILES+=("$file") ;;
   esac
-  case "$plik" in
-    *.py) PLIKI_PYTHON+=("$plik") ;;
-    *.sh | .githooks/* | deploy/steps/* | tools/danaco-nexus-pulse-db) PLIKI_POWLOKI+=("$plik") ;;
+  case "$file" in
+    *.py) PYTHON_FILES+=("$file") ;;
+    *.sh | .githooks/* | deploy/steps/* | tools/danaco-nexus-pulse-db) SHELL_FILES+=("$file") ;;
   esac
 done < <(git -c core.quotepath=off diff --cached --name-only -z --diff-filter=ACMR)
 
 # Format zmienionych plików.
-if [ "${#PLIKI_FORMAT[@]}" -gt 0 ]; then
+if [ "${#FORMAT_FILES[@]}" -gt 0 ]; then
   if command -v pnpm > /dev/null 2>&1 && [ -d node_modules ]; then
-    pnpm exec prettier --check --log-level warn "${PLIKI_FORMAT[@]}" || odmowa "prettier zgłasza błędy formatu (pnpm format naprawia)."
+    pnpm exec prettier --check --log-level warn "${FORMAT_FILES[@]}" || refuse "prettier zgłasza błędy formatu (pnpm format naprawia)."
   else
     echo "pre-commit: pominięto prettier (brak pnpm albo node_modules; pnpm install)." >&2
   fi
 fi
 
 # Analiza statyczna zmienionych plików Pythona.
-if [ "${#PLIKI_PYTHON[@]}" -gt 0 ]; then
+if [ "${#PYTHON_FILES[@]}" -gt 0 ]; then
   if command -v ruff > /dev/null 2>&1; then
-    ruff check --no-cache "${PLIKI_PYTHON[@]}" || odmowa "ruff check zgłasza błędy w zmienionych plikach Pythona."
+    ruff check --no-cache "${PYTHON_FILES[@]}" || refuse "ruff check zgłasza błędy w zmienionych plikach Pythona."
   else
     echo "pre-commit: pominięto ruff (program niedostępny)." >&2
   fi
 fi
 
 # Analiza statyczna zmienionych skryptów powłoki.
-if [ "${#PLIKI_POWLOKI[@]}" -gt 0 ]; then
+if [ "${#SHELL_FILES[@]}" -gt 0 ]; then
   if command -v shellcheck > /dev/null 2>&1; then
-    shellcheck -x -S warning "${PLIKI_POWLOKI[@]}" || odmowa "shellcheck zgłasza ostrzeżenia w zmienionych skryptach."
+    shellcheck -x -S warning "${SHELL_FILES[@]}" || refuse "shellcheck zgłasza ostrzeżenia w zmienionych skryptach."
   else
     echo "pre-commit: pominięto shellcheck (program niedostępny)." >&2
   fi
 fi
 
 # Sekrety: gitleaks na zindeksowanych zmianach.
-command -v gitleaks > /dev/null 2>&1 || odmowa "brak programu gitleaks."
-gitleaks git --staged --redact --no-banner "$KORZEN" > /dev/null 2>&1 \
-  || odmowa "gitleaks wykrył sekret w zindeksowanych zmianach (gitleaks git --staged --redact)."
+command -v gitleaks > /dev/null 2>&1 || refuse "brak programu gitleaks."
+gitleaks git --staged --redact --no-banner "$ROOT_DIR" > /dev/null 2>&1 \
+  || refuse "gitleaks wykrył sekret w zindeksowanych zmianach (gitleaks git --staged --redact)."
 
 [ "${DANACO_HOOK_FULL:-0}" = 1 ] || exit 0
-pnpm lint && pnpm typecheck && pnpm test || odmowa "pnpm lint, typecheck albo test zakończył się błędem."
+pnpm lint && pnpm typecheck && pnpm test || refuse "pnpm lint, typecheck albo test zakończył się błędem."
