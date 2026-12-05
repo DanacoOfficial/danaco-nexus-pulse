@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/typescript/src/index.ts
-// Responsibility:   Implements index.
+// Responsibility:   Package entry point re-exporting the environment reader, shared variables and server helpers.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

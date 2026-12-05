@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/tsup.config.ts
-// Responsibility:   Implements tsup.config.
+// Responsibility:   Bundles the accounts service entry point to dist for the release, inlining workspace packages.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

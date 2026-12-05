@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           tests/e2e/playwright.config.cjs
-// Responsibility:   Implements playwright.config.
+// Responsibility:   Playwright configuration: target address, timeouts, projects and reporters taken from the e2e environment module.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -15,7 +15,7 @@
 const { defineConfig, devices } = require("@playwright/test");
 const { readEnvironment } = require("./environment.cjs");
 
-const { baseURL, report, locale, workers } = readEnvironment();
+const { baseURL, report, locale, workers, timeout, expectTimeout, retries } = readEnvironment();
 // Wprowadzenie dla nowych użytkowników zakrywa stronę; testy startują z ustawieniem „wprowadzenie ukończone”.
 const storageState = {
   cookies: [],
@@ -30,10 +30,10 @@ const storageState = {
 module.exports = defineConfig({
   testDir: __dirname,
   testMatch: /.*\.spec\.cjs/,
-  timeout: 90_000,
-  expect: { timeout: 20_000 },
+  timeout: timeout,
+  expect: { timeout: expectTimeout },
   workers: workers,
-  retries: 1,
+  retries: retries,
   reporter: report ? [["list"], ["json", { outputFile: report }]] : [["list"]],
   use: {
     baseURL,

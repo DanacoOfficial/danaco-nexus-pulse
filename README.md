@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           README.md -->
-<!-- Responsibility:   Documents README.md. -->
+<!-- Responsibility:   Project overview: purpose, architecture, setup, tests and release commands for Nexus Pulse. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

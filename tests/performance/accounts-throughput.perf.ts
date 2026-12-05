@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           tests/performance/accounts-throughput.perf.ts
-// Responsibility:   Implements accounts-throughput.perf.
+// Responsibility:   Measures in-memory throughput of accounts routes and fails when a regression exceeds the set bound.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

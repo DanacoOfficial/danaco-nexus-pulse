@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/markdown.tsx
-// Responsibility:   Implements markdown.
+// Responsibility:   Renders parsed Markdown blocks and inline nodes of assistant answers as safe React elements.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

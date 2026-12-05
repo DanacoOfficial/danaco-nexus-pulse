@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/entry-animation.tsx
-// Responsibility:   Implements entry-animation.
+// Responsibility:   Full-screen intro animation shown before the conversation screen; honors reduced motion and shortens for returning visitors.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

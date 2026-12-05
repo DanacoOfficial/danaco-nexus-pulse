@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/viz/tests/state.test.ts
-// Responsibility:   Implements state.test.
+// Responsibility:   Tests the visualizer state smoothing and state transitions.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

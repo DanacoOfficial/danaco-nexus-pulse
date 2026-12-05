@@ -3,13 +3,14 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/conversations/page.tsx
-// Responsibility:   Implements page.
+// Responsibility:   Renders the list of saved conversations with search, paging, export and delete using the accounts API.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
+import { webConfig } from "@/lib/config";
 import type * as React from "react";
 import { useCallback, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -39,7 +40,7 @@ import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
 import { useToast } from "@/state/toast";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = webConfig.ui.listPageSize;
 
 type Tab = "active" | "archived";
 
@@ -155,7 +156,7 @@ export default function ConversationsPage(): React.JSX.Element {
   const [tab, setTab] = useState<Tab>("active");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const debounced = useDebounced(query.trim(), 300);
+  const debounced = useDebounced(query.trim());
   const [renaming, setRenaming] = useState<ConversationSummary | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [deleting, setDeleting] = useState<ConversationSummary | null>(null);
@@ -329,7 +330,7 @@ export default function ConversationsPage(): React.JSX.Element {
           <TextInput
             id="rename-input"
             value={renameValue}
-            maxLength={120}
+            maxLength={webConfig.limits.maxTitleLength}
             autoFocus
             onChange={(event) => setRenameValue(event.target.value)}
             onKeyDown={(event) => event.key === "Enter" && void saveRename()}

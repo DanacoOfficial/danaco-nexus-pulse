@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/error.tsx
-// Responsibility:   Implements error.
+// Responsibility:   Fallback screen shown when a page throws; offers a retry that resets the route.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

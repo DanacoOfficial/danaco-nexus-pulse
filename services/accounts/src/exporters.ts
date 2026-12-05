@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/src/exporters.ts
-// Responsibility:   Implements exporters.
+// Responsibility:   Converts a stored conversation to Markdown, plain text or JSON for download.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

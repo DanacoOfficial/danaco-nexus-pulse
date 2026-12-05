@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           tools/README.md -->
-<!-- Responsibility:   Documents README.md. -->
+<!-- Responsibility:   Describes the project tools: database tool, DNS tool, usage and cleanup rules. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           tests/vitest.config.mts
-// Responsibility:   Implements vitest.config.
+// Responsibility:   Vitest configuration of the cross-cutting tests: root directory, included files, timeout and required variables.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           tests/security/accounts-security.test.ts
-// Responsibility:   Implements accounts-security.test.
+// Responsibility:   Checks that protected routes return 401 without a session, security headers, body size limit, rate limits and neutral 404 replies.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

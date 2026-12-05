@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/src/request-context.ts
-// Responsibility:   Implements request-context.
+// Responsibility:   Per-request helpers: session lookup, user and administrator guards, rate limiters, client address and error replies.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -35,7 +35,7 @@ export const loginLimiter = new SlidingWindowLimiter(
 );
 export const registerLimiter = new SlidingWindowLimiter(config.limits.registerPerHour, 3_600_000);
 export const writeLimiter = new SlidingWindowLimiter(config.limits.writesPerMinute, 60_000);
-export const passwordCheckLimiter = new SlidingWindowLimiter(60, 60_000);
+export const passwordCheckLimiter = new SlidingWindowLimiter(config.limits.passwordChecksPerMinute, 60_000);
 
 export function clientIp(req: FastifyRequest): string {
   const forwarded = req.headers["x-forwarded-for"];

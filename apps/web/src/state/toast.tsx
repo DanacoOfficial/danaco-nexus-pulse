@@ -3,13 +3,14 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/state/toast.tsx
-// Responsibility:   Implements toast.
+// Responsibility:   Toast notification provider that queues messages and removes them after the configured lifetime.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
+import { webConfig } from "@/lib/config";
 import type * as React from "react";
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
@@ -26,7 +27,7 @@ interface ToastValue {
 }
 
 const ToastContext = createContext<ToastValue | null>(null);
-const LIFETIME_MS = 4200;
+const LIFETIME_MS = webConfig.ui.toastMs;
 
 export function ToastProvider({ children }: { children: React.ReactNode }): React.JSX.Element {
   const [items, setItems] = useState<ToastItem[]>([]);

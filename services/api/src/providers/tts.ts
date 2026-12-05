@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/src/providers/tts.ts
-// Responsibility:   Implements tts.
+// Responsibility:   Splits answer text into speech units and synthesizes each through Google text-to-speech, returning base64 audio.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

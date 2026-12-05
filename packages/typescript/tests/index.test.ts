@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/typescript/tests/index.test.ts
-// Responsibility:   Implements index.test.
+// Responsibility:   Tests the environment reader: prefix, required variables, each type, secret files, shared variables and inspection.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/src/session.ts
-// Responsibility:   Implements session.
+// Responsibility:   One conversation session: handles client messages, audio, search, model answer streaming, speech synthesis and playback synchronization.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -114,7 +114,9 @@ export class NexusSession {
 
   private applySettings(settings: ConversationSettings | undefined): void {
     this.customInstruction =
-      typeof settings?.customInstruction === "string" ? settings.customInstruction.trim().slice(0, 600) : "";
+      typeof settings?.customInstruction === "string"
+        ? settings.customInstruction.trim().slice(0, config.limits.maxInstructionLength)
+        : "";
     this.history[0] = { role: "system", content: this.systemPrompt() };
     this.searchAllowed = settings?.webSearch !== false;
     this.recorder.setEnabled(settings?.saveHistory !== false);
@@ -252,9 +254,12 @@ export class NexusSession {
   private speechCharsInTurn = 0;
   private playbackEnd: (() => void) | null = null;
 
-  /** Czeka na voice.played od klienta; limit: ok. 11 znaków/s mowy + zapas, najwyżej 2 min. */
+  /** Czeka na voice.played od klienta; limit: PLAYBACK_MS_PER_CHAR na znak mowy + zapas, najwyżej PLAYBACK_MAX_WAIT_MS. */
   private awaitPlayback(signal: AbortSignal): Promise<void> {
-    const limitMs = Math.min(120_000, config.limits.playbackSlackMs + this.speechCharsInTurn * 90);
+    const limitMs = Math.min(
+      config.limits.playbackMaxWaitMs,
+      config.limits.playbackSlackMs + this.speechCharsInTurn * config.limits.playbackMsPerChar,
+    );
     return new Promise<void>((ready) => {
       const end = (): void => {
         clearTimeout(clock);

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/src/recorder.ts
-// Responsibility:   Implements recorder.
+// Responsibility:   Saves a signed-in user's conversation to the accounts service over HTTP with the session cookie; failures never interrupt the conversation.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -30,8 +30,6 @@ export interface RecorderOptions {
   fetchImpl?: typeof fetch;
 }
 
-const DEFAULT_TIMEOUT_MS = 4000;
-
 /** Zapisuje wiadomości rozmowy; brak ciasteczka, wyłączony zapis albo błąd usługi kont nie przerywają rozmowy. */
 export class ConversationRecorder {
   private readonly cookie: string | undefined;
@@ -45,7 +43,7 @@ export class ConversationRecorder {
   constructor(options: RecorderOptions) {
     this.cookie = options.cookie;
     this.baseUrl = (options.baseUrl ?? config.accounts.url).replace(/\/$/, "");
-    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.timeoutMs = options.timeoutMs ?? config.accounts.timeoutMs;
     this.fetchImpl = options.fetchImpl ?? fetch;
   }
 
@@ -68,7 +66,7 @@ export class ConversationRecorder {
   }
 
   /** Wznawia zapis do istniejącej rozmowy (po sprawdzeniu, że należy do konta). Zwraca zapisane wiadomości do historii modelu. */
-  async resume(conversationId: string, limit = 20): Promise<StoredMessage[] | null> {
+  async resume(conversationId: string, limit = config.accounts.resumeMessages): Promise<StoredMessage[] | null> {
     if (!this.active) return null;
     const response = await this.call("GET", `/api/auth/conversations/${conversationId}`);
     if (!response?.ok) return null;

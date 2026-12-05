@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           pnpm-workspace.yaml
-# Responsibility:   Configures pnpm-workspace.yaml.
+# Responsibility:   Declares the pnpm workspace members: apps, services, packages and contracts.
 # Dependencies:     none
 # Author:           Danaco Official
 # Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/src/routes-admin.ts
-// Responsibility:   Implements routes-admin.
+// Responsibility:   HTTP routes for administrators: overview, account list, blocking, feedback and purge; guarded by the admin role.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

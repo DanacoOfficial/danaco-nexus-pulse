@@ -3,7 +3,7 @@
 -- https://github.com/DanacoOfficial | support@danaco-group.pl
 --
 -- Module:           databases/migrations/002_import_legacy_tables.sql
--- Responsibility:   Implements 002_import_legacy_tables.
+-- Responsibility:   Copies data from legacy tables with Polish names into the base schema, compares row counts and drops the old tables.
 -- Dependencies:     none
 -- Author:           Danaco Official
 -- Version:          0.1.0, 2026-12-05

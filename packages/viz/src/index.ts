@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/viz/src/index.ts
-// Responsibility:   Implements index.
+// Responsibility:   WebGL voice visualizer renderer: takes a canvas and level and band readers, draws each frame and returns a handle to stop it.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/lib/format.ts
-// Responsibility:   Implements format.
+// Responsibility:   Formats dates, relative times, durations and truncated text for display; pure functions on strings and numbers.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

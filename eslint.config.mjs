@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           eslint.config.mjs
-// Responsibility:   Implements eslint.config.
+// Responsibility:   ESLint flat configuration: TypeScript and React rules, ignored build output and unused-variable policy.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

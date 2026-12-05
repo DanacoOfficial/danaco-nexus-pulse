@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/help/page.tsx
-// Responsibility:   Implements page.
+// Responsibility:   Renders help: FAQ entries, keyboard shortcuts and the contact address from configuration.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

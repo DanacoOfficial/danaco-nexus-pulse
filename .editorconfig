@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           .editorconfig
-# Responsibility:   Configures .editorconfig.
+# Responsibility:   Sets charset, line ending and indentation per file type that editors apply to repository files, so formatting stays uniform.
 # Dependencies:     none
 # Author:           Danaco Official
 # Version:          0.1.0, 2026-12-05

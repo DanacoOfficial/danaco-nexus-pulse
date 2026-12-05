@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           .github/ISSUE_TEMPLATE/bug.yml
-# Responsibility:   Configures bug.yml.
+# Responsibility:   Issue form that collects a bug report (component, steps, expected and actual result) and labels it for triage.
 # Dependencies:     none
 # Author:           Danaco Official
 # Version:          0.1.0, 2026-12-05

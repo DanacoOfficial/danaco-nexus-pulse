@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/src/auth.ts
-// Responsibility:   Implements auth.
+// Responsibility:   Password hashing and verification, registration, login and session creation and lookup against the accounts database.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -42,7 +42,7 @@ export async function verifyPassword(password: string, saved: string): Promise<b
 export async function register(email: string, name: string, password: string): Promise<AuthUser> {
   const emailN = email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailN)) throw new Error("invalid_email");
-  if (password.length < 8) throw new Error("weak_password");
+  if (password.length < config.limits.passwordMinLength) throw new Error("weak_password");
   const passwordHash = await hash(password);
   try {
     const result = await ask<AuthUser & { password_hash: string }>(

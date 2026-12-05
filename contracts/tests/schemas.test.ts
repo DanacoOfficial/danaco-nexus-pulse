@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           contracts/tests/schemas.test.ts
-// Responsibility:   Implements schemas.test.
+// Responsibility:   Runtime and type checks of the contract: version format and major, voice fragment and played message shapes.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/terms/page.tsx
-// Responsibility:   Implements page.
+// Responsibility:   Renders the terms of service text through the shared legal page layout.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

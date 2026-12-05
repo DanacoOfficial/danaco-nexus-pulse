@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/tests/tts.test.ts
-// Responsibility:   Implements tts.test.
+// Responsibility:   Tests splitting of answer text into speech units.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

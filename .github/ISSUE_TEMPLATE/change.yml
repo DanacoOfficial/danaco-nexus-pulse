@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           .github/ISSUE_TEMPLATE/change.yml
-# Responsibility:   Configures change.yml.
+# Responsibility:   Issue form that collects a feature or change request (goal, scope, acceptance criteria) and labels it for planning.
 # Dependencies:     none
 # Author:           Danaco Official
 # Version:          0.1.0, 2026-12-05

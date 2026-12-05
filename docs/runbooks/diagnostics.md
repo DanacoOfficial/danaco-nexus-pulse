@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           docs/runbooks/diagnostics.md -->
-<!-- Responsibility:   Documents diagnostics.md. -->
+<!-- Responsibility:   Runbook for diagnosing units, database and secrets with the commands to run and what each result means. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

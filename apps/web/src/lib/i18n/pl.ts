@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/lib/i18n/pl.ts
-// Responsibility:   Implements pl.
+// Responsibility:   Polish message dictionary; defines the message keys used by all screens.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

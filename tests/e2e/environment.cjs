@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           tests/e2e/environment.cjs
-// Responsibility:   Implements environment.
+// Responsibility:   Single configuration module of the e2e tests: reads DANACO_NEXUS_PULSE_E2E_* values and validates them before the run.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -64,8 +64,21 @@ function readEnvironment(source = process.env) {
   if (!/^\d+$/.test(workersText) || workers < 1 || workers > 16)
     problems.push(PREFIX + "WORKERS: wartość [" + workersText + "] nie jest liczbą całkowitą z zakresu 1-16");
 
+  const integer = (name, fallback, min, max) => {
+    const text = read(name) ?? String(fallback);
+    const number = Number(text);
+    if (!/^\d+$/.test(text) || number < min || number > max) {
+      problems.push(PREFIX + name + ": wartość [" + text + "] nie jest liczbą całkowitą z zakresu " + min + "-" + max);
+      return fallback;
+    }
+    return number;
+  };
+  const timeout = integer("TIMEOUT_MS", 90000, 1000, 600000);
+  const expectTimeout = integer("EXPECT_TIMEOUT_MS", 20000, 500, 600000);
+  const retries = integer("RETRIES", 1, 0, 10);
+
   if (problems.length > 0) throw new ConfigurationError(problems);
-  return { baseURL, report: report ?? "", locale, workers };
+  return { baseURL, report: report ?? "", locale, workers, timeout, expectTimeout, retries };
 }
 
 module.exports = { ConfigurationError, PREFIX, readEnvironment };

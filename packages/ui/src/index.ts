@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/ui/src/index.ts
-// Responsibility:   Implements index.
+// Responsibility:   Entry point of the UI package exporting the design tokens.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

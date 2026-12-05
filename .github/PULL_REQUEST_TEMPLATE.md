@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           .github/PULL_REQUEST_TEMPLATE.md -->
-<!-- Responsibility:   Documents PULL_REQUEST_TEMPLATE.md. -->
+<!-- Responsibility:   Pull request description template: change summary, checks run and release notes the author fills in. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

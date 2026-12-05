@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           packages/voice/README.md -->
-<!-- Responsibility:   Documents README.md. -->
+<!-- Responsibility:   Describes the voice package: recording with silence detection, PCM streaming, playback queue and spectrum analysis. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

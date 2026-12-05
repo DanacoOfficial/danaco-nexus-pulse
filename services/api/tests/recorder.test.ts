@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/tests/recorder.test.ts
-// Responsibility:   Implements recorder.test.
+// Responsibility:   Tests the conversation recorder against a fake accounts service.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

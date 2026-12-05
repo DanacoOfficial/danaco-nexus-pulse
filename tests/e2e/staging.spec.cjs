@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           tests/e2e/staging.spec.cjs
-// Responsibility:   Implements staging.spec.
+// Responsibility:   Playwright end-to-end tests of the start page, text mode, account creation and API contract against a running stage.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/src/routes-conversations.ts
-// Responsibility:   Implements routes-conversations.
+// Responsibility:   HTTP routes for conversations and feedback of the signed-in account: list, create, read, append, rename, delete, search and export.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

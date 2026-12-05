@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           .github/ISSUE_TEMPLATE/config.yml
-# Responsibility:   Configures config.yml.
+# Responsibility:   Configures the issue chooser: disables blank issues and lists the contact links shown on the new issue page.
 # Dependencies:     none
 # Author:           Danaco Official
 # Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/viz/src/state.ts
-// Responsibility:   Implements state.
+// Responsibility:   Pure visualizer logic: state weights and frame-rate independent smoothing of levels and bands; no WebGL, unit tested.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

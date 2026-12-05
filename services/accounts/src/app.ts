@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/src/app.ts
-// Responsibility:   Implements app.
+// Responsibility:   Builds the accounts HTTP application (Fastify): cookies, security headers, health route and route registration; used by the server and tests.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -19,7 +19,7 @@ import { registerAdminRoutes } from "./routes-admin.js";
 import { registerConversationRoutes } from "./routes-conversations.js";
 
 export async function buildApp(options: { logger?: boolean } = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: options.logger ?? true, bodyLimit: 256 * 1024, trustProxy: true });
+  const app = Fastify({ logger: options.logger ?? true, bodyLimit: config.http.bodyLimitBytes, trustProxy: true });
   await app.register(cookie, { secret: config.session.secret() });
 
   // nagłówki bezpieczeństwa odpowiedzi API; dane konta nigdy nie trafiają do pamięci podręcznej

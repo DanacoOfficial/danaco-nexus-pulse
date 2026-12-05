@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/tests/lib.test.ts
-// Responsibility:   Implements lib.test.
+// Responsibility:   Tests pure web library functions: API client, formatting, i18n, Markdown parsing and shortcut matching.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

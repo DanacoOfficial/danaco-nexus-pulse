@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           docs/runbooks/release-and-rollback.md -->
-<!-- Responsibility:   Documents release-and-rollback.md. -->
+<!-- Responsibility:   Runbook for building, previewing, promoting and rolling back a release with the exact commands. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

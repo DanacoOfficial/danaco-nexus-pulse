@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           tests/integration/environment.test.ts
-// Responsibility:   Implements environment.test.
+// Responsibility:   Checks that .env.example describes every variable, that process.env is read only in configuration modules and the e2e environment module.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -26,6 +26,9 @@ const { ConfigurationError, readEnvironment } = require("../e2e/environment.cjs"
     report: string;
     locale: string;
     workers: number;
+    timeout: number;
+    expectTimeout: number;
+    retries: number;
   };
 };
 
@@ -92,6 +95,9 @@ describe("konfiguracja testów e2e", () => {
       report: "",
       locale: "pl-PL",
       workers: 2,
+      timeout: 90000,
+      expectTimeout: 20000,
+      retries: 1,
     });
     let error: (Error & { problems: string[] }) | undefined;
     try {
@@ -106,6 +112,13 @@ describe("konfiguracja testów e2e", () => {
     }
     expect(error).toBeInstanceOf(ConfigurationError);
     expect(error?.problems).toHaveLength(4);
+    expect(() =>
+      readEnvironment({
+        DANACO_NEXUS_PULSE_E2E_URL: "https://x.test",
+        DANACO_NEXUS_PULSE_E2E_TIMEOUT_MS: "1",
+        DANACO_NEXUS_PULSE_E2E_RETRIES: "-1",
+      }),
+    ).toThrow(/TIMEOUT_MS[^]*RETRIES/);
   });
 });
 

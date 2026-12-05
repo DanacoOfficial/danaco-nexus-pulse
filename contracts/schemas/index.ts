@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           contracts/schemas/index.ts
-// Responsibility:   Implements index.
+// Responsibility:   Single source of client-server types: WebSocket messages, ClientConfig, health response and the contract version.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -20,8 +20,9 @@
  * serwer wysyła `conversation.saved`, gdy rozmowa zalogowanego użytkownika została zapisana na koncie.
  * 2.0.0: usunięte `plec`, `sesja.plec`, `emocja`, `glos.timepoints` i tekst w `voice.fragment` (zakres: wyłącznie głos).
  * 3.0.0: nazwy komunikatów, pól, kodów błędów i tras są po angielsku; stare nazwy nie są obsługiwane.
+ * 3.1.0: `ClientConfig` niesie `limits.maxTextLength` i `stt.sampleRate` (klient nie dubluje wartości z konfiguracji serwera).
  */
-export const CONTRACT_VERSION = "3.0.0" as const;
+export const CONTRACT_VERSION = "3.1.0" as const;
 
 /** Tryby rozmowy. */
 export type ConversationMode = "voice" | "text";
@@ -123,6 +124,10 @@ export interface ErrorPayload {
 export interface ClientConfig {
   wsPath: string;
   features: { voice: boolean; text: boolean; search: boolean };
+  /** Limity po stronie serwera, które klient stosuje w polach formularzy. */
+  limits: { maxTextLength: number };
+  /** Rozpoznawanie mowy: częstotliwość próbkowania PCM, jakiej oczekuje serwer (Hz). */
+  stt: { sampleRate: number };
   tts: {
     streaming: boolean;
     sampleRate: number;

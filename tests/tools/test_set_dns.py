@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           tests/tools/test_set_dns.py
-# Responsibility:   Implements test_set_dns.
+# Responsibility:   Unit tests of the set-dns.py configuration: defaults, required variables, validation and argument override.
 # Dependencies:     none
 # Author:           Danaco Official
 # Version:          0.1.0, 2026-12-05
@@ -60,6 +60,15 @@ class ConfigurationTest(unittest.TestCase):
     def test_arguments_override_environment(self) -> None:
         configuration = set_dns.load_configuration(MINIMAL, {"zone": "other.test", "ttl": 600, "ipv6": "2001:db8::1"})
         self.assertEqual((configuration.zone, configuration.ttl, configuration.ipv6), ("other.test", 600, "2001:db8::1"))
+
+    def test_timeouts_default_and_validation(self) -> None:
+        configuration = set_dns.load_configuration(MINIMAL)
+        self.assertEqual((configuration.time_timeout, configuration.request_timeout), (20, 30))
+        configuration = set_dns.load_configuration({**MINIMAL, PREFIX + "REQUEST_TIMEOUT_S": "60"})
+        self.assertEqual(configuration.request_timeout, 60)
+        with self.assertRaises(set_dns.ConfigurationError) as caught:
+            set_dns.load_configuration({**MINIMAL, PREFIX + "TIME_TIMEOUT_S": "0", PREFIX + "REQUEST_TIMEOUT_S": "x"})
+        self.assertEqual(len(caught.exception.problems), 2)
 
     def test_old_variable_names_are_not_read(self) -> None:
         with self.assertRaises(set_dns.ConfigurationError):

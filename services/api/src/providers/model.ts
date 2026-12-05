@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/src/providers/model.ts
-// Responsibility:   Implements model.
+// Responsibility:   Client of the model gateway: builds the request, retries on overload and streams answer fragments; falls back to a short reply without a gateway.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -88,7 +88,10 @@ export async function* streamAnswer(messages: ModelMessage[], signal: AbortSigna
   for (let attempt = 1; attempt <= prob; attempt++) {
     answer = await fetch(url, { method: "POST", headers: headers, body: body, signal: signal });
     if ((answer.status !== 429 && answer.status !== 529) || attempt === prob) break;
-    const wait = Math.min(8000, Number(answer.headers.get("retry-after") ?? "0") * 1000 || 1000 * 2 ** (attempt - 1));
+    const wait = Math.min(
+      config.model.retryMaxWaitMs,
+      Number(answer.headers.get("retry-after") ?? "0") * 1000 || config.model.retryBaseMs * 2 ** (attempt - 1),
+    );
     await answer.body?.cancel();
     await new Promise<void>((ready, interrupt) => {
       const t = setTimeout(ready, wait);

@@ -3,13 +3,14 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/auth-form.tsx
-// Responsibility:   Implements auth-form.
+// Responsibility:   Login and registration form with password strength feedback; maps API errors to translated messages.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
+import { webConfig } from "@/lib/config";
 import type * as React from "react";
 import { useEffect, useState } from "react";
 import { ApiError, api, type PasswordReport } from "@/lib/api";
@@ -42,7 +43,7 @@ export function authErrorKey(error: unknown): MessageKey {
 
 export function PasswordStrength({ password, email }: { password: string; email: string }): React.JSX.Element | null {
   const { t } = useI18n();
-  const debounced = useDebounced(password, 350);
+  const debounced = useDebounced(password, webConfig.ui.passwordCheckDebounceMs);
   const [report, setReport] = useState<PasswordReport | null>(null);
 
   useEffect(() => {
@@ -130,7 +131,7 @@ export function AuthForm({ onDone }: { onDone?: () => void }): React.JSX.Element
               id="auth-name"
               autoComplete="given-name"
               value={name}
-              maxLength={60}
+              maxLength={webConfig.limits.maxNameLength}
               onChange={(event) => setName(event.target.value)}
             />
           </Field>

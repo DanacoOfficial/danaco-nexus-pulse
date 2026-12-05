@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/offline/page.tsx
-// Responsibility:   Implements page.
+// Responsibility:   Page served by the service worker when the network is unavailable.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

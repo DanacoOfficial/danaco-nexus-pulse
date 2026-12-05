@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/sw.ts
-// Responsibility:   Implements sw.
+// Responsibility:   Service worker (Serwist): precaches the application and takes control of clients immediately after an update.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

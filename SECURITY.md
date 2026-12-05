@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           SECURITY.md -->
-<!-- Responsibility:   Documents SECURITY.md. -->
+<!-- Responsibility:   Vulnerability reporting policy: where to report, what to include and how reports are handled. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

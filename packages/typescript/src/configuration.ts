@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/typescript/src/configuration.ts
-// Responsibility:   Implements configuration.
+// Responsibility:   Shared variables read through the environment reader: stage, version and service feature flags with defaults.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

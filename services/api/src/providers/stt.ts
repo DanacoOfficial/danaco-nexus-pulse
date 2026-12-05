@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/src/providers/stt.ts
-// Responsibility:   Implements stt.
+// Responsibility:   Sends recorded audio to Google speech recognition and returns the transcript with confidence.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

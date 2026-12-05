@@ -3,13 +3,14 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/account-panels.tsx
-// Responsibility:   Implements account-panels.
+// Responsibility:   Account panels (profile, security, sessions, usage, danger zone) that read and change account data through the API client.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
+import { webConfig } from "@/lib/config";
 import type * as React from "react";
 import { useState } from "react";
 import { api, ApiError, type ActivityEvent, type SessionInfo } from "@/lib/api";
@@ -78,7 +79,12 @@ export function ProfilePanel(): React.JSX.Element | null {
         }}
       >
         <Field label={t("account.name")} htmlFor="profile-name">
-          <TextInput id="profile-name" value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
+          <TextInput
+            id="profile-name"
+            value={name}
+            maxLength={webConfig.limits.maxNameLength}
+            onChange={(event) => setName(event.target.value)}
+          />
         </Field>
         <Button type="submit" variant="primary" loading={busy} disabled={!name.trim() || name.trim() === user.name}>
           {t("common.save")}
@@ -248,7 +254,7 @@ function eventLabel(t: (key: MessageKey) => string, event: ActivityEvent): strin
 export function UsagePanel(): React.JSX.Element {
   const { t, language } = useI18n();
   const usage = useAsync(() => api.usage(USAGE_DAYS), []);
-  const events = useAsync(() => api.activity({ limit: 12 }), []);
+  const events = useAsync(() => api.activity({ limit: webConfig.ui.activityPageSize }), []);
   const today = new Date().toISOString().slice(0, 10);
   const series = fillDays(
     (usage.data?.days ?? []).map((day) => ({ day: day.day, value: day.messages })),

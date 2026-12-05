@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/voice/src/index.ts
-// Responsibility:   Implements index.
+// Responsibility:   Browser audio client: records the microphone as PCM chunks with silence detection, plays queued speech and exposes levels and spectrum bands.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -20,6 +20,22 @@ export interface RecordingOptions {
   /** próg ciszy (RMS 0..1) i czas ciszy kończący wypowiedź w ms */
   silenceThreshold?: number;
   silenceMs?: number;
+}
+
+/** Parametry nagrywania, które aplikacja przekazuje z konfiguracji. */
+export interface CaptureOptions {
+  /** częstotliwość próbkowania wysyłanego PCM (Hz); wartość wymagana przez serwer rozpoznawania mowy */
+  sampleRate: number;
+  /** rozmiar bufora ScriptProcessorNode w próbkach (potęga dwójki od 256 do 16384); domyślnie 4096 */
+  bufferSize?: number;
+  /** długość fragmentu wysyłanego do serwera w ms; domyślnie 250 */
+  chunkMs?: number;
+}
+
+/** Parametry klienta audio przekazywane z konfiguracji aplikacji. */
+export interface VoiceClientOptions {
+  /** jak długo czekać na wznowienie uśpionego AudioContext przed odtwarzaniem (ms); domyślnie 300 */
+  resumeTimeoutMs?: number;
 }
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
@@ -65,6 +81,8 @@ export interface FragmentStart {
 }
 
 export class VoiceClient {
+  constructor(private readonly options: VoiceClientOptions = {}) {}
+
   private ctx: AudioContext | null = null;
   private stream: MediaStream | null = null;
   private inputAnalyser: AnalyserNode | null = null;
@@ -159,7 +177,7 @@ export class VoiceClient {
    * format rozpoznawany przez Google STT i dostępny w każdej przeglądarce (także Safari/iOS, bez MediaRecorder/webm).
    * Kawałki ok. 250 ms trafiają do `naFragment` jako base64.
    */
-  async record(options: RecordingOptions & { sampleRate?: number }): Promise<void> {
+  async record(options: RecordingOptions & CaptureOptions): Promise<void> {
     const ctx = this.ensureContext();
     if (ctx.state === "suspended") await ctx.resume();
     this.stream = await navigator.mediaDevices.getUserMedia({
@@ -170,9 +188,9 @@ export class VoiceClient {
     this.inputAnalyser.fftSize = 1024;
     source.connect(this.inputAnalyser);
 
-    const targetRate = options.sampleRate ?? 16000;
+    const targetRate = options.sampleRate;
     const sampleStep = ctx.sampleRate / targetRate;
-    const onChunk = Math.round(targetRate / 4);
+    const onChunk = Math.round((targetRate * (options.chunkMs ?? 250)) / 1000);
     let collected: number[] = [];
     let position = 0;
     const send = (): void => {
@@ -184,7 +202,7 @@ export class VoiceClient {
       options.onFragment(arrayBufferToBase64(pcm.buffer));
     };
     // ScriptProcessorNode działa wszędzie (AudioWorklet wymaga osobnego modułu i HTTPS z nagłówkami); mono, 4096 próbek
-    const processor = ctx.createScriptProcessor(4096, 1, 1);
+    const processor = ctx.createScriptProcessor(options.bufferSize ?? 4096, 1, 1);
     processor.onaudioprocess = (e) => {
       const input = e.inputBuffer.getChannelData(0);
       // decymacja ze średnią z okna (prosty filtr przeciw aliasingowi)
@@ -277,7 +295,10 @@ export class VoiceClient {
     try {
       if (ctx.state !== "running") {
         // bez gestu użytkownika przeglądarka nie wznowi dźwięku — nie czekamy dłużej niż chwilę
-        await Promise.race([ctx.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 300))]);
+        await Promise.race([
+          ctx.resume().catch(() => undefined),
+          new Promise((r) => setTimeout(r, this.options.resumeTimeoutMs ?? 300)),
+        ]);
         // stan zmienia się asynchronicznie (resume) — TypeScript zawęził go przed await
         if ((ctx.state as AudioContextState) !== "running") return false;
       }

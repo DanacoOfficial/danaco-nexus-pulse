@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/voice-orb.tsx
-// Responsibility:   Implements voice-orb.
+// Responsibility:   Voice visualizer canvas (WebGL with CSS fallback) driven by input level, output level and spectrum bands.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

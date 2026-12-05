@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/lib/i18n/core.ts
-// Responsibility:   Implements core.
+// Responsibility:   Translation core: language detection, message lookup with parameters, plural forms and locale mapping.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

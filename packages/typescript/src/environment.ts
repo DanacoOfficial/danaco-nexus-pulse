@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/typescript/src/environment.ts
-// Responsibility:   Implements environment.
+// Responsibility:   Environment reader: typed variables with defaults or required status, validation, secret files and one startup error listing every problem.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -97,6 +97,11 @@ export class EnvironmentReader {
 
   private fail(name: string, message: string): void {
     this.problems.push(`${name}: ${message}`);
+  }
+
+  /** Zgłasza błąd zależności między zmiennymi (na przykład domyślny rozmiar strony większy od największego). */
+  invalid(shortName: string, message: string): void {
+    this.fail(ENVIRONMENT_PREFIX + shortName, message);
   }
 
   private missing(name: string, kind: string): void {

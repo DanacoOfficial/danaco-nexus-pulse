@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/src/routes-account.ts
-// Responsibility:   Implements routes-account.
+// Responsibility:   HTTP routes for registration, login, logout, profile, settings, password, sessions, audit events and usage.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -218,9 +218,12 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
 
   app.get("/api/auth/usage", async (req, reply) => {
     if (!(await requireUser(req, reply))) return reply;
-    const days = Number((req.query as { days?: string }).days ?? 30);
+    const days = Number((req.query as { days?: string }).days ?? config.limits.usageDefaultDays);
     return reply.send({
-      days: await store.usageForDays(req.auth!.accountId, Number.isFinite(days) ? days : 30),
+      days: await store.usageForDays(
+        req.auth!.accountId,
+        Number.isFinite(days) ? days : config.limits.usageDefaultDays,
+      ),
       overview: await store.accountOverview(req.auth!.accountId),
     });
   });

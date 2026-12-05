@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           .gitattributes
-# Responsibility:   Configures .gitattributes.
+# Responsibility:   Declares line-ending normalization (LF) and marks generated files, which Git applies on check-in, check-out and diff.
 # Dependencies:     none
 # Author:           Danaco Official
 # Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/legal-page.tsx
-// Responsibility:   Implements legal-page.
+// Responsibility:   Layout for legal documents: title, update date and sections rendered inside the app shell.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

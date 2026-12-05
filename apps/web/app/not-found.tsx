@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/not-found.tsx
-// Responsibility:   Implements not-found.
+// Responsibility:   Screen shown for unknown routes with a link back to the conversation.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           CHANGELOG.md -->
-<!-- Responsibility:   Documents CHANGELOG.md. -->
+<!-- Responsibility:   User-visible change history in Keep a Changelog format, grouped by Added, Changed and Removed under the unreleased section. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->
@@ -30,6 +30,9 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
 
 ### Zmienione
 
+- Limity czasu i ponowień, rozmiary pul, buforów, stron i pól oraz wartości progowe są zmiennymi `DANACO_NEXUS_PULSE_*` z dotychczasowymi wartościami
+  domyślnymi (usługi `api` i `accounts`, aplikacja web, biblioteka audio, narzędzia i testy e2e); wspólne z klientem wartości (limit tekstu, częstotliwość
+  próbkowania) aplikacja web pobiera z `GET /api/config` (kontrakt 3.1.0). Pole Responsibility nagłówków opisuje zadanie pliku, dane i wynik.
 - Kontrola standardu projektu w wersji 1.1.0 (`tools/standard`, `tests/standard`, `add-headers.py`, reguła `headers.required`): każdy plik źródłowy,
   skrypt, konfiguracja z komentarzami i dokument ma nagłówek i stopkę producenta. Kroki haków `pre-commit` i `pre-push` działają z
   `NODE_DISABLE_COMPILE_CACHE=1`, więc nie zostawiają `node-compile-cache` w katalogu tymczasowym.

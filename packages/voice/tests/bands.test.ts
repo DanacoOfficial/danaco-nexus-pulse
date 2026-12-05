@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/voice/tests/bands.test.ts
-// Responsibility:   Implements bands.test.
+// Responsibility:   Tests the conversion of an FFT spectrum into logarithmic bands.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

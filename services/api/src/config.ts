@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/src/config.ts
-// Responsibility:   Implements config.
+// Responsibility:   Single configuration module of the API service: reads DANACO_NEXUS_PULSE_* values, validates them at startup and exposes typed settings.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -37,10 +37,16 @@ export function describeConfiguration(env: EnvironmentReader) {
       wsPath: env.text("WS_PATH", { default: "/ws", pattern: /^\/\S*$/ }),
       // źródła dopuszczone do żądań między hostami (dev, aplikacja na innym porcie); produkcja za Caddy: puste
       corsOrigins: env.list("CORS_ORIGINS", { default: [] }),
+      /** Największy rozmiar komunikatu WebSocket (bajty); domyślnie wartość biblioteki ws (100 MiB). */
+      wsMaxPayloadBytes: env.integer("WS_MAX_PAYLOAD_BYTES", { default: 104857600, min: 1024 }),
     },
     accounts: {
       /** Adres wewnętrzny usługi kont (zapis rozmów zalogowanych użytkowników). */
       url: env.url("ACCOUNTS_URL", { required: true }),
+      /** Limit czasu żądania do usługi kont (ms). */
+      timeoutMs: env.integer("ACCOUNTS_TIMEOUT_MS", { default: 4000, min: 100 }),
+      /** Ile ostatnich wiadomości wznawianej rozmowy wraca do historii modelu. */
+      resumeMessages: env.integer("RESUME_MESSAGES", { default: 20, min: 1 }),
     },
     features: readServiceFeatures(env),
     model: {
@@ -50,6 +56,8 @@ export function describeConfiguration(env: EnvironmentReader) {
       protocol: env.text("MODEL_PROTOCOL", { default: "anthropic-messages", allowed: MODEL_PROTOCOLS }),
       apiVersion: env.text("MODEL_API_VERSION", { default: "2023-06-01" }),
       retries: env.integer("MODEL_RETRIES", { default: 3, min: 0, max: 10 }),
+      retryBaseMs: env.integer("MODEL_RETRY_BASE_MS", { default: 1000, min: 10 }),
+      retryMaxWaitMs: env.integer("MODEL_RETRY_MAX_WAIT_MS", { default: 8000, min: 10 }),
       systemPrefix: env.text("MODEL_SYSTEM_PREFIX", { default: "" }),
       name: env.text("MODEL_NAME", { default: "" }),
       maxTokens: env.integer("MODEL_MAX_TOKENS", { default: 2048, min: 1 }),
@@ -86,6 +94,12 @@ export function describeConfiguration(env: EnvironmentReader) {
       maxTextLength: env.integer("MAX_TEXT_LENGTH", { default: 4000, min: 1 }),
       // zapas czasu na sygnał klienta „voice.played” ponad szacowaną długość mowy (stan „mowa” → „bezczynny”)
       playbackSlackMs: env.integer("PLAYBACK_GRACE_MS", { default: 5000, min: 0 }),
+      /** Najdłuższe oczekiwanie na zgłoszenie końca odtwarzania przez klienta (ms). */
+      playbackMaxWaitMs: env.integer("PLAYBACK_MAX_WAIT_MS", { default: 120000, min: 1000 }),
+      /** Szacowany czas mowy na jeden znak (ms); z tego liczony jest limit oczekiwania na koniec odtwarzania. */
+      playbackMsPerChar: env.integer("PLAYBACK_MS_PER_CHAR", { default: 90, min: 1 }),
+      /** Najdłuższa własna instrukcja użytkownika (znaki); ta sama zmienna jest czytana przez usługę kont i aplikację web. */
+      maxInstructionLength: env.integer("MAX_INSTRUCTION_LENGTH", { default: 600, min: 1 }),
     },
   } as const;
 }

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           tests/integration/accounts-api.test.ts
-// Responsibility:   Implements accounts-api.test.
+// Responsibility:   In-memory tests of accounts routes that need no database: health, password check and request validation.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

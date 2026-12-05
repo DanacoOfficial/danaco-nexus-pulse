@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/brand-mark.tsx
-// Responsibility:   Implements brand-mark.
+// Responsibility:   Draws the Nexus Pulse mark as SVG from fixed geometry, optionally animating its strokes.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

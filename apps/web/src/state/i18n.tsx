@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/state/i18n.tsx
-// Responsibility:   Implements i18n.
+// Responsibility:   Language state and translation function provider; remembers the language in local storage.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

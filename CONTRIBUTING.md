@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           CONTRIBUTING.md -->
-<!-- Responsibility:   Documents CONTRIBUTING.md. -->
+<!-- Responsibility:   Branch, commit, hook, review and release rules for contributors; read before opening a pull request. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

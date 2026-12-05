@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/ui/src/tokens.ts
-// Responsibility:   Implements tokens.
+// Responsibility:   Design tokens (colors, typography, state colors) as the single source of identity values.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/tests/session.test.ts
-// Responsibility:   Implements session.test.
+// Responsibility:   Tests session message handling with fake providers.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

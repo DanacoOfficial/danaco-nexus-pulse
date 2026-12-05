@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/lib/markdown.ts
-// Responsibility:   Implements markdown.
+// Responsibility:   Parses Markdown text into block and inline nodes and checks link safety; input is assistant text, output is a node tree.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

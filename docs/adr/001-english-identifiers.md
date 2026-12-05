@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           docs/adr/001-english-identifiers.md -->
-<!-- Responsibility:   Documents 001-english-identifiers.md. -->
+<!-- Responsibility:   Decision record: names and identifiers are English, with the reasons and consequences for the contract. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

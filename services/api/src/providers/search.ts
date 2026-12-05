@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/src/providers/search.ts
-// Responsibility:   Implements search.
+// Responsibility:   Calls Google Programmable Search for a query and returns a short list of web sources.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

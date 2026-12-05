@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/onboarding.tsx
-// Responsibility:   Implements onboarding.
+// Responsibility:   First-run walkthrough dialog; stores completion in user settings.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/app-shell.tsx
-// Responsibility:   Implements app-shell.
+// Responsibility:   Page frame with navigation, user menu, keyboard shortcut dialog and brand header for all pages except the conversation.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

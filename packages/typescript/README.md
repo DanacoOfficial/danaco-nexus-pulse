@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           packages/typescript/README.md -->
-<!-- Responsibility:   Documents README.md. -->
+<!-- Responsibility:   Describes the core package: environment reader, validation, shared variables and file layout. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

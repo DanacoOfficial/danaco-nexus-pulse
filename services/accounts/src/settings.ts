@@ -3,11 +3,13 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/src/settings.ts
-// Responsibility:   Implements settings.
+// Responsibility:   User settings schema, defaults and sanitizing of client input into a complete valid settings object.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
+
+import { config } from "./config.js";
 
 // services/accounts — ustawienia konta: schemat, wartości domyślne i oczyszczanie danych od klienta (czysta logika, testowana jednostkowo).
 
@@ -33,7 +35,7 @@ export interface UserSettings {
   keyboardShortcuts: boolean;
   /** Dłuższy czas ciszy przed zakończeniem wypowiedzi użytkownika (ms). */
   silenceMs: number;
-  /** Własna instrukcja dla asystenta (do 600 znaków). */
+  /** Własna instrukcja dla asystenta (do MAX_INSTRUCTION_LENGTH znaków). */
   customInstruction: string;
   /** Zakończenie onboardingu (nie pokazuj ponownie). */
   onboardingDone: boolean;
@@ -54,7 +56,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   showSources: true,
   showTranscript: true,
   keyboardShortcuts: true,
-  silenceMs: 900,
+  silenceMs: config.silence.defaultMs,
   customInstruction: "",
   onboardingDone: false,
 };
@@ -78,9 +80,9 @@ const BOOLEAN_KEYS = [
   "onboardingDone",
 ] as const satisfies readonly (keyof UserSettings)[];
 
-export const MAX_INSTRUCTION_LENGTH = 600;
-export const MIN_SILENCE_MS = 400;
-export const MAX_SILENCE_MS = 3000;
+export const MAX_INSTRUCTION_LENGTH = config.limits.maxInstructionLength;
+export const MIN_SILENCE_MS = config.silence.minMs;
+export const MAX_SILENCE_MS = config.silence.maxMs;
 
 function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
   return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/state/providers.tsx
-// Responsibility:   Implements providers.
+// Responsibility:   Composes the application providers and applies theme and accessibility settings to the document.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

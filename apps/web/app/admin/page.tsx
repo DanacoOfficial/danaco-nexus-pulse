@@ -3,13 +3,14 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/admin/page.tsx
-// Responsibility:   Implements page.
+// Responsibility:   Renders the administrator page: overview statistics, account list with search and blocking, and recent feedback from the accounts API.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
+import { webConfig } from "@/lib/config";
 import type * as React from "react";
 import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -33,7 +34,7 @@ import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
 import { useToast } from "@/state/toast";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = webConfig.ui.listPageSize;
 
 function Overview(): React.JSX.Element {
   const { t, language } = useI18n();
@@ -72,7 +73,7 @@ function Accounts(): React.JSX.Element {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [target, setTarget] = useState<AdminAccountRow | null>(null);
-  const debounced = useDebounced(query.trim(), 300);
+  const debounced = useDebounced(query.trim());
   const accounts = useAsync(
     () => api.adminAccounts({ q: debounced, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
     [debounced, page],
@@ -163,7 +164,7 @@ function Accounts(): React.JSX.Element {
 
 function FeedbackList(): React.JSX.Element {
   const { t, language } = useI18n();
-  const feedback = useAsync(() => api.adminFeedback({ limit: 20 }), []);
+  const feedback = useAsync(() => api.adminFeedback({ limit: PAGE_SIZE }), []);
   const items = feedback.data?.items ?? [];
   return (
     <Card>

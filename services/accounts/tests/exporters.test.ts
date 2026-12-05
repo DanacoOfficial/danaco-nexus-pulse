@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/tests/exporters.test.ts
-// Responsibility:   Implements exporters.test.
+// Responsibility:   Tests conversation export to Markdown, text and JSON.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/typescript/src/server.ts
-// Responsibility:   Implements server.
+// Responsibility:   Node-only helpers: secret file access for the reader and service configuration loading.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

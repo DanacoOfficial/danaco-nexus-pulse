@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/lib/api.ts
-// Responsibility:   Implements api.
+// Responsibility:   Typed HTTP client for the accounts API: requests, error mapping, default settings and all endpoint helpers; returns parsed data or ApiError.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -68,7 +68,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   showSources: true,
   showTranscript: true,
   keyboardShortcuts: true,
-  silenceMs: 900,
+  silenceMs: webConfig.silence.defaultMs,
   customInstruction: "",
   onboardingDone: false,
 };
@@ -266,7 +266,7 @@ export const api = {
   revokeOtherSessions: () => request<{ revoked: number }>("POST", "/api/auth/sessions/revoke-others"),
   activity: (query?: Query) =>
     request<{ events: ActivityEvent[] }>("GET", "/api/auth/activity", query ? { query } : {}),
-  usage: (days = 30) =>
+  usage: (days = webConfig.limits.usageDays) =>
     request<{ days: UsageDay[]; overview: AccountOverview }>("GET", "/api/auth/usage", { query: { days } }),
   sendFeedback: (input: { rating: -1 | 0 | 1; comment?: string; conversationId?: string; messageId?: string }) =>
     request<{ id: string }>("POST", "/api/auth/feedback", { body: input }),
@@ -281,7 +281,7 @@ export const api = {
   deleteConversation: (id: string) => request<{ ok: true }>("DELETE", `/api/auth/conversations/${id}`),
   deleteAllConversations: () =>
     request<{ removed: number }>("DELETE", "/api/auth/conversations", { query: { confirm: "yes" } }),
-  searchMessages: (q: string, limit = 20) =>
+  searchMessages: (q: string, limit = webConfig.ui.listPageSize) =>
     request<{ hits: MessageHit[] }>("GET", "/api/auth/search", { query: { q, limit } }),
   exportUrl: (id: string, format: "json" | "markdown" | "text") =>
     `${API_BASE}/api/auth/conversations/${id}/export?format=${format}`,

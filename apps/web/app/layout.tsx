@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/layout.tsx
-// Responsibility:   Implements layout.
+// Responsibility:   Root layout: loads fonts, global styles and wraps pages in the i18n, auth, toast and settings providers.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

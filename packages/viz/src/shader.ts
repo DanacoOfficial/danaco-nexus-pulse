@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           packages/viz/src/shader.ts
-// Responsibility:   Implements shader.
+// Responsibility:   GLSL vertex and fragment shader sources of the visualizer: recording dot with sound-wave rings driven by spectrum bands.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

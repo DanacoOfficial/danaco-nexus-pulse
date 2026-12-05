@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           apps/web/README.md -->
-<!-- Responsibility:   Documents README.md. -->
+<!-- Responsibility:   Describes the web application component: purpose, directory map, run commands and cleanup rules. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

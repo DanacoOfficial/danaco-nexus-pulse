@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/page.tsx
-// Responsibility:   Implements page.
+// Responsibility:   Conversation screen: connects to the API, records or accepts text, shows the visualizer, answers, sources and controls.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -369,7 +369,7 @@ export default function HomePage(): React.JSX.Element {
                   onKeyDown={(event) => event.key === "Enter" && send()}
                   placeholder={t("home.textPlaceholder")}
                   aria-label={t("home.textLabel")}
-                  maxLength={4000}
+                  maxLength={c.limits.maxTextLength ?? undefined}
                 />
                 <button onClick={send}>{t("home.send")}</button>
               </div>

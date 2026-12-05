@@ -4,7 +4,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           tools/dns/set-dns.py
-# Responsibility:   Implements set-dns.
+# Responsibility:   Reconciles A and AAAA records of one name in an OVH zone with the configured addresses; prints the plan or applies it and refreshes the zone.
 # Dependencies:     none
 # Author:           Danaco Official
 # Version:          0.1.0, 2026-12-05
@@ -18,6 +18,8 @@ Konfiguracja wyłącznie ze zmiennych DANACO_NEXUS_PULSE_DNS_* (opis w .env.exam
   DANACO_NEXUS_PULSE_DNS_IPV4              adres IPv4 serwera (wymagany)
   DANACO_NEXUS_PULSE_DNS_IPV6              adres IPv6; pusty = brak rekordu AAAA
   DANACO_NEXUS_PULSE_DNS_TTL               TTL w sekundach (60-86400), domyślnie 300
+  DANACO_NEXUS_PULSE_DNS_TIME_TIMEOUT_S    limit czasu pobrania czasu serwera OVH (1-300 s), domyślnie 20
+  DANACO_NEXUS_PULSE_DNS_REQUEST_TIMEOUT_S limit czasu żądania do API OVH (1-300 s), domyślnie 30
 Wyrównuje rekordy wyłącznie w obrębie podanej nazwy i typu (nie dotyka innych rekordów strefy).
 
 Użycie: set-dns.py [--check] [--zone STREFA] [--name NAZWA] [--ipv4 ADRES] [--ipv6 ADRES] [--ttl N]
@@ -58,6 +60,8 @@ class Configuration:
     ipv4: str
     ipv6: str
     ttl: int
+    time_timeout: int
+    request_timeout: int
 
 
 def load_configuration(environment: Mapping[str, str] | None = None, overrides: Mapping[str, str | int | None] | None = None) -> Configuration:
@@ -107,9 +111,17 @@ def load_configuration(environment: Mapping[str, str] | None = None, overrides: 
         problems.append(f"{PREFIX}TTL: wartość [{ttl_text}] nie jest liczbą całkowitą z zakresu 60-86400")
     else:
         ttl = int(ttl_text)
+    timeouts = []
+    for variable, default in (("TIME_TIMEOUT_S", "20"), ("REQUEST_TIMEOUT_S", "30")):
+        text = value(variable, default) or default
+        if not re.fullmatch(r"\d+", text) or not 1 <= int(text) <= 300:
+            problems.append(f"{PREFIX}{variable}: wartość [{text}] nie jest liczbą całkowitą z zakresu 1-300")
+            timeouts.append(0)
+        else:
+            timeouts.append(int(text))
     if problems:
         raise ConfigurationError(problems)
-    return Configuration(credentials_file, zone, name, ipv4, ipv6, ttl)
+    return Configuration(credentials_file, zone, name, ipv4, ipv6, ttl, timeouts[0], timeouts[1])
 
 
 def read_credentials(credentials_file: str) -> dict[str, str]:
@@ -124,7 +136,9 @@ def read_credentials(credentials_file: str) -> dict[str, str]:
 
 
 class Ovh:
-    def __init__(self, credentials_file: str) -> None:
+    def __init__(self, credentials_file: str, time_timeout: int, request_timeout: int) -> None:
+        self.time_timeout = time_timeout
+        self.request_timeout = request_timeout
         data = read_credentials(credentials_file)
         self.url = ENDPOINTS.get(data["OVH_ENDPOINT"], data["OVH_ENDPOINT"])
         self.app_key, self.app_secret, self.consumer_key = data["OVH_AK"], data["OVH_AS"], data["OVH_CK"]
@@ -132,7 +146,7 @@ class Ovh:
     def __call__(self, method: str, path: str, body: object | None = None):
         address = self.url + path
         payload = json.dumps(body) if body is not None else ""
-        with urllib.request.urlopen(self.url + "/auth/time", timeout=20) as response:
+        with urllib.request.urlopen(self.url + "/auth/time", timeout=self.time_timeout) as response:
             timestamp = response.read().decode().strip()
         signed = f"{self.app_secret}+{self.consumer_key}+{method}+{address}+{payload}+{timestamp}"
         headers = {
@@ -143,7 +157,7 @@ class Ovh:
             "Content-Type": "application/json",
         }
         request = urllib.request.Request(address, payload.encode() or None, headers, method=method)
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with urllib.request.urlopen(request, timeout=self.request_timeout) as response:
             raw = response.read()
         return json.loads(raw) if raw else None
 
@@ -184,7 +198,7 @@ def main() -> int:
     except ConfigurationError as error:
         print(error, file=sys.stderr)
         return 2
-    ovh = Ovh(configuration.credentials_file)
+    ovh = Ovh(configuration.credentials_file, configuration.time_timeout, configuration.request_timeout)
     ttl = configuration.ttl
     changed = reconcile(ovh, configuration.zone, configuration.name, "A", configuration.ipv4, ttl, args.check)
     changed |= reconcile(ovh, configuration.zone, configuration.name, "AAAA", configuration.ipv6 or None, ttl, args.check)

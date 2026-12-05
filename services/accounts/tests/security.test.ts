@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/tests/security.test.ts
-// Responsibility:   Implements security.test.
+// Responsibility:   Tests password rules, masking and the sliding-window limiter.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

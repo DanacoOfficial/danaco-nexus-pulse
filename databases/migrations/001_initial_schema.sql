@@ -3,7 +3,7 @@
 -- https://github.com/DanacoOfficial | support@danaco-group.pl
 --
 -- Module:           databases/migrations/001_initial_schema.sql
--- Responsibility:   Implements 001_initial_schema.
+-- Responsibility:   Base PostgreSQL schema: accounts, sessions, conversations, messages, settings, feedback, audit log, usage and login attempts.
 -- Dependencies:     none
 -- Author:           Danaco Official
 -- Version:          0.1.0, 2026-12-05

@@ -3,13 +3,14 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/state/auth.tsx
-// Responsibility:   Implements auth.
+// Responsibility:   Auth and settings state: loads the profile and settings from the accounts API, caches them locally and saves changes with a delay.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
+import { webConfig } from "@/lib/config";
 import type * as React from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, DEFAULT_SETTINGS, api, type Profile, type UserSettings } from "@/lib/api";
@@ -126,7 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
       if (status !== "authenticated") return;
       pending.current = { ...pending.current, ...patch };
       if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => void flush(), 500);
+      timer.current = setTimeout(() => void flush(), webConfig.ui.settingsSaveDelayMs);
     },
     [flush, setLanguage, status],
   );

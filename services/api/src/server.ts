@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/src/server.ts
-// Responsibility:   Implements server.
+// Responsibility:   Process entry point: HTTP routes (health, contract, client config) and the WebSocket server that creates one session per connection.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -46,6 +46,8 @@ app.get("/api/config", async (): Promise<ClientConfig> => ({
     text: config.features.text,
     search: config.features.search,
   },
+  limits: { maxTextLength: config.limits.maxTextLength },
+  stt: { sampleRate: config.google.stt.sampleRate },
   tts: {
     streaming: config.google.tts.streaming,
     sampleRate: config.google.tts.sampleRate,
@@ -56,7 +58,11 @@ app.get("/api/config", async (): Promise<ClientConfig> => ({
 async function start(): Promise<void> {
   await app.listen({ host: config.http.host, port: config.http.port });
 
-  const wss = new WebSocketServer({ server: app.server, path: config.http.wsPath });
+  const wss = new WebSocketServer({
+    server: app.server,
+    path: config.http.wsPath,
+    maxPayload: config.http.wsMaxPayloadBytes,
+  });
   wss.on("connection", (socket: WebSocket, request) => {
     const session = new NexusSession(socket, request.headers.cookie);
     socket.on("error-log", (e: unknown) => app.log.error({ err: e }, "błąd sesji"));

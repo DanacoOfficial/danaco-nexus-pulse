@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/tests/validation.test.ts
-// Responsibility:   Implements validation.test.
+// Responsibility:   Tests input cleaning, paging and source filtering.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

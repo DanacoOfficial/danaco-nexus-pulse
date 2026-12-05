@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/lib/i18n/en.ts
-// Responsibility:   Implements en.
+// Responsibility:   English message dictionary keyed by the message keys defined in pl.ts.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

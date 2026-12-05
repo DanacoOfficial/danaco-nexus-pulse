@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           docs/architecture/overview.md -->
-<!-- Responsibility:   Documents overview.md. -->
+<!-- Responsibility:   Architecture overview: components, data flow between web, API, accounts and database, and external services. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
 <!-- Version:          0.1.0, 2026-12-05 -->

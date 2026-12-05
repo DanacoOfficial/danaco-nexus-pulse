@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/account-tabs.tsx
-// Responsibility:   Implements account-tabs.
+// Responsibility:   Tab switcher that shows one account panel at a time and reports account deletion to the page.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

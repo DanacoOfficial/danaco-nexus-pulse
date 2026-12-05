@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/accounts/src/db.ts
-// Responsibility:   Implements db.
+// Responsibility:   Creates the PostgreSQL connection pool from configuration and exposes the query helper used by all data access modules.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -19,8 +19,8 @@ export const pool = new pg.Pool({
   database: config.db.name,
   user: config.db.user,
   password: config.db.password() || undefined,
-  max: 10,
-  idleTimeoutMillis: 30_000,
+  max: config.db.poolMax,
+  idleTimeoutMillis: config.db.idleTimeoutMs,
 });
 
 export async function ask<T extends pg.QueryResultRow = pg.QueryResultRow>(

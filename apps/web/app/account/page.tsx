@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/app/account/page.tsx
-// Responsibility:   Implements page.
+// Responsibility:   Renders the account page: login and registration form for guests, profile, security, sessions and usage tabs for signed-in users.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           services/api/tests/config.test.ts
-// Responsibility:   Implements config.test.
+// Responsibility:   Tests the API configuration: defaults, valid values, required variables and validation errors.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
@@ -99,6 +99,42 @@ describe("konfiguracja usługi api", () => {
     );
     const config = loadConfiguration({ ...MINIMAL, DANACO_NEXUS_PULSE_MODEL_SYSTEM_PROMPT_FILE: SECRET_FILE });
     expect(config.model.systemPrompt()).toBe("wartosc-testowa-sesji");
+  });
+
+  it("limity czasu, ponowień i rozmiarów mają dotychczasowe wartości domyślne", () => {
+    const config = loadConfiguration(MINIMAL);
+    expect(config.http.wsMaxPayloadBytes).toBe(104857600);
+    expect(config.accounts).toMatchObject({ timeoutMs: 4000, resumeMessages: 20 });
+    expect(config.model).toMatchObject({ retryBaseMs: 1000, retryMaxWaitMs: 8000 });
+    expect(config.limits).toMatchObject({
+      playbackSlackMs: 5000,
+      playbackMaxWaitMs: 120000,
+      playbackMsPerChar: 90,
+      maxInstructionLength: 600,
+      maxTextLength: 4000,
+    });
+  });
+
+  it("nowe zmienne przyjmują poprawne wartości, a złe zatrzymują start", () => {
+    const config = loadConfiguration({
+      ...MINIMAL,
+      DANACO_NEXUS_PULSE_ACCOUNTS_TIMEOUT_MS: "2500",
+      DANACO_NEXUS_PULSE_PLAYBACK_MS_PER_CHAR: "70",
+    });
+    expect(config.accounts.timeoutMs).toBe(2500);
+    expect(config.limits.playbackMsPerChar).toBe(70);
+    const names = problemsOf({
+      ...MINIMAL,
+      DANACO_NEXUS_PULSE_ACCOUNTS_TIMEOUT_MS: "10",
+      DANACO_NEXUS_PULSE_RESUME_MESSAGES: "0",
+      DANACO_NEXUS_PULSE_MODEL_RETRY_BASE_MS: "x",
+      DANACO_NEXUS_PULSE_MODEL_RETRY_MAX_WAIT_MS: "1",
+      DANACO_NEXUS_PULSE_PLAYBACK_MAX_WAIT_MS: "5",
+      DANACO_NEXUS_PULSE_PLAYBACK_MS_PER_CHAR: "0",
+      DANACO_NEXUS_PULSE_WS_MAX_PAYLOAD_BYTES: "1",
+      DANACO_NEXUS_PULSE_MAX_INSTRUCTION_LENGTH: "0",
+    }).map((problem) => problem.split(":")[0]);
+    expect(names).toHaveLength(8);
   });
 
   it("stare nazwy zmiennych NEXUS_PULSE_* nie są czytane", () => {

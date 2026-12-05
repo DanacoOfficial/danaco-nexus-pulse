@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           tests/e2e/app.spec.cjs
-// Responsibility:   Implements app.spec.
+// Responsibility:   Playwright end-to-end tests of information pages, settings, account, history, export and accessibility against a running stage.
 // Dependencies:     none
 // Author:           Danaco Official
 // Version:          0.1.0, 2026-12-05
