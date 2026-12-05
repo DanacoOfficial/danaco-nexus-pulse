@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/web/src/lib/config.ts
+// Responsibility:   Implements config.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // apps/web — jedyny moduł konfiguracji aplikacji: zmienne DANACO_NEXUS_PULSE_* (typ, wartość domyślna, walidacja).
 // Wartości są wstawiane przy budowie (`env` w next.config.ts), więc błędna wartość zatrzymuje budowę, a w przeglądarce
 // czytana jest już zwalidowana. Odwołania `process.env.NAZWA` muszą być dosłowne, bo tylko takie Next podmienia.
@@ -53,3 +64,7 @@ export function loadConfiguration(source: EnvironmentSource = processSource()): 
 }
 
 export const webConfig = loadConfiguration();
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

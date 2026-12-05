@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/tools/test_set_dns.py
+# Responsibility:   Implements test_set_dns.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          0.1.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 """Testy konfiguracji tools/dns/set-dns.py: wymagane zmienne, wartości domyślne, walidacja, pierwszeństwo argumentów."""
 
 import importlib.util
@@ -57,3 +68,7 @@ class ConfigurationTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

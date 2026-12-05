@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/tools/test-tools.sh
+# Responsibility:   Implements test-tools.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          0.1.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Testy konfiguracji narzędzi projektu: set-dns.py (unittest), tools/danaco-nexus-pulse-db i deploy/steps/activate-server
 # (błędna konfiguracja kończy start kodem 2 z komunikatem). Testy niczego nie zapisują poza katalogiem roboczym procesu.
 set -euo pipefail
@@ -35,3 +42,7 @@ expect_failure "activate-server: katalog sekretów nie jest bezwzględny" "nie j
   env DANACO_PROJECT_DIR=/nie/ma DANACO_NEXUS_PULSE_SECRETS_DIR=wzgledny bash deploy/steps/activate-server staging /nie/ma
 
 [ "$failures" -eq 0 ]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

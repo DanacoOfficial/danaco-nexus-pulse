@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/api/src/providers/model.ts
+// Responsibility:   Implements model.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // services/api — klient bramy modelu Danaco. Rozumowanie asystenta (strumień tokenów).
 // Protokół i adres bramy sterowane zmiennymi; gdy brama nieskonfigurowana, działa tryb zapasowy (bez wyłączania usługi).
 import { config } from "../config.js";
@@ -117,3 +128,7 @@ async function* fallbackMode(messages: ModelMessage[]): AsyncGenerator<string> {
   yield "Brama modelu nie jest teraz skonfigurowana, więc odpowiadam w trybie ograniczonym. ";
   if (lastUserMessage) yield `Zanotowałem Twoje pytanie: „${lastUserMessage.slice(0, 160)}".`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

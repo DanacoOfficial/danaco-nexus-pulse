@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/vitest.config.mts
+// Responsibility:   Implements vitest.config.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { defineConfig } from "vitest/config";
 
 // Testy przekrojowe uruchamiają aplikację kont w pamięci (`app.inject`), bez bazy danych i bez sieci.
@@ -19,3 +26,7 @@ export default defineConfig({
     testTimeout: 30_000,
   },
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

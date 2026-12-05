@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/src/settings.ts
+// Responsibility:   Implements settings.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // services/accounts — ustawienia konta: schemat, wartości domyślne i oczyszczanie danych od klienta (czysta logika, testowana jednostkowo).
 
 export type Theme = "dark" | "light" | "system";
@@ -111,3 +122,7 @@ export function applySettingsPatch(current: UserSettings, patch: unknown): UserS
 export function changedSettingKeys(before: UserSettings, after: UserSettings): string[] {
   return (Object.keys(after) as (keyof UserSettings)[]).filter((key) => before[key] !== after[key]).map(String);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

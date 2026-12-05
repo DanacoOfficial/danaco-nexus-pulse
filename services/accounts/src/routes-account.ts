@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/src/routes-account.ts
+// Responsibility:   Implements routes-account.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // services/accounts — trasy konta: rejestracja, logowanie, profil, hasło, ustawienia, sesje, aktywność, zużycie, opinie.
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { createSession, deleteSession, login, register } from "./auth.js";
@@ -235,3 +242,7 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
     return reply.code(201).send({ id });
   });
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

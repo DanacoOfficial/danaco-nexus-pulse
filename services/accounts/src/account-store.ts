@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/src/account-store.ts
+// Responsibility:   Implements account-store.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // services/accounts — dane konta w bazie: ustawienia, profil, hasło, sesje, dziennik zdarzeń, zużycie, opinie, statystyki administratora.
 import { randomUUID } from "node:crypto";
 import { hash, verifyPassword } from "./auth.js";
@@ -464,3 +471,7 @@ export async function purgeExpired(): Promise<{ sessions: number; attempts: numb
   const events = await ask("delete from audit_log where created_at < now() - interval '180 days'");
   return { sessions: sessions.rowCount ?? 0, attempts: attempts.rowCount ?? 0, events: events.rowCount ?? 0 };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

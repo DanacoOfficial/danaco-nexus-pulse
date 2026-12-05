@@ -1,4 +1,15 @@
 #!/bin/bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/danaco-nexus-pulse-db
+# Responsibility:   Creates the PostgreSQL cluster of a stage and applies schema migrations.
+# Dependencies:     PostgreSQL programs, databases/migrations
+# Author:           Danaco Official
+# Version:          0.1.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 # danaco-nexus-pulse-db — baza PostgreSQL projektu Nexus Pulse na etapie (klaster własny projektu, tylko gniazdo).
 #   init    STAGE --project-dir DIR   initdb klastra (gdy pusty) jako konto danaco-nexus-pulse-db; wymaga root
 #   migrate STAGE --project-dir DIR   rola danaco_nexus_pulse, baza nexus_pulse, migracje z katalogu databases/migrations
@@ -115,3 +126,7 @@ SQL
 	*)
 		echo "użycie: $0 init|migrate STAGE --project-dir DIR" >&2; exit 2 ;;
 esac
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

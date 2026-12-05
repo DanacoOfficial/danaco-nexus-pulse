@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/001-english-identifiers.md -->
+<!-- Responsibility:   Documents 001-english-identifiers.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # 001. Nazwy i identyfikatory po angielsku
 
@@ -31,3 +38,7 @@ funkcję w standardowym języku inżynierskim.
   wdrożeniu i usuwa stare tabele; cofnięcie do wydania sprzed zmiany nazw przestaje działać, ponieważ to wydanie wymaga
   starych tabel.
 - Nowe nazwy są sprawdzane przez `naming_guard.py` (reguły `identyfikator-po-polsku`, `interface-name-polish`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/web/src/lib/i18n/en.ts
+// Responsibility:   Implements en.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import type { MessageKey } from "./pl";
 
 export const en: Record<MessageKey, string> = {
@@ -380,3 +391,7 @@ export const en: Record<MessageKey, string> = {
   "error.text": "An unexpected error occurred. Refresh the page or try again.",
   "footer.rights": "© 2026 Danaco Nexus",
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

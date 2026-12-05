@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/src/routes-conversations.ts
+// Responsibility:   Implements routes-conversations.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // services/accounts — trasy rozmów: lista, szczegóły, zapis wiadomości, zmiana nazwy, przypięcie, archiwum, usuwanie, wyszukiwanie, eksport.
 import type { FastifyInstance } from "fastify";
 import * as conversations from "./conversations.js";
@@ -143,3 +154,7 @@ async function zapytar(accountId: string): Promise<number> {
   const result = await ask<{ count: string }>("select count(*) from conversations where account_id = $1", [accountId]);
   return Number(result.rows[0]?.count ?? 0);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

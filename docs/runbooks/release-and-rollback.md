@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/runbooks/release-and-rollback.md -->
+<!-- Responsibility:   Documents release-and-rollback.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Procedura: wydanie, promocja i cofnięcie
 
@@ -40,3 +47,7 @@ migracja).
 
 `danaco-release` zostawia 3 najnowsze wydania elementu oraz najnowsze starsze niż 7 dni; wydania wskazywane przez `current`
 i `previous` zostają zawsze. Ręcznie: `sudo danaco-release prune <element>`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

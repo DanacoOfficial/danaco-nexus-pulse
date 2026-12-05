@@ -3,6 +3,13 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
+# Module:           deploy/steps/activate-server
+# Responsibility:   Release activation of the server element: database cluster start and schema migrations.
+# Dependencies:     tools/danaco-nexus-pulse-db, systemctl
+# Author:           Danaco Official
+# Version:          0.1.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 # Aktywacja elementu server dla danaco-release przed restartem jednostek etapu: klaster PostgreSQL etapu (założenie przy
 # pierwszym wydaniu, start jednostki) i migracje schematu z databases/migrations wydania.
 # Uruchamiane jako root z katalogu wydania; zmienne DANACO_PROJECT_DIR, DANACO_STAGE, DANACO_ELEMENT i DANACO_RELEASE_DIR
@@ -41,3 +48,7 @@ if [ -f "$env_file" ]; then
   set +a
 fi
 "$db_tool" migrate "$stage" --project-dir "$project_dir"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/environment.cjs
+// Responsibility:   Implements environment.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Konfiguracja środowiska testów e2e Nexus Pulse: jedyne miejsce odczytu zmiennych DANACO_NEXUS_PULSE_E2E_*
 // (typ, wartość domyślna albo wymagana, walidacja przy starcie). Opis każdej zmiennej jest w .env.example.
 
@@ -58,3 +69,7 @@ function readEnvironment(source = process.env) {
 }
 
 module.exports = { ConfigurationError, PREFIX, readEnvironment };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

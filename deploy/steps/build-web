@@ -3,6 +3,13 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
+# Module:           deploy/steps/build-web
+# Responsibility:   Builds the web release element (Next.js standalone).
+# Dependencies:     pnpm, node
+# Author:           Danaco Official
+# Version:          0.1.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 # Budowa elementu web (aplikacja Next.js w trybie standalone) dla danaco-release.
 # Użycie: deploy/steps/build-web ŹRÓDŁO WYJŚCIE
 #   ŹRÓDŁO  drzewo commita (git archive)
@@ -32,3 +39,7 @@ mkdir -p "$application/.next"
 cp -a apps/web/.next/static "$application/.next/static"
 [ -d apps/web/public ] && cp -a apps/web/public "$application/public"
 printf '%s\n' "${DANACO_COMMIT:?brak DANACO_COMMIT}" > "$output/VERSION"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

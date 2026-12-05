@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/api/src/providers/stt.ts
+// Responsibility:   Implements stt.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // services/api — rozpoznawanie mowy (STT) przez Google Cloud Speech-to-Text (REST). Klient wysyła wypowiedź
 // wydzieloną przez wykrywanie aktywności głosu (VAD); backend rozpoznaje tekst. Interfejs pozwala na upgrade do
 // strumieniowego gRPC bez zmiany wywołań orkiestratora.
@@ -48,3 +59,7 @@ export async function recognize(
   const bestAlternative = data.results?.[0]?.alternatives?.[0];
   return { text: (bestAlternative?.transcript ?? "").trim(), confidence: bestAlternative?.confidence ?? 0 };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/app.spec.cjs
+// Responsibility:   Implements app.spec.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Testy e2e funkcji aplikacji Nexus Pulse: konto (rejestracja, siła hasła, wylogowanie), ustawienia, historia rozmów,
 // eksport, strony informacyjne, dostęp administratora. Dane testowe: konto z unikalnym adresem e-mail na uruchomienie.
 const { test, expect } = require("@playwright/test");
@@ -168,3 +179,7 @@ test.describe("dostępność podstawowa", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -2,12 +2,22 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           .githooks/pre-commit
+# Responsibility:   Pre-commit hook: whitespace, project standard (--staged), formatting, static analysis and gitleaks on staged changes.
+# Dependencies:     tools/standard/check-project-standard.py, prettier, ruff, shellcheck, gitleaks
+# Author:           Danaco Official
+# Version:          0.1.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 # Hook pre-commit Nexus Pulse: kontrola zmiany przed utworzeniem rewizji.
 # Hook sprawdza białe znaki w zindeksowanych zmianach, standard projektu (tools/standard, --staged), format zmienionych plików programem prettier, analizę statyczną
 # zmienionych skryptów powłoki (shellcheck) i plików Pythona (ruff check) oraz skanuje zindeksowane zmiany programem gitleaks.
 # Brak programu prettier, ruff albo shellcheck jest zgłaszany i pomijany; brak programu gitleaks kończy hook odmową.
 # Pełna kontrola (lint, typy, testy): DANACO_HOOK_FULL=1 git commit … albo pnpm lint && pnpm typecheck && pnpm test.
 # Aktywacja: git config core.hooksPath .githooks
+# Node nie zapisuje pamięci podręcznej kompilacji (node-compile-cache) w katalogu tymczasowym podczas kroków haka.
+export NODE_DISABLE_COMPILE_CACHE=1
 set -u
 ROOT_DIR="$(git rev-parse --show-toplevel)"
 cd "$ROOT_DIR" || exit 1
@@ -22,7 +32,7 @@ git diff --cached --check || refuse "błędy białych znaków w zindeksowanych z
 
 # Standard projektu (warstwa 1): podzbiór reguł dla zmian w indeksie; w trybie report kontrola kończy się kodem 0.
 command -v python3 > /dev/null 2>&1 || refuse "brak programu python3 (kontrola standardu projektu)."
-python3 -I tools/standard/check-project-standard.py --staged || refuse "kontrola standardu projektu (--staged) zgłosiła naruszenia."
+python3 -I tools/standard/check-project-standard.py --root "$ROOT_DIR" --staged || refuse "kontrola standardu projektu (--staged) zgłosiła naruszenia."
 
 FORMAT_FILES=()
 PYTHON_FILES=()
@@ -73,3 +83,7 @@ gitleaks git --staged --redact --no-banner "$ROOT_DIR" > /dev/null 2>&1 \
 
 [ "${DANACO_HOOK_FULL:-0}" = 1 ] || exit 0
 pnpm lint && pnpm typecheck && pnpm test || refuse "pnpm lint, typecheck albo test zakończył się błędem."
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

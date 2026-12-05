@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/src/request-context.ts
+// Responsibility:   Implements request-context.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // services/accounts — kontekst żądania: uwierzytelnienie sesją z ciasteczka, role, adres klienta, ograniczniki liczby żądań.
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { config } from "./config.js";
@@ -99,3 +110,7 @@ export async function limitWrites(req: FastifyRequest, reply: FastifyReply): Pro
 export function badRequest(reply: FastifyReply, code: string, extra: Record<string, unknown> = {}): FastifyReply {
   return reply.code(400).send({ error: code, ...extra });
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

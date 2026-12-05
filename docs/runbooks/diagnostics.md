@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/runbooks/diagnostics.md -->
+<!-- Responsibility:   Documents diagnostics.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Procedura: diagnostyka usług, bazy i sekretów
 
@@ -56,3 +63,7 @@ sesji rozmowy bez restartu. Zmiana `session-secret` unieważnia podpisane ciaste
 | błąd `model_unavailable`                              | adres bramy `DANACO_NEXUS_PULSE_API_GATEWAY_URL`, poświadczenie jednostki `api` (dziennik, `ExecStartPre`) |
 | logowanie zwraca `500`                                | gniazdo bazy `/run/danaco-nexus-pulse-<stage>/.s.PGSQL.5432` i stan jednostki `postgres` etapu             |
 | `migrate: brak gniazda`                               | jednostka `danaco-nexus-pulse-postgres[-staging]` nie działa; `systemctl start` i ponów aktywację          |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

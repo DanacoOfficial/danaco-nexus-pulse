@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           CHANGELOG.md -->
+<!-- Responsibility:   Documents CHANGELOG.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Historia zmian
 
@@ -23,6 +30,9 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
 
 ### Zmienione
 
+- Kontrola standardu projektu w wersji 1.1.0 (`tools/standard`, `tests/standard`, `add-headers.py`, reguła `headers.required`): każdy plik źródłowy,
+  skrypt, konfiguracja z komentarzami i dokument ma nagłówek i stopkę producenta. Kroki haków `pre-commit` i `pre-push` działają z
+  `NODE_DISABLE_COMPILE_CACHE=1`, więc nie zostawiają `node-compile-cache` w katalogu tymczasowym.
 - Zmienne środowiska: wszystkie mają schemat `DANACO_NEXUS_PULSE_<NAZWA>` (bez aliasów dla dawnych `NEXUS_PULSE_*`). Każdy składnik
   (`services/api`, `services/accounts`, `apps/web`, `packages/typescript`, `tools/*`, `deploy/steps`, `tests/e2e`) czyta środowisko w jednym
   module konfiguracji z typem, wartością domyślną albo statusem wymaganej i walidacją przy starcie (`EnvironmentReader` w
@@ -53,3 +63,7 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
 - Dotychczasowy przepis wydań `danaco-managed-deploy` (`deploy/steps/{build,activate,check,preview}`) oraz kopie
   jednostek i konfiguracji Caddy w `deploy/`.
 - Pusty katalog `design/` (`brand/`, `mockups/`): znak i makiety nie są prowadzone w repozytorium, a odwołania do księgi marki w komentarzach `packages/ui` usunięto.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->
