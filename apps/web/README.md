@@ -6,7 +6,7 @@
 <!-- Responsibility:   Describes the web application component: purpose, directory map, run commands and cleanup rules. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # apps/web — aplikacja webowa Nexus Pulse

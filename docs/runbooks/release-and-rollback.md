@@ -6,7 +6,7 @@
 <!-- Responsibility:   Runbook for building, previewing, promoting and rolling back a release with the exact commands. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Procedura: wydanie, promocja i cofnięcie

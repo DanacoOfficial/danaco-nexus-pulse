@@ -6,7 +6,7 @@
 // Responsibility:   Parses Markdown text into block and inline nodes and checks link safety; input is assistant text, output is a node tree.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 export type Inline =
@@ -106,7 +106,7 @@ const HEADING = /^(#{1,3})\s+(.*)$/;
 const FENCE = /^```\s*([\w+-]*)\s*$/;
 const QUOTE = /^>\s?(.*)$/;
 
-/** Prosty, bezpieczny parser markdownu odpowiedzi asystenta: akapity, nagłówki, listy, cytaty, bloki kodu, wyróżnienia i linki http(s). */
+/** Prosty, bezpieczny parser markdownu odpowiedzi asystenta obsługuje akapity, nagłówki, listy, cytaty, bloki kodu, wyróżnienia i linki http(s). */
 export function parseMarkdown(source: string): Block[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   const blocks: Block[] = [];
@@ -173,7 +173,7 @@ export function parseMarkdown(source: string): Block[] {
   return blocks;
 }
 
-/** Tekst bez znaczników (do podglądów, kopiowania i czytania na głos). */
+/** Zwraca tekst bez znaczników (do podglądów, kopiowania i czytania na głos). */
 export function stripMarkdown(source: string): string {
   return source
     .replace(/```[\s\S]*?```/g, " ")

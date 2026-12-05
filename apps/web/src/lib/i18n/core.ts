@@ -6,7 +6,7 @@
 // Responsibility:   Translation core: language detection, message lookup with parameters, plural forms and locale mapping.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { en } from "./en";
@@ -33,7 +33,7 @@ export function translate(language: Language, key: MessageKey, params?: Params):
 
 export type PluralForm = "one" | "few" | "many" | "other";
 
-/** Reguły liczby mnogiej: polska (1 / 2–4 poza 12–14 / reszta) i angielska (1 / reszta). */
+/** Zawiera reguły liczby mnogiej: polską (1 / 2–4 poza 12–14 / reszta) i angielską (1 / reszta). */
 export function pluralForm(language: Language, count: number): PluralForm {
   const abs = Math.abs(Math.trunc(count));
   if (language === "en") return abs === 1 ? "one" : "other";

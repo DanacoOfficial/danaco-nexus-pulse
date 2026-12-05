@@ -6,7 +6,7 @@
 // Responsibility:   Vitest configuration of the cross-cutting tests: root directory, included files, timeout and required variables.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { defineConfig } from "vitest/config";
 

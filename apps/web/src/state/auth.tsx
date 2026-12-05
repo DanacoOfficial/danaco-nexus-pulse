@@ -6,7 +6,7 @@
 // Responsibility:   Auth and settings state: loads the profile and settings from the accounts API, caches them locally and saves changes with a delay.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
@@ -49,7 +49,7 @@ function writeLocalSettings(settings: UserSettings): void {
   try {
     window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {
-    // pamięć lokalna niedostępna (tryb prywatny) — ustawienia żyją tylko w tej karcie
+    // Pamięć lokalna jest niedostępna (tryb prywatny), więc ustawienia istnieją tylko w tej karcie.
   }
 }
 
@@ -112,7 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
       const result = await api.saveSettings(patch);
       setSettings(result.settings);
     } catch {
-      // ostatnia wartość zostaje w stanie lokalnym; kolejna zmiana ponowi zapis
+      // Ostatnia wartość zostaje w stanie lokalnym, a kolejna zmiana ponowi zapis.
     }
   }, []);
 

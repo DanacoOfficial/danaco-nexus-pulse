@@ -6,7 +6,7 @@
 // Responsibility:   Runtime and type checks of the contract: version format and major, voice fragment and played message shapes.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { CONTRACT_VERSION } from "../schemas/index.js";

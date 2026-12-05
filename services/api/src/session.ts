@@ -6,7 +6,7 @@
 // Responsibility:   One conversation session: handles client messages, audio, search, model answer streaming, speech synthesis and playback synchronization.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/api — sesja rozmowy nad jednym połączeniem WebSocket: maszyna stanów, orkiestracja toru głosowego i
@@ -149,10 +149,10 @@ export class NexusSession {
     );
   }
 
-  // --- tor głosowy ---
+  // Poniższe metody obsługują tor głosowy.
 
   private async finishVoice(): Promise<void> {
-    // każdy kawałek jest osobno zakodowany base64 — sklejamy bajty, nie napisy
+    // Każdy kawałek jest osobno zakodowany base64, więc sklejamy bajty, nie napisy.
     const audio = Buffer.concat(this.audioChunks.map((f) => Buffer.from(f, "base64"))).toString("base64");
     this.audioChunks = [];
     if (!audio) return;
@@ -169,7 +169,7 @@ export class NexusSession {
     }
   }
 
-  // --- tura rozmowy (wspólna dla głosu i tekstu) ---
+  // Poniższe metody obsługują turę rozmowy (wspólną dla głosu i tekstu).
 
   private async userTurn(content: string): Promise<void> {
     if (!content.trim()) return;
@@ -233,7 +233,7 @@ export class NexusSession {
       void this.persist("assistant", full, sources);
       this.send("answer.end", sources.length > 0 ? { sources } : {});
       // „mowa” trwa do końca odtwarzania u klienta (voice.played), nie do wysłania ostatniego fragmentu audio;
-      // limit czasu chroni przed klientem, który nie zgłosi końca (stara wersja, zamknięta karta)
+      // limit czasu chroni przed klientem, który nie zgłosi końca (stara wersja, zamknięta karta).
       if (this.speechCharsInTurn > 0) await this.awaitPlayback(signal);
       if (signal.aborted) return;
       this.setState("idle");
@@ -250,7 +250,7 @@ export class NexusSession {
   }
 
   private speechQueue: Promise<void> = Promise.resolve();
-  /** liczba znaków tekstu wysłanego jako audio w bieżącej turze (0 = tura bez dźwięku) */
+  /** Zawiera liczbę znaków tekstu wysłanego jako audio w bieżącej turze (0 oznacza turę bez dźwięku). */
   private speechCharsInTurn = 0;
   private playbackEnd: (() => void) | null = null;
 
@@ -278,7 +278,7 @@ export class NexusSession {
   private speak(text: string, signal: AbortSignal): void {
     if (signal.aborted || !config.features.voice) return;
     const synthesis = synthesize(text, signal, config.google.tts.voice).catch(
-      () => null, // brak głosu nie przerywa rozmowy — tekst i tak dociera do klienta
+      () => null, // Brak głosu nie przerywa rozmowy, bo tekst i tak dociera do klienta.
     );
     this.speechQueue = this.speechQueue.then(async () => {
       const fragment = await synthesis;
@@ -289,7 +289,7 @@ export class NexusSession {
     });
   }
 
-  // --- sterowanie ---
+  // Poniższe metody obsługują sterowanie.
 
   private interrupt(): void {
     this.currentTurn?.abort();

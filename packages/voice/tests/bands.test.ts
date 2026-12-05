@@ -6,7 +6,7 @@
 // Responsibility:   Tests the conversion of an FFT spectrum into logarithmic bands.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { describe, expect, it } from "vitest";
@@ -21,7 +21,7 @@ describe("pasma widma", () => {
 
   it("energia w jednym przedziale podnosi odpowiednie pasmo i mieści się w 0..1", () => {
     const spectrum = new Uint8Array(512);
-    // 1 kHz przy 48 kHz i FFT 1024: ok. 21. kosz
+    // Sygnał 1 kHz przy 48 kHz i FFT 1024 trafia w kosz o numerze około 21.
     for (let k = 19; k <= 23; k += 1) spectrum[k] = 255;
     const b = bandsFromSpectrum(spectrum, 48000, 1024, 16);
     const max = b.indexOf(Math.max(...b));

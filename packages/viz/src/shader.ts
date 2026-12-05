@@ -6,21 +6,21 @@
 // Responsibility:   GLSL vertex and fragment shader sources of the visualizer: recording dot with sound-wave rings driven by spectrum bands.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Shadery wizualizatora głosu (WebGL 1, GLSL ES 1.00): pełnoekranowy czworokąt i jeden shader fragmentów.
 // Motyw: „kropka nagrywania” otoczona pierścieniami fali dźwiękowej. Pierścienie falują według widma głosu
 // (tekstura 16×1), rdzeń oddycha, a kolory i kształty płynnie zmieniają się z stanem rozmowy.
 
-export const VERTEX = /* glsl */ `
+export const VERTEX = `
 attribute vec2 aPos;
 void main() {
   gl_Position = vec4(aPos, 0.0, 1.0);
 }
 `;
 
-export const FRAGMENT = /* glsl */ `
+export const FRAGMENT = `
 precision highp float;
 
 uniform vec2 uRes;

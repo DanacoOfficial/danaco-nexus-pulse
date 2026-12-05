@@ -6,7 +6,7 @@
 // Responsibility:   Builds the accounts HTTP application (Fastify): cookies, security headers, health route and route registration; used by the server and tests.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/accounts — budowa aplikacji Fastify (bez nasłuchu), żeby testy mogły używać `app.inject`.
@@ -22,7 +22,7 @@ export async function buildApp(options: { logger?: boolean } = {}): Promise<Fast
   const app = Fastify({ logger: options.logger ?? true, bodyLimit: config.http.bodyLimitBytes, trustProxy: true });
   await app.register(cookie, { secret: config.session.secret() });
 
-  // nagłówki bezpieczeństwa odpowiedzi API; dane konta nigdy nie trafiają do pamięci podręcznej
+  // Ustawia nagłówki bezpieczeństwa odpowiedzi API; dane konta nigdy nie trafiają do pamięci podręcznej.
   app.addHook("onSend", async (_req, reply) => {
     reply.header("cache-control", "no-store");
     reply.header("x-content-type-options", "nosniff");

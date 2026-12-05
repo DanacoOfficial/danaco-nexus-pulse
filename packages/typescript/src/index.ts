@@ -6,7 +6,7 @@
 // Responsibility:   Package entry point re-exporting the environment reader, shared variables and server helpers.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // @nexus-pulse/core — wspólna konfiguracja i odczyt zmiennych środowiskowych dla całego monorepo.

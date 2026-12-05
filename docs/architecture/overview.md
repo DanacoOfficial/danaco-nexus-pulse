@@ -6,7 +6,7 @@
 <!-- Responsibility:   Architecture overview: components, data flow between web, API, accounts and database, and external services. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Architektura Nexus Pulse

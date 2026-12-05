@@ -6,7 +6,7 @@
 // Responsibility:   Node-only helpers: secret file access for the reader and service configuration loading.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // @nexus-pulse/core — odczyt konfiguracji po stronie serwera (usługi Node): dostęp do plików z sekretami.
@@ -34,7 +34,7 @@ export const NODE_SECRET_FILES: SecretFiles = {
   read: (path) => readFileSync(path, "utf8"),
 };
 
-/** Konfiguracja usługi Node (ze zmiennych procesu albo z podanego źródła) z odczytem plików sekretów. */
+/** Odczytuje konfigurację usługi Node ze zmiennych procesu albo z podanego źródła wraz z plikami sekretów. */
 export function readServiceConfiguration<T>(
   scope: string,
   describe: (reader: EnvironmentReader) => T,
@@ -43,7 +43,7 @@ export function readServiceConfiguration<T>(
   return readConfiguration(scope, describe, source, NODE_SECRET_FILES);
 }
 
-/** Zmienne opisane przez składnik usługi (do kontroli .env.example). */
+/** Zwraca zmienne opisane przez składnik usługi (do kontroli .env.example). */
 export function inspectServiceConfiguration<T>(
   scope: string,
   describe: (reader: EnvironmentReader) => T,

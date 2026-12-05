@@ -6,7 +6,7 @@
 // Responsibility:   Formats dates, relative times, durations and truncated text for display; pure functions on strings and numbers.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { localeFor, type Language } from "./i18n/core";
@@ -24,7 +24,7 @@ const RELATIVE_UNITS: readonly { unit: Intl.RelativeTimeFormatUnit; ms: number }
   { unit: "minute", ms: MINUTE },
 ];
 
-/** Czas względny („3 godz. temu”, „za 2 dni”); poniżej minuty „teraz”. Czas bieżący wstrzykiwany do testów. */
+/** Zwraca czas względny (na przykład „3 godziny temu”, „za 2 dni”) albo „teraz” poniżej minuty. Czas bieżący jest wstrzykiwany do testów. */
 export function formatRelative(iso: string, language: Language, now: number = Date.now()): string {
   const time = new Date(iso).getTime();
   if (Number.isNaN(time)) return "";
@@ -79,7 +79,7 @@ export function fillDays(entries: readonly DayBucket[], days: number, today: str
   return result;
 }
 
-/** Skrót nazwy przeglądarki i systemu z nagłówka User-Agent (do listy urządzeń). */
+/** Zwraca skrót nazwy przeglądarki i systemu z nagłówka User-Agent (do listy urządzeń). */
 export function describeUserAgent(userAgent: string): string {
   if (!userAgent) return "";
   const browser = /Edg\//.test(userAgent)

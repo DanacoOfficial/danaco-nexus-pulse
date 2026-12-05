@@ -6,7 +6,7 @@
 // Responsibility:   In-memory tests of accounts routes that need no database: health, password check and request validation.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { HealthResponse } from "../../contracts/schemas/index.js";

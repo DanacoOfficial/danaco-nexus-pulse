@@ -6,7 +6,7 @@
 // Responsibility:   Password hashing and verification, registration, login and session creation and lookup against the accounts database.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/accounts — logika kont: rejestracja, logowanie, sesje. Hasła haszowane scrypt (node:crypto, bez zależności).

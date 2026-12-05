@@ -6,7 +6,7 @@
 // Responsibility:   Creates the PostgreSQL connection pool from configuration and exposes the query helper used by all data access modules.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Pula połączeń PostgreSQL usługi accounts przechowuje dane kont i sesji. Schemat tworzą migracje z katalogu databases/migrations.

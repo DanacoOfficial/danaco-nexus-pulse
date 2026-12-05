@@ -6,7 +6,7 @@
 // Responsibility:   Exposes configuration-derived limits (instruction length, password length, page sizes, usage days) under short names for components.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { webConfig } from "./config";

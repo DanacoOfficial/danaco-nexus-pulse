@@ -7,7 +7,7 @@
 # Responsibility:   Runs the tool tests: set-dns.py unit tests and failing-start checks of the database tool and activate-server.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Testy konfiguracji narzędzi projektu: set-dns.py (unittest), tools/danaco-nexus-pulse-db i deploy/steps/activate-server
 # (błędna konfiguracja kończy start kodem 2 z komunikatem). Testy niczego nie zapisują poza katalogiem roboczym procesu.

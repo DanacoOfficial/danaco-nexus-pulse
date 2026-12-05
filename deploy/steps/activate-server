@@ -7,7 +7,7 @@
 # Responsibility:   Release activation of the server element: database cluster start and schema migrations.
 # Dependencies:     tools/danaco-nexus-pulse-db, systemctl
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 # Aktywacja elementu server dla danaco-release przed restartem jednostek etapu: klaster PostgreSQL etapu (założenie przy

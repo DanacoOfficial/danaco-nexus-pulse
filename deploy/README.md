@@ -6,7 +6,7 @@
 <!-- Responsibility:   Describes the release recipe: elements, stages, commands and data layout used by danaco-release. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # deploy — przepis wydań Danaco Nexus Pulse

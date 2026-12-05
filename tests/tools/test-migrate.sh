@@ -7,7 +7,7 @@
 # Responsibility:   Runs tools/danaco-nexus-pulse-db migrate against a real PostgreSQL cluster in an isolated directory: fresh database, database without checksums, changed migration and new migration.
 # Dependencies:     PostgreSQL programs (DANACO_NEXUS_PULSE_DB_PG_BIN_DIR), tools/danaco-nexus-pulse-db, databases/
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 # Test runnera migracji na prawdziwej bazie: klaster powstaje w katalogu roboczym w TMPDIR (gniazdo uniksowe, bez sieci), każdy

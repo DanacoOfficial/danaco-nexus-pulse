@@ -6,7 +6,7 @@
 // Responsibility:   Environment reader: typed variables with defaults or required status, validation, secret files and one startup error listing every problem.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // @nexus-pulse/core — jedyne miejsce, które czyta zmienne środowiskowe procesu (`process.env`).
@@ -19,7 +19,7 @@
 /** Przedrostek wszystkich zmiennych środowiskowych projektu: DANACO_<PROJEKT>_<NAZWA>. */
 export const ENVIRONMENT_PREFIX = "DANACO_NEXUS_PULSE_";
 
-/** Dostęp do plików z sekretami; w przeglądarce niedostępny (patrz server.ts). */
+/** Interfejs czyta pliki z sekretami; w przeglądarce jest niedostępny (patrz server.ts). */
 export interface SecretFiles {
   readonly readable: (path: string) => boolean;
   readonly read: (path: string) => string;
@@ -27,11 +27,11 @@ export interface SecretFiles {
 
 export type EnvironmentSource = Readonly<Record<string, string | undefined>>;
 
-/** Wymagana zmienna (`required`) albo wartość domyślna (`default`). */
+/** Opisuje wymaganą zmienną (`required`) albo wartość domyślną (`default`). */
 export type Specification<T> = { readonly required: true } | { readonly default: T };
 
 export interface Declaration {
-  /** Pełna nazwa zmiennej z przedrostkiem. */
+  /** Zawiera pełną nazwę zmiennej z przedrostkiem. */
   readonly name: string;
   readonly kind: string;
   readonly required: boolean;
@@ -67,7 +67,7 @@ export class EnvironmentReader {
     private readonly files?: SecretFiles,
   ) {}
 
-  /** Zmienne zadeklarowane do tej pory (do kontroli opisu w .env.example). */
+  /** Zawiera zmienne zadeklarowane do tej pory (do kontroli opisu w .env.example). */
   declarations(): readonly Declaration[] {
     return this.declared;
   }
@@ -108,7 +108,7 @@ export class EnvironmentReader {
     this.fail(name, `brak wymaganej zmiennej (${kind})`);
   }
 
-  /** Tekst; opcjonalnie ograniczony do listy wartości albo wzorca. */
+  /** Opisuje tekst, opcjonalnie ograniczony do listy wartości albo wzorca. */
   text(
     shortName: string,
     specification: Specification<string> & { readonly allowed?: readonly string[]; readonly pattern?: RegExp },
@@ -129,7 +129,7 @@ export class EnvironmentReader {
     return value;
   }
 
-  /** Liczba całkowita z zakresem. */
+  /** Opisuje liczbę całkowitą z zakresem. */
   integer(
     shortName: string,
     specification: Specification<number> & { readonly min?: number; readonly max?: number },
@@ -150,7 +150,7 @@ export class EnvironmentReader {
     return this.checkRange(name, parsed, specification);
   }
 
-  /** Liczba dziesiętna z zakresem. */
+  /** Opisuje liczbę dziesiętną z zakresem. */
   decimal(
     shortName: string,
     specification: Specification<number> & { readonly min?: number; readonly max?: number },
@@ -212,7 +212,7 @@ export class EnvironmentReader {
       .filter(Boolean);
   }
 
-  /** Adres URL (domyślnie http i https). Wartość domyślna pusta oznacza „nieustawiony”. */
+  /** Opisuje adres URL (domyślnie http i https). Wartość domyślna pusta oznacza „nieustawiony”. */
   url(shortName: string, specification: Specification<string> & { readonly protocols?: readonly string[] }): string {
     const { name, value } = this.read(shortName, "adres URL", specification, (v) => v);
     if (value === undefined) {
@@ -234,7 +234,7 @@ export class EnvironmentReader {
     return value;
   }
 
-  /** Ścieżka bezwzględna. Wartość domyślna pusta oznacza „nieustawiona”. */
+  /** Opisuje ścieżkę bezwzględną. Wartość domyślna pusta oznacza „nieustawiona”. */
   path(shortName: string, specification: Specification<string>): string {
     const { name, value } = this.read(shortName, "ścieżka bezwzględna", specification, (v) => v);
     if (value === undefined) {
@@ -249,7 +249,7 @@ export class EnvironmentReader {
   }
 
   /**
-   * Plik z sekretem wskazany zmienną. Plik musi być czytelny już przy starcie; zwrócona funkcja czyta go przy każdym
+   * Odczytuje plik z sekretem wskazany zmienną. Plik musi być czytelny już przy starcie; zwrócona funkcja czyta go przy każdym
    * wywołaniu (zmiana pliku działa bez restartu), a wartość nigdy nie trafia do komunikatów błędów.
    * Nieustawiona zmienna opcjonalna daje funkcję zwracającą pusty tekst.
    */
@@ -294,7 +294,7 @@ export function readConfiguration<T>(
   return configuration;
 }
 
-/** Lista zmiennych opisanych przez składnik (bez wyjątku przy braku wartości); do kontroli .env.example. */
+/** Zwraca listę zmiennych opisanych przez składnik (bez wyjątku przy braku wartości); do kontroli .env.example. */
 export function inspectConfiguration<T>(
   scope: string,
   describe: (reader: EnvironmentReader) => T,

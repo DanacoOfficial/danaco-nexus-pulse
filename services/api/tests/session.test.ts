@@ -6,14 +6,14 @@
 // Responsibility:   Tests session message handling with fake providers.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as TtsModule from "../src/providers/tts.js";
 import type { ClientMessage, ServerMessage } from "@nexus-pulse/contracts";
 
-// TTS zastąpiony: każde zdanie daje „audio” i zwraca swój tekst (jak prawdziwy syntezuj)
+// TTS jest zastąpiony: każde zdanie daje „audio” i zwraca swój tekst (jak prawdziwy syntezuj).
 const tts = vi.hoisted(() => ({ audio: true }));
 vi.mock("../src/providers/tts.js", async (oryginal) => {
   const mod = await oryginal<typeof TtsModule>();
@@ -58,7 +58,7 @@ describe("sesja: stan mowy do końca odtwarzania", () => {
     const session = new NexusSession(socket as never);
     session.start();
     const turn = session.handle(envelope("text.message", { content: "Cześć" }));
-    // poczekaj, aż serwer wyśle cały tekst i dźwięk (tryb zapasowy modelu)
+    // Test czeka, aż serwer wyśle cały tekst i dźwięk (tryb zapasowy modelu).
     await vi.waitFor(() => expect(sent.some((m) => m.type === "answer.end")).toBe(true));
     const voices = sent.filter((m) => m.type === "voice.fragment");
     expect(voices.length).toBeGreaterThan(0);

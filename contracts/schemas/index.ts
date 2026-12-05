@@ -6,10 +6,10 @@
 // Responsibility:   Single source of client-server types: WebSocket messages, ClientConfig, health response and the contract version.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
-// Kontrakt komunikatów Nexus Pulse — jedno źródło prawdy typów klient↔serwer (WebSocket) oraz API.
+// Kontrakt komunikatów Nexus Pulse jest jedynym źródłem prawdy dla typów komunikatów między klientem a serwerem (WebSocket) oraz API.
 // Zmiana typu danych, komunikatu albo kodu błędu zaczyna się tutaj; klient i serwer importują z tego pakietu.
 
 /**
@@ -24,39 +24,39 @@
  */
 export const CONTRACT_VERSION = "3.1.0" as const;
 
-/** Tryby rozmowy. */
+/** Określa tryby rozmowy. */
 export type ConversationMode = "voice" | "text";
 
 /** Stan asystenta — steruje animacją wizualizatora głosu. */
 export type AssistantState = "idle" | "listening" | "thinking" | "speaking";
 
-/** Ustawienia rozmowy przekazywane przy starcie sesji (z ustawień konta albo wartości domyślne klienta). */
+/** Ustawienia rozmowy są przekazywane przy starcie sesji i pochodzą z ustawień konta albo z wartości domyślnych klienta. */
 export interface ConversationSettings {
-  /** własna instrukcja użytkownika dla asystenta (do 600 znaków) */
+  /** Zawiera własną instrukcję użytkownika dla asystenta (do 600 znaków). */
   customInstruction?: string;
-  /** wyszukiwanie w internecie dla tej sesji */
+  /** Włącza wyszukiwanie w internecie dla tej sesji. */
   webSearch?: boolean;
-  /** zapis rozmowy na koncie (tylko zalogowani) */
+  /** Włącza zapis rozmowy na koncie (tylko zalogowani). */
   saveHistory?: boolean;
-  /** szybkość mowy asystenta */
+  /** Określa szybkość mowy asystenta. */
   speechRate?: "slow" | "normal" | "fast";
 }
 
-/** Koperta każdego komunikatu WebSocket. */
+/** Opisuje kopertę każdego komunikatu WebSocket. */
 export interface Envelope<T extends string, D> {
-  /** typ komunikatu */
+  /** Określa typ komunikatu. */
   type: T;
-  /** identyfikator korelacji żądanie–odpowiedź */
+  /** Zawiera identyfikator korelacji żądanie–odpowiedź. */
   id: string;
-  /** numer sekwencyjny w sesji (wykrywanie luk, wznowienie) */
+  /** Zawiera numer sekwencyjny w sesji (wykrywanie luk, wznowienie). */
   seq: number;
-  /** znacznik czasu UTC w milisekundach */
+  /** Zawiera znacznik czasu UTC w milisekundach. */
   ts: number;
-  /** ładunek */
+  /** Zawiera ładunek komunikatu. */
   data: D;
 }
 
-// --- Klient → serwer ---
+// Poniższe typy opisują komunikaty od klienta do serwera.
 
 export type ClientMessage =
   | Envelope<
@@ -69,22 +69,22 @@ export type ClientMessage =
         settings?: ConversationSettings;
       }
     >
-  | Envelope<"voice.fragment", { audio: string; last: boolean }> // audio: base64 PCM/Opus
+  | Envelope<"voice.fragment", { audio: string; last: boolean }> // Pole audio zawiera dane base64 w formacie PCM lub Opus.
   | Envelope<"voice.end", Record<string, never>>
   | Envelope<"text.message", { content: string }>
-  | Envelope<"control.interrupt", Record<string, never>> // barge-in
-  // klient skończył odtwarzać całą mowę tury (wszystkie voice.fragment) — serwer przechodzi z „mowa” do „bezczynny”
+  | Envelope<"control.interrupt", Record<string, never>> // Komunikat przerywa mowę asystenta (barge-in).
+  // Klient skończył odtwarzać całą mowę tury (wszystkie voice.fragment), więc serwer przechodzi ze stanu „mowa” do stanu „bezczynny”.
   | Envelope<"voice.played", Record<string, never>>
   | Envelope<"session.ack", { seq: number }>;
 
-/** Fragment mowy asystenta (TTS): jedno zdanie audio. */
+/** Fragment mowy asystenta (TTS) zawiera jedno zdanie audio. */
 export interface VoiceFragment {
-  /** audio base64 (OGG/Opus) */
+  /** Zawiera audio base64 (OGG/Opus). */
   audio: string;
   sampleRate: number;
 }
 
-// --- Serwer → klient ---
+// Poniższe typy opisują komunikaty od serwera do klienta.
 
 export interface WebSource {
   title: string;
@@ -95,14 +95,14 @@ export interface WebSource {
 export type ServerMessage =
   | Envelope<"session.ready", { sessionId: string; contractVersion: string }>
   | Envelope<"state", { state: AssistantState }>
-  | Envelope<"transcript", { text: string; partial: boolean }> // STT na żywo
-  | Envelope<"answer.fragment", { text: string }> // strumień tokenów modelu
+  | Envelope<"transcript", { text: string; partial: boolean }> // Komunikat przekazuje rozpoznawanie mowy (STT) na żywo.
+  | Envelope<"answer.fragment", { text: string }> // Komunikat przekazuje strumień tokenów modelu.
   | Envelope<"answer.end", { sources?: WebSource[] }>
-  | Envelope<"voice.fragment", VoiceFragment> // TTS na żywo, zdanie po zdaniu
-  | Envelope<"conversation.saved", { conversationId: string }> // rozmowa zapisana na koncie użytkownika
+  | Envelope<"voice.fragment", VoiceFragment> // Komunikat przekazuje syntezę mowy (TTS) na żywo, zdanie po zdaniu.
+  | Envelope<"conversation.saved", { conversationId: string }> // Komunikat potwierdza zapis rozmowy na koncie użytkownika.
   | Envelope<"error", ErrorPayload>;
 
-// --- Błędy ---
+// Poniższe typy opisują błędy.
 
 export type ErrorCode =
   | "contract_version"
@@ -118,9 +118,9 @@ export interface ErrorPayload {
   description: string;
 }
 
-// --- API HTTP ---
+// Poniższe typy opisują API HTTP.
 
-/** Publiczna konfiguracja klienta (`GET /api/config`), bez sekretów. */
+/** Publiczna konfiguracja klienta (`GET /api/config`) nie zawiera sekretów. */
 export interface ClientConfig {
   wsPath: string;
   features: { voice: boolean; text: boolean; search: boolean };
@@ -131,7 +131,7 @@ export interface ClientConfig {
   tts: {
     streaming: boolean;
     sampleRate: number;
-    /** synteza mowy faktycznie działa (funkcja włączona i klucz obecny); false = usta z samego tekstu */
+    /** Wskazuje, że synteza mowy faktycznie działa (funkcja włączona i klucz obecny); wartość false oznacza ruch ust z samego tekstu. */
     available: boolean;
   };
 }

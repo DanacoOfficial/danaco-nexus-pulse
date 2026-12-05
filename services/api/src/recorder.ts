@@ -6,7 +6,7 @@
 // Responsibility:   Saves a signed-in user's conversation to the accounts service over HTTP with the session cookie; failures never interrupt the conversation.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/api — zapis rozmowy na koncie użytkownika przez usługę kont (HTTP z ciasteczkiem sesji z połączenia WebSocket).

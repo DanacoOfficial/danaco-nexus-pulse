@@ -6,7 +6,7 @@
 // Responsibility:   Conversation screen: connects to the API, records or accepts text, shows the visualizer, answers, sources and controls.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 "use client";
 import type * as React from "react";
@@ -81,7 +81,7 @@ export default function HomePage(): React.JSX.Element {
   const [mode, setMode] = useState<"voice" | "text">("voice");
   const [text, setText] = useState("");
   const [introDone, setIntroDone] = useState(!INTRO_FLAG);
-  // wprowadzenie nie zasłania wizualizatora przy pierwszej wizycie; otwiera je Pomoc (adres z ?intro)
+  // Wprowadzenie nie zasłania wizualizatora przy pierwszej wizycie, a otwiera je Pomoc (adres z parametrem ?intro).
   const [introRequested, setIntroRequested] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [rated, setRated] = useState<Record<number, 1 | -1>>({});
@@ -119,7 +119,7 @@ export default function HomePage(): React.JSX.Element {
     mode,
   });
 
-  // sygnatura świetlna stanu dla całej strony (tło, obwódki, przyciski)
+  // Sygnatura świetlna stanu obowiązuje dla całej strony: tła, obwódek i przycisków.
   useEffect(() => {
     const s = lightStates[c.state];
     const root = document.documentElement;
@@ -128,7 +128,7 @@ export default function HomePage(): React.JSX.Element {
     root.dataset.pulseState = c.state;
   }, [c.state]);
 
-  // licznik nagrywania (REC 00:07)
+  // Licznik pokazuje czas nagrywania, na przykład REC 00:07.
   useEffect(() => {
     if (!c.listening) {
       setSeconds(0);

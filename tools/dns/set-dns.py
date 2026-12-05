@@ -4,16 +4,16 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
 # Module:           tools/dns/set-dns.py
-# Responsibility:   Reconciles A and AAAA records of one name in an OVH zone with the configured addresses; prints the plan or applies it and refreshes the zone.
+# Responsibility:   Reconciles A and AAAA records of one name in an OVH DNS domain with the configured addresses; prints the plan or applies it and refreshes the domain.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Rekordy DNS Nexus Pulse w domenie OVH (idempotentnie): A (i AAAA, gdy podano) dla nazw etapu bieżącego.
 
 Konfiguracja wyłącznie ze zmiennych DANACO_NEXUS_PULSE_DNS_* (opis w .env.example) albo z argumentów, które mają pierwszeństwo:
   DANACO_NEXUS_PULSE_DNS_CREDENTIALS_FILE  plik poświadczeń API OVH (OVH_ENDPOINT, OVH_AK, OVH_AS, OVH_CK); domyślnie /etc/danaco/secrets/api/ovh.env
-  DANACO_NEXUS_PULSE_DNS_ZONE              strefa (wymagana)
+  DANACO_NEXUS_PULSE_DNS_ZONE              strefa (wymagana, nazwy-ok)
   DANACO_NEXUS_PULSE_DNS_NAME              nazwa rekordu w strefie (wymagana)
   DANACO_NEXUS_PULSE_DNS_IPV4              adres IPv4 serwera (wymagany)
   DANACO_NEXUS_PULSE_DNS_IPV6              adres IPv6; pusty = brak rekordu AAAA
@@ -22,7 +22,7 @@ Konfiguracja wyłącznie ze zmiennych DANACO_NEXUS_PULSE_DNS_* (opis w .env.exam
   DANACO_NEXUS_PULSE_DNS_REQUEST_TIMEOUT_S limit czasu żądania do API OVH (1-300 s), domyślnie 30
 Wyrównuje rekordy wyłącznie w obrębie podanej nazwy i typu (nie dotyka innych rekordów strefy).
 
-Użycie: set-dns.py [--check] [--zone STREFA] [--name NAZWA] [--ipv4 ADRES] [--ipv6 ADRES] [--ttl N]
+Użycie: set-dns.py [--check] [--zone STREFA] [--name NAZWA] [--ipv4 ADRES] [--ipv6 ADRES] [--ttl N] (nazwy-ok)
 """
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ class Configuration:
 
 
 def load_configuration(environment: Mapping[str, str] | None = None, overrides: Mapping[str, str | int | None] | None = None) -> Configuration:
-    """Jedyne miejsce odczytu zmiennych środowiskowych: typ, wartość domyślna albo wymagana, walidacja przy starcie."""
+    """Odczytuje zmienne środowiskowe w jednym miejscu: typ, wartość domyślna albo wymagana, walidacja przy starcie."""
     source = os.environ if environment is None else environment
     given = overrides or {}
     problems: list[str] = []

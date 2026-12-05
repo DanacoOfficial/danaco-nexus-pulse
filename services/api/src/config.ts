@@ -6,7 +6,7 @@
 // Responsibility:   Single configuration module of the API service: reads DANACO_NEXUS_PULSE_* values, validates them at startup and exposes typed settings.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/api — jedyny moduł konfiguracji: zmienne DANACO_NEXUS_PULSE_* (typ, wartość domyślna albo wymagana,
@@ -35,22 +35,22 @@ export function describeConfiguration(env: EnvironmentReader) {
       host: env.text("API_HOST", { default: "127.0.0.1" }),
       port: env.integer("API_PORT", { required: true, min: 1, max: 65535 }),
       wsPath: env.text("WS_PATH", { default: "/ws", pattern: /^\/\S*$/ }),
-      // źródła dopuszczone do żądań między hostami (dev, aplikacja na innym porcie); produkcja za Caddy: puste
+      // Lista określa źródła dopuszczone do żądań między hostami (dev, aplikacja na innym porcie); produkcja za Caddy: puste.
       corsOrigins: env.list("CORS_ORIGINS", { default: [] }),
-      /** Największy rozmiar komunikatu WebSocket (bajty); domyślnie wartość biblioteki ws (100 MiB). */
+      /** Określa największy rozmiar komunikatu WebSocket (bajty); domyślnie wartość biblioteki ws (100 MiB). */
       wsMaxPayloadBytes: env.integer("WS_MAX_PAYLOAD_BYTES", { default: 104857600, min: 1024 }),
     },
     accounts: {
-      /** Adres wewnętrzny usługi kont (zapis rozmów zalogowanych użytkowników). */
+      /** Określa adres wewnętrzny usługi kont (zapis rozmów zalogowanych użytkowników). */
       url: env.url("ACCOUNTS_URL", { required: true }),
-      /** Limit czasu żądania do usługi kont (ms). */
+      /** Określa limit czasu żądania do usługi kont (ms). */
       timeoutMs: env.integer("ACCOUNTS_TIMEOUT_MS", { default: 4000, min: 100 }),
       /** Ile ostatnich wiadomości wznawianej rozmowy wraca do historii modelu. */
       resumeMessages: env.integer("RESUME_MESSAGES", { default: 20, min: 1 }),
     },
     features: readServiceFeatures(env),
     model: {
-      /** Pusty adres bramy = tryb zapasowy bez modelu. */
+      /** Pusty adres bramy oznacza tryb zapasowy bez modelu. */
       gatewayUrl: env.url("API_GATEWAY_URL", { default: "" }),
       token: env.secretFile("API_GATEWAY_TOKEN_FILE", { optional: true }),
       protocol: env.text("MODEL_PROTOCOL", { default: "anthropic-messages", allowed: MODEL_PROTOCOLS }),
@@ -61,7 +61,7 @@ export function describeConfiguration(env: EnvironmentReader) {
       systemPrefix: env.text("MODEL_SYSTEM_PREFIX", { default: "" }),
       name: env.text("MODEL_NAME", { default: "" }),
       maxTokens: env.integer("MODEL_MAX_TOKENS", { default: 2048, min: 1 }),
-      // prompt rozmowy z pliku (czytany przy każdej sesji — zmiana pliku działa bez restartu); zmienna z treścią tylko awaryjnie
+      // Prompt rozmowy pochodzi z pliku (czytany przy każdej sesji — zmiana pliku działa bez restartu); zmienna z treścią służy tylko awaryjnie.
       systemPrompt: () => promptFile() || promptText,
     },
     google: {
@@ -76,7 +76,7 @@ export function describeConfiguration(env: EnvironmentReader) {
         url: env.url("GOOGLE_TTS_URL", { default: "https://texttospeech.googleapis.com/v1/text:synthesize" }),
         language: env.text("TTS_LANGUAGE", { default: "pl-PL" }),
         tempo: env.decimal("TTS_SPEAKING_RATE", { default: 1.05, min: 0.25, max: 2 }),
-        // pierwsze zdanie idzie do syntezy samo (szybki start), kolejne w blokach co najmniej tylu znaków — ciągła intonacja
+        // Pierwsze zdanie idzie do syntezy samo (szybki start), a kolejne w blokach co najmniej tylu znaków, co zapewnia ciągłą intonację.
         charGroup: env.integer("TTS_GROUP_CHARS", { default: 160, min: 1 }),
         voice: env.text("TTS_VOICE", { default: "pl-PL-Chirp3-HD-Achird" }),
         sampleRate: env.integer("TTS_SAMPLE_RATE", { default: 24000, min: 8000 }),
@@ -92,9 +92,9 @@ export function describeConfiguration(env: EnvironmentReader) {
     limits: {
       maxMessagesPerSession: env.integer("MAX_MESSAGES_PER_SESSION", { default: 200, min: 1 }),
       maxTextLength: env.integer("MAX_TEXT_LENGTH", { default: 4000, min: 1 }),
-      // zapas czasu na sygnał klienta „voice.played” ponad szacowaną długość mowy (stan „mowa” → „bezczynny”)
+      // Zapas czasu na sygnał klienta „voice.played” ponad szacowaną długość mowy obowiązuje przy przejściu ze stanu „mowa” do stanu „bezczynny”.
       playbackSlackMs: env.integer("PLAYBACK_GRACE_MS", { default: 5000, min: 0 }),
-      /** Najdłuższe oczekiwanie na zgłoszenie końca odtwarzania przez klienta (ms). */
+      /** Określa najdłuższe oczekiwanie na zgłoszenie końca odtwarzania przez klienta (ms). */
       playbackMaxWaitMs: env.integer("PLAYBACK_MAX_WAIT_MS", { default: 120000, min: 1000 }),
       /** Szacowany czas mowy na jeden znak (ms); z tego liczony jest limit oczekiwania na koniec odtwarzania. */
       playbackMsPerChar: env.integer("PLAYBACK_MS_PER_CHAR", { default: 90, min: 1 }),

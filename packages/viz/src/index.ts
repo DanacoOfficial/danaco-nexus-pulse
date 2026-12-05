@@ -6,7 +6,7 @@
 // Responsibility:   WebGL voice visualizer renderer: takes a canvas and level and band readers, draws each frame and returns a handle to stop it.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // @nexus-pulse/viz — wizualizator głosu Nexus: animacja WebGL reagująca na mikrofon i mowę asystenta.
@@ -17,24 +17,24 @@ import { stepWeights, WEIGHTS_START, smoothBands, smoothLevel, type VizState, ty
 export { stepWeights, approach, smoothBands, smoothLevel, WEIGHTS_START } from "./state.js";
 export type { VizState, StateWeights } from "./state.js";
 
-/** Liczba pasm widma przekazywanych do shadera. */
+/** Określa liczbę pasm widma przekazywanych do shadera. */
 export const BAND_COUNT = 16;
 
 export interface SignalSource {
-  /** bieżący stan rozmowy */
+  /** Określa bieżący stan rozmowy. */
   state: () => VizState;
-  /** poziom głosu użytkownika z mikrofonu (0..1) */
+  /** Zawiera poziom głosu użytkownika z mikrofonu (0..1). */
   inputLevel: () => number;
-  /** poziom mowy asystenta (0..1) */
+  /** Zawiera poziom mowy asystenta (0..1). */
   outputLevel: () => number;
-  /** pasma widma aktywnego źródła (długość BAND_COUNT, 0..1) */
+  /** Zawiera pasma widma aktywnego źródła (długość BAND_COUNT, 0..1). */
   bands: () => ArrayLike<number>;
 }
 
 export interface RendererOptions {
-  /** zmniejsza ruch tła i falowania (preferencja użytkownika) */
+  /** Zmniejsza ruch tła i falowania (preferencja użytkownika). */
   reducedMotion?: boolean;
-  /** maksymalny stosunek pikseli urządzenia (domyślnie 1,5) */
+  /** Określa maksymalny stosunek pikseli urządzenia (domyślnie 1,5). */
   maxDpr?: number;
 }
 

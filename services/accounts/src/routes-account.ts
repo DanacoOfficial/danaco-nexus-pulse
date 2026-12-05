@@ -6,7 +6,7 @@
 // Responsibility:   HTTP routes for registration, login, logout, profile, settings, password, sessions, audit events and usage.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // services/accounts — trasy konta: rejestracja, logowanie, profil, hasło, ustawienia, sesje, aktywność, zużycie, opinie.
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";

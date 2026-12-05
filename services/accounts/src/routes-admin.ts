@@ -6,7 +6,7 @@
 // Responsibility:   HTTP routes for administrators: overview, account list, blocking, feedback and purge; guarded by the admin role.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/accounts — trasy administratora: przegląd, lista kont, blokowanie, opinie, czyszczenie danych. Wymagają roli `admin`.

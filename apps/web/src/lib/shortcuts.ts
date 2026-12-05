@@ -6,7 +6,7 @@
 // Responsibility:   Keyboard shortcut definitions and matcher for single keys and two-key sequences within the configured time window.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { webConfig } from "./config";
@@ -46,7 +46,7 @@ export function isTypingTarget(target: KeyEventLike["target"]): boolean {
 
 export type ShortcutId = ShortcutDefinition["id"];
 
-/** Maszyna stanu sekwencji „G + litera” z limitem czasu między klawiszami. */
+/** Maszyna stanu rozpoznaje sekwencję „G + litera” z limitem czasu między klawiszami. */
 export class ShortcutMatcher {
   private pendingG: number | null = null;
 

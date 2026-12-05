@@ -6,7 +6,7 @@
 // Responsibility:   Single configuration module of the e2e tests: reads DANACO_NEXUS_PULSE_E2E_* values and validates them before the run.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Konfiguracja środowiska testów e2e Nexus Pulse: jedyne miejsce odczytu zmiennych DANACO_NEXUS_PULSE_E2E_*

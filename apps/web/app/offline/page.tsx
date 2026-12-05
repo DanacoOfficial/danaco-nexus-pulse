@@ -6,7 +6,7 @@
 // Responsibility:   Page served by the service worker when the network is unavailable.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";

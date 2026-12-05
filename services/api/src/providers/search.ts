@@ -6,7 +6,7 @@
 // Responsibility:   Calls Google Programmable Search for a query and returns a short list of web sources.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/api — dostęp do internetu przez Google Programmable Search (JSON API). Daje asystentowi aktualne fakty.
@@ -19,7 +19,7 @@ interface ResultItem {
   snippet?: string;
 }
 
-/** Wyszukuje w internecie; zwraca listę źródeł. Pusta lista, gdy wyszukiwanie wyłączone lub niedostępne. */
+/** Wyszukuje w internecie; zwraca listę źródeł. Pusta lista oznacza, że wyszukiwanie jest wyłączone lub niedostępne. */
 export async function searchWeb(query: string, signal: AbortSignal): Promise<WebSource[]> {
   if (!config.features.search) return [];
   const key = config.google.key();

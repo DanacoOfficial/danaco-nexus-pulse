@@ -6,7 +6,7 @@
 // Responsibility:   Renders the administrator page: overview statistics, account list with search and blocking, and recent feedback from the accounts API.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";

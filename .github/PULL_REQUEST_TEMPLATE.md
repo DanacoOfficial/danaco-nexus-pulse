@@ -6,7 +6,7 @@
 <!-- Responsibility:   Pull request description template: change summary, checks run and release notes the author fills in. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 ## Zmiana

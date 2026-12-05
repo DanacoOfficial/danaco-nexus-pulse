@@ -6,7 +6,7 @@
 // Responsibility:   Playwright end-to-end tests of the start page, text mode, account creation and API contract against a running stage.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Testy e2e Nexus Pulse drogą użytkownika: strona startowa, tryb tekstowy (odpowiedź modelu w dymku),
 // konto (rejestracja, sesja, wylogowanie), service worker, kontrakt API.

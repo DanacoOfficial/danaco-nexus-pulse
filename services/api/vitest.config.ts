@@ -6,12 +6,12 @@
 // Responsibility:   Vitest configuration of the API package: sets the required variables for tests.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { defineConfig } from "vitest/config";
 
-// Wartości zmiennych wymaganych przez config.ts na czas testów (adresy lokalne, bez sieci).
+// Plik ustawia wartości zmiennych wymaganych przez config.ts na czas testów (adresy lokalne, bez sieci).
 export default defineConfig({
   test: {
     env: {

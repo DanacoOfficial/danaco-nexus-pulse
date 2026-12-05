@@ -6,7 +6,7 @@
 # Responsibility:   Issue form that collects a bug report (component, steps, expected and actual result) and labels it for triage.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 name: Błąd
 description: Zgłoszenie błędu w aplikacji, usługach albo przepisie wydań.

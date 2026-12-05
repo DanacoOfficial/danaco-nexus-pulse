@@ -6,12 +6,12 @@
 // Responsibility:   Password strength rules, address masking and the sliding-window rate limiter; pure logic returning verdicts and counters.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { config } from "./config.js";
 
-// services/accounts — bezpieczeństwo: ocena siły hasła, ograniczanie liczby prób (okno przesuwne w pamięci), maskowanie adresów e-mail i IP.
+// Moduł services/accounts obsługuje bezpieczeństwo: ocenę siły hasła, ograniczanie liczby prób (okno przesuwne w pamięci), maskowanie adresów e-mail i IP.
 
 export interface PasswordReport {
   ok: boolean;
@@ -44,7 +44,7 @@ const COMMON_PASSWORDS = new Set([
   "letmein123",
 ]);
 
-/** Ocena hasła: długość, różnorodność znaków, popularne hasła, zawieranie części adresu e-mail. Wynik 0–4. */
+/** Ocenia hasło według długości, różnorodności znaków, popularnych haseł i zawierania części adresu e-mail. Wynik mieści się w zakresie 0–4. */
 export function checkPassword(password: string, email = ""): PasswordReport {
   const problems: PasswordProblem[] = [];
   if (password.length < MIN_PASSWORD_LENGTH) problems.push("too_short");
@@ -88,7 +88,7 @@ export interface RateLimitDecision {
   retryAfterMs: number;
 }
 
-/** Okno przesuwne: nie więcej niż `limit` zdarzeń na klucz w oknie `windowMs`. Czas wstrzykiwany do testów. */
+/** Okno przesuwne dopuszcza nie więcej niż `limit` zdarzeń na klucz w oknie `windowMs`. Czas jest wstrzykiwany do testów. */
 export class SlidingWindowLimiter {
   private readonly events = new Map<string, number[]>();
 
@@ -112,7 +112,7 @@ export class SlidingWindowLimiter {
     return { allowed: true, remaining: this.limit - fresh.length, retryAfterMs: 0 };
   }
 
-  /** Czyści zapis klucza (np. po udanym logowaniu). */
+  /** Czyści zapis klucza, na przykład po udanym logowaniu. */
   reset(key: string): void {
     this.events.delete(key);
   }

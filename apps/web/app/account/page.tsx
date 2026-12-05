@@ -6,7 +6,7 @@
 // Responsibility:   Renders the account page: login and registration form for guests, profile, security, sessions and usage tabs for signed-in users.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";

@@ -6,7 +6,7 @@
 // Responsibility:   Converts a stored conversation to Markdown, plain text or JSON for download.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/accounts — eksport rozmowy do JSON, Markdown i zwykłego tekstu (czysta logika, testowana jednostkowo).
@@ -111,7 +111,7 @@ export function renderExport(conversation: ExportConversation, format: ExportFor
   }
 }
 
-/** Bezpieczna nazwa pliku z tytułu rozmowy: małe litery, bez znaków specjalnych, polskie litery zamienione, do 60 znaków. */
+/** Tworzy bezpieczną nazwę pliku z tytułu rozmowy: małe litery, bez znaków specjalnych, polskie litery zamienione, do 60 znaków. */
 export function exportFileName(title: string, extension: string): string {
   const map: Record<string, string> = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
   const base = title

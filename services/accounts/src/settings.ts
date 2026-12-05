@@ -6,12 +6,12 @@
 // Responsibility:   User settings schema, defaults and sanitizing of client input into a complete valid settings object.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { config } from "./config.js";
 
-// services/accounts — ustawienia konta: schemat, wartości domyślne i oczyszczanie danych od klienta (czysta logika, testowana jednostkowo).
+// Moduł services/accounts obsługuje ustawienia konta: schemat, wartości domyślne i oczyszczanie danych od klienta (czysta logika, testowana jednostkowo).
 
 export type Theme = "dark" | "light" | "system";
 export type Language = "pl" | "en";
@@ -35,9 +35,9 @@ export interface UserSettings {
   keyboardShortcuts: boolean;
   /** Dłuższy czas ciszy przed zakończeniem wypowiedzi użytkownika (ms). */
   silenceMs: number;
-  /** Własna instrukcja dla asystenta (do MAX_INSTRUCTION_LENGTH znaków). */
+  /** Zawiera własną instrukcję dla asystenta (do MAX_INSTRUCTION_LENGTH znaków). */
   customInstruction: string;
-  /** Zakończenie onboardingu (nie pokazuj ponownie). */
+  /** Oznacza zakończenie onboardingu (nie pokazuj ponownie). */
   onboardingDone: boolean;
 }
 
@@ -96,7 +96,7 @@ export function cleanInstruction(value: unknown): string {
   return withoutControl.trim().slice(0, MAX_INSTRUCTION_LENGTH);
 }
 
-/** Pełny obiekt ustawień z dowolnych danych (nieznane pola odrzucone, brakujące uzupełnione z `base`). */
+/** Buduje pełny obiekt ustawień z dowolnych danych (nieznane pola odrzuca, brakujące uzupełnia z `base`). */
 export function normalizeSettings(input: unknown, base: UserSettings = DEFAULT_SETTINGS): UserSettings {
   const source = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
   const result: UserSettings = { ...base };
@@ -120,7 +120,7 @@ export function applySettingsPatch(current: UserSettings, patch: unknown): UserS
   return normalizeSettings(patch, current);
 }
 
-/** Lista pól różniących się między dwoma zestawami (do dziennika zdarzeń; bez wartości instrukcji). */
+/** Zwraca listę pól różniących się między dwoma zestawami (do dziennika zdarzeń; bez wartości instrukcji). */
 export function changedSettingKeys(before: UserSettings, after: UserSettings): string[] {
   return (Object.keys(after) as (keyof UserSettings)[]).filter((key) => before[key] !== after[key]).map(String);
 }

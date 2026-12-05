@@ -7,7 +7,7 @@
 # Responsibility:   Pre-commit hook: whitespace, project standard (--staged), formatting, static analysis and gitleaks on staged changes.
 # Dependencies:     tools/standard/check-project-standard.py, prettier, ruff, shellcheck, gitleaks
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 # Hook pre-commit Nexus Pulse: kontrola zmiany przed utworzeniem rewizji.

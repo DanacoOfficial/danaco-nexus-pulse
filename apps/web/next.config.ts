@@ -6,7 +6,7 @@
 // Responsibility:   Next.js build configuration: standalone output, workspace packages, PWA plugin and build-time values read through src/lib/config.ts.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import withSerwistInit from "@serwist/next";
@@ -17,7 +17,7 @@ import { WEB_VARIABLES, loadConfiguration, processSource } from "./src/lib/confi
 const source = processSource();
 const configuration = loadConfiguration(source);
 
-// PWA z automatyczną aktualizacją (Serwist). Sterowane flagą: przy wyłączonej funkcji service worker nie jest wpinany.
+// Aplikacja PWA aktualizuje się automatycznie dzięki Serwist. Flaga steruje funkcją: przy wyłączonej funkcji service worker nie jest wpinany.
 const withSerwist = withSerwistInit({
   swSrc: "app/sw.ts",
   swDest: "public/sw.js",
@@ -36,11 +36,11 @@ const nextConfig: NextConfig = {
     "@nexus-pulse/viz",
   ],
   webpack: (config) => {
-    // pakiety workspace importują sąsiednie pliki z rozszerzeniem .js (NodeNext); webpack ma je mapować na źródła TS
+    // Pakiety workspace importują sąsiednie pliki z rozszerzeniem .js (NodeNext), dlatego webpack ma je mapować na źródła TS.
     config.resolve.extensionAlias = { ...config.resolve.extensionAlias, ".js": [".ts", ".tsx", ".js"] };
     return config;
   },
-  // wartości zmiennych aplikacji wstawiane do kodu przy budowie (puste = wartość domyślna z modułu konfiguracji)
+  // Wartości zmiennych aplikacji są wstawiane do kodu przy budowie, a puste pole oznacza wartość domyślną z modułu konfiguracji.
   env: Object.fromEntries(WEB_VARIABLES.map((name) => [name, source[name] ?? ""])),
 };
 

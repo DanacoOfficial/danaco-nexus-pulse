@@ -6,7 +6,7 @@
 <!-- Responsibility:   Describes the project tools: database tool, DNS tool, usage and cleanup rules. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # tools — narzędzia projektu Nexus Pulse

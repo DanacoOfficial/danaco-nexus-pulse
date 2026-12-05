@@ -6,7 +6,7 @@
 // Responsibility:   Renders parsed Markdown blocks and inline nodes of assistant answers as safe React elements.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import type * as React from "react";

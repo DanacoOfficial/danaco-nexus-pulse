@@ -6,7 +6,7 @@
 // Responsibility:   Full-screen intro animation shown before the conversation screen; honors reduced motion and shortens for returning visitors.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
@@ -29,7 +29,7 @@ export function EntryAnimation({ onDone }: { onDone: () => void }): React.JSX.El
       try {
         sessionStorage.setItem("nexus-pulse-entered", "1");
       } catch {
-        /* brak sessionStorage nie przerywa wejścia */
+        /* Brak sessionStorage nie przerywa wejścia. */
       }
       onDone();
     }, duration + 700);

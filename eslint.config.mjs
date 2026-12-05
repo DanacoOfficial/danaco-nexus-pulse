@@ -6,7 +6,7 @@
 // Responsibility:   ESLint flat configuration: TypeScript and React rules, ignored build output and unused-variable policy.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Konfiguracja ESLint (flat config) dla monorepo Nexus Pulse: TypeScript + React, bez reguł stylu (Prettier).
