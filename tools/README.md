@@ -15,11 +15,11 @@ woła go `deploy/steps/activate-server` przy każdym wydaniu elementu `server`. 
 
 ## Wykaz
 
-| Plik/katalog            | Rola                                                                                                                                                                                           | Kto tworzy     | Trwały |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------ |
-| `README.md`             | ten opis                                                                                                                                                                                       | konto projektu | tak    |
-| `danaco-nexus-pulse-db` | `init ETAP --project-dir DIR` (initdb klastra w `data/<etap>/server/databases/postgresql`, root) i `migrate ETAP --project-dir DIR` (rola, baza, migracje z `databases/postgresql/migrations`) | konto projektu | tak    |
-| `dns/`                  | rekordy DNS w strefie OVH (`ustaw-dns.py`)                                                                                                                                                     | konto projektu | tak    |
+| Plik/katalog            | Rola                                                                                                                                                                                   | Kto tworzy     | Trwały |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------ |
+| `README.md`             | ten opis                                                                                                                                                                               | konto projektu | tak    |
+| `danaco-nexus-pulse-db` | `init STAGE --project-dir DIR` (initdb klastra w `data/<stage>/server/databases/postgresql`, root) i `migrate STAGE --project-dir DIR` (rola, baza, migracje z `databases/migrations`) | konto projektu | tak    |
+| `dns/`                  | rekordy DNS w strefie OVH (`set-dns.py`)                                                                                                                                               | konto projektu | tak    |
 
 ## Sprzątanie
 

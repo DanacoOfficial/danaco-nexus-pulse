@@ -1,80 +1,84 @@
 #!/bin/bash
 # danaco-nexus-pulse-db — baza PostgreSQL projektu Nexus Pulse na etapie (klaster własny projektu, tylko gniazdo).
-#   init    ETAP --project-dir DIR   initdb klastra (gdy pusty) jako konto danaco-nexus-pulse-db; wymaga root
-#   migrate ETAP --project-dir DIR   rola danaco_nexus_pulse, baza nexus_pulse, migracje z databases/postgresql/migrations
-#                                   (rejestr zastosowanych w tabeli migracje); wymaga działającej jednostki postgres etapu
+#   init    STAGE --project-dir DIR   initdb klastra (gdy pusty) jako konto danaco-nexus-pulse-db; wymaga root
+#   migrate STAGE --project-dir DIR   rola danaco_nexus_pulse, baza nexus_pulse, migracje z katalogu databases/migrations
+#                                    (rejestr zastosowanych w tabeli schema_migrations); wymaga działającej jednostki postgres etapu
 # Hasło roli: plik wskazany NEXUS_PULSE_DB_PASSWORD_FILE (gdy brak — rola bez hasła, dostęp tylko przez gniazdo 0770).
+# Zmienne dla prób na klastrze tymczasowym (poza root): NEXUS_PULSE_DB_SOCKET_DIR (katalog gniazda),
+# NEXUS_PULSE_DB_RUN_AS=none (bez zmiany konta), NEXUS_PULSE_DB_SUPERUSER (rola administracyjna klastra).
 set -euo pipefail
 
-POLECENIE=${1:-}; ETAP=${2:-}; shift 2 || true
-PROJEKT_DIR=""
+COMMAND=${1:-}; STAGE=${2:-}; shift 2 || true
+PROJECT_DIR=""
 while [ $# -gt 0 ]; do
 	case "$1" in
-		--project-dir) PROJEKT_DIR=${2:?}; shift 2 ;;
+		--project-dir) PROJECT_DIR=${2:?}; shift 2 ;;
 		*) echo "nieznany argument: $1" >&2; exit 2 ;;
 	esac
 done
-[ -n "$ETAP" ] && [ -n "$PROJEKT_DIR" ] || { echo "użycie: $0 init|migrate ETAP --project-dir DIR" >&2; exit 2; }
+[ -n "$STAGE" ] && [ -n "$PROJECT_DIR" ] || { echo "użycie: $0 init|migrate STAGE --project-dir DIR" >&2; exit 2; }
 
 PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
 export LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
-BAZA_DIR="$PROJEKT_DIR/data/$ETAP/server/databases/postgresql"
-PGDATA="$BAZA_DIR/data" SOCK="/run/danaco-nexus-pulse-$ETAP"
-KONTO_DB=danaco-nexus-pulse-db GRUPA=danaco-nexus-pulse
-ROLA=${NEXUS_PULSE_DB_USER:-danaco_nexus_pulse} NAZWA=${NEXUS_PULSE_DB_NAME:-nexus_pulse}
-MIGRACJE_DIR=$(cd "$(dirname "$0")/.." && pwd)/databases/postgresql/migrations
+DB_DIR="$PROJECT_DIR/data/$STAGE/server/databases/postgresql"
+PGDATA="$DB_DIR/data" SOCKET_DIR="${NEXUS_PULSE_DB_SOCKET_DIR:-/run/danaco-nexus-pulse-$STAGE}"
+DB_ACCOUNT=danaco-nexus-pulse-db DB_GROUP=danaco-nexus-pulse
+ROLE=${NEXUS_PULSE_DB_USER:-danaco_nexus_pulse} DB_NAME=${NEXUS_PULSE_DB_NAME:-nexus_pulse}
+MIGRATIONS_DIR=$(cd "$(dirname "$0")/.." && pwd)/databases/migrations
 
-jako_db() { runuser -u "$KONTO_DB" -- "$@"; }
-sql() { jako_db "$PG_BIN/psql" -h "$SOCK" -U "$KONTO_DB" -X -q -v ON_ERROR_STOP=1 "$@"; }
+run_as_db() {
+	if [ "${NEXUS_PULSE_DB_RUN_AS:-}" = none ]; then "$@"; else runuser -u "$DB_ACCOUNT" -- "$@"; fi
+}
+sql() { run_as_db "$PG_BIN/psql" -h "$SOCKET_DIR" -U "${NEXUS_PULSE_DB_SUPERUSER:-$DB_ACCOUNT}" -X -q -v ON_ERROR_STOP=1 "$@"; }
 
-case "$POLECENIE" in
+case "$COMMAND" in
 	init)
 		[ "$(id -u)" = 0 ] || { echo "init: wymaga root" >&2; exit 1; }
-		id "$KONTO_DB" >/dev/null 2>&1 || { echo "init: brak konta systemowego $KONTO_DB (zakłada admin, grupa $GRUPA)" >&2; exit 1; }
-		mkdir -p "$PGDATA" "$SOCK"
-		chown -R "$KONTO_DB:$GRUPA" "$BAZA_DIR"
-		chmod 0750 "$BAZA_DIR" && chmod 0700 "$PGDATA" && chmod 0770 "$SOCK"
+		id "$DB_ACCOUNT" >/dev/null 2>&1 || { echo "init: brak konta systemowego $DB_ACCOUNT (zakłada admin, grupa $DB_GROUP)" >&2; exit 1; }
+		mkdir -p "$PGDATA" "$SOCKET_DIR"
+		chown -R "$DB_ACCOUNT:$DB_GROUP" "$DB_DIR"
+		chmod 0750 "$DB_DIR" && chmod 0700 "$PGDATA" && chmod 0770 "$SOCKET_DIR"
 		if [ ! -s "$PGDATA/PG_VERSION" ]; then
-			jako_db "$PG_BIN/initdb" -D "$PGDATA" --locale-provider=icu --icu-locale=pl-PL -E UTF8 \
-				-U "$KONTO_DB" --auth-local=peer --auth-host=reject >"$BAZA_DIR/initdb.log" 2>&1
+			run_as_db "$PG_BIN/initdb" -D "$PGDATA" --locale-provider=icu --icu-locale=pl-PL -E UTF8 \
+				-U "$DB_ACCOUNT" --auth-local=peer --auth-host=reject >"$DB_DIR/initdb.log" 2>&1
 			# usługi łączą się rolą aplikacyjną przez gniazdo 0770 (grupa projektu); peer dla konta klastra
 			cat >"$PGDATA/pg_hba.conf" <<HBA
-# Nexus Pulse — dostęp wyłącznie przez gniazdo uniksowe klastra projektu (0770, grupa $GRUPA).
-local   all   $KONTO_DB   peer
-local   $NAZWA   $ROLA   trust
+# Nexus Pulse — dostęp wyłącznie przez gniazdo uniksowe klastra projektu (0770, grupa $DB_GROUP).
+local   all   $DB_ACCOUNT   peer
+local   $DB_NAME   $ROLE   trust
 HBA
-			chown "$KONTO_DB:$GRUPA" "$PGDATA/pg_hba.conf"
+			chown "$DB_ACCOUNT:$DB_GROUP" "$PGDATA/pg_hba.conf"
 			echo "init: klaster założony w $PGDATA"
 		else
 			echo "init: klaster już istnieje ($PGDATA)"
 		fi
 		;;
 	migrate)
-		[ -S "$SOCK/.s.PGSQL.5432" ] || { echo "migrate: brak gniazda $SOCK — jednostka postgres etapu nie działa" >&2; exit 1; }
-		HASLO=""
-		[ -n "${NEXUS_PULSE_DB_PASSWORD_FILE:-}" ] && [ -r "$NEXUS_PULSE_DB_PASSWORD_FILE" ] && HASLO=$(tr -d '\n' <"$NEXUS_PULSE_DB_PASSWORD_FILE")
-		if [ "$(sql -d postgres -At -c "select 1 from pg_roles where rolname = '$ROLA'")" != 1 ]; then
-			sql -d postgres -c "create role \"$ROLA\" login"
+		[ -S "$SOCKET_DIR/.s.PGSQL.5432" ] || { echo "migrate: brak gniazda $SOCKET_DIR — jednostka postgres etapu nie działa" >&2; exit 1; }
+		PASSWORD=""
+		[ -n "${NEXUS_PULSE_DB_PASSWORD_FILE:-}" ] && [ -r "$NEXUS_PULSE_DB_PASSWORD_FILE" ] && PASSWORD=$(tr -d '\n' <"$NEXUS_PULSE_DB_PASSWORD_FILE")
+		if [ "$(sql -d postgres -At -c "select 1 from pg_roles where rolname = '$ROLE'")" != 1 ]; then
+			sql -d postgres -c "create role \"$ROLE\" login"
 		fi
-		if [ -n "$HASLO" ]; then
-			sql -d postgres -v haslo="$HASLO" -f - <<'SQL'
-alter role :"rola" password :'haslo';
+		if [ -n "$PASSWORD" ]; then
+			sql -d postgres -v role="$ROLE" -v password="$PASSWORD" -f - <<'SQL'
+alter role :"role" password :'password';
 SQL
 		fi
-		if [ "$(sql -d postgres -At -c "select 1 from pg_database where datname = '$NAZWA'")" != 1 ]; then
-			sql -d postgres -c "create database \"$NAZWA\" owner \"$ROLA\""
+		if [ "$(sql -d postgres -At -c "select 1 from pg_database where datname = '$DB_NAME'")" != 1 ]; then
+			sql -d postgres -c "create database \"$DB_NAME\" owner \"$ROLE\""
 		fi
-		sql -d "$NAZWA" -c "create table if not exists migracje (nazwa text primary key, zastosowano timestamptz not null default now())"
-		for plik in "$MIGRACJE_DIR"/*.sql; do
-			nazwa=$(basename "$plik")
-			if [ "$(sql -d "$NAZWA" -At -c "select 1 from migracje where nazwa = '$nazwa'")" = 1 ]; then continue; fi
-			sql -d "$NAZWA" -1 -f "$plik"
-			sql -d "$NAZWA" -c "insert into migracje (nazwa) values ('$nazwa')"
-			sql -d "$NAZWA" -c "grant all on all tables in schema public to \"$ROLA\"; grant all on all sequences in schema public to \"$ROLA\""
-			echo "migrate: zastosowano $nazwa"
+		sql -d "$DB_NAME" -c "create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())"
+		for file in "$MIGRATIONS_DIR"/*.sql; do
+			name=$(basename "$file")
+			if [ "$(sql -d "$DB_NAME" -At -c "select 1 from schema_migrations where name = '$name'")" = 1 ]; then continue; fi
+			sql -d "$DB_NAME" -1 -f "$file"
+			sql -d "$DB_NAME" -c "insert into schema_migrations (name) values ('$name')"
+			sql -d "$DB_NAME" -c "grant all on all tables in schema public to \"$ROLE\"; grant all on all sequences in schema public to \"$ROLE\""
+			echo "migrate: zastosowano $name"
 		done
-		echo "migrate: baza $NAZWA aktualna"
+		echo "migrate: baza $DB_NAME aktualna"
 		;;
 	*)
-		echo "użycie: $0 init|migrate ETAP --project-dir DIR" >&2; exit 2 ;;
+		echo "użycie: $0 init|migrate STAGE --project-dir DIR" >&2; exit 2 ;;
 esac
