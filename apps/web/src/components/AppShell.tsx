@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ShortcutMatcher, SHORTCUTS } from "@/lib/shortcuts";
 import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
+import { BrandMark } from "./BrandMark";
 import { Avatar, Kbd, Menu, MenuItem, Modal } from "./ui";
 
 interface NavItem {
@@ -22,7 +23,7 @@ const NAV: readonly NavItem[] = [
 export function Brand(): React.JSX.Element {
   return (
     <a className="nz-brand" href="/" aria-label="Nexus Pulse">
-      <img src="/ikony/sygnet.svg" alt="" width={26} height={26} />
+      <BrandMark size={26} />
       <span>
         nexus <b>pulse</b>
       </span>
@@ -82,7 +83,7 @@ export function UserMenu(): React.JSX.Element {
   if (status === "loading") return <span className="nz-user-skeleton" aria-hidden="true" />;
   if (!user) {
     return (
-      <a className="nz-button" data-variant="secondary" data-size="sm" href="/konto">
+      <a className="nz-button" data-variant="secondary" data-size="sm" href="/account">
         {t("nav.login")}
       </a>
     );
@@ -101,7 +102,7 @@ export function UserMenu(): React.JSX.Element {
         <strong>{user.name}</strong>
         <span className="nz-muted">{user.email}</span>
       </div>
-      <MenuItem href="/konto">{t("nav.account")}</MenuItem>
+      <MenuItem href="/account">{t("nav.account")}</MenuItem>
       <MenuItem href="/conversations">{t("nav.conversations")}</MenuItem>
       <MenuItem href="/settings">{t("nav.settings")}</MenuItem>
       {user.role === "admin" && <MenuItem href="/admin">{t("nav.admin")}</MenuItem>}

@@ -3,9 +3,9 @@
 // strumieniowego gRPC bez zmiany wywołań orkiestratora.
 import { config } from "../config.js";
 
-export interface WynikRozpoznania {
-  tekst: string;
-  pewnosc: number;
+export interface RecognitionResult {
+  text: string;
+  confidence: number;
 }
 
 /**
@@ -14,37 +14,37 @@ export interface WynikRozpoznania {
  * @param kodowanie kodowanie zgodne z Google (np. "LINEAR16", "WEBM_OPUS", "OGG_OPUS")
  * @param probkowanie częstotliwość próbkowania audio
  */
-export async function rozpoznaj(
+export async function recognize(
   audioBase64: string,
-  kodowanie: string,
-  probkowanie: number,
-  sygnal: AbortSignal,
-): Promise<WynikRozpoznania> {
-  const klucz = config.google.key();
-  if (!klucz || !audioBase64) return { tekst: "", pewnosc: 0 };
+  encoding: string,
+  sampleRate: number,
+  signal: AbortSignal,
+): Promise<RecognitionResult> {
+  const key = config.google.key();
+  if (!key || !audioBase64) return { text: "", confidence: 0 };
 
   const url = new URL("https://speech.googleapis.com/v1/speech:recognize");
-  url.searchParams.set("key", klucz);
-  const cialo = {
+  url.searchParams.set("key", key);
+  const body = {
     config: {
-      encoding: kodowanie,
-      sampleRateHertz: probkowanie,
-      languageCode: config.google.stt.jezyk,
+      encoding: encoding,
+      sampleRateHertz: sampleRate,
+      languageCode: config.google.stt.language,
       model: config.google.stt.model,
       enableAutomaticPunctuation: true,
     },
     audio: { content: audioBase64 },
   };
-  const odp = await fetch(url, {
+  const response = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(cialo),
-    signal: sygnal,
+    body: JSON.stringify(body),
+    signal: signal,
   });
-  if (!odp.ok) throw new Error(`STT: HTTP ${odp.status} ${(await odp.text()).slice(0, 300)}`);
-  const dane = (await odp.json()) as {
+  if (!response.ok) throw new Error(`STT: HTTP ${response.status} ${(await response.text()).slice(0, 300)}`);
+  const data = (await response.json()) as {
     results?: Array<{ alternatives?: Array<{ transcript?: string; confidence?: number }> }>;
   };
-  const najlepsza = dane.results?.[0]?.alternatives?.[0];
-  return { tekst: (najlepsza?.transcript ?? "").trim(), pewnosc: najlepsza?.confidence ?? 0 };
+  const bestAlternative = data.results?.[0]?.alternatives?.[0];
+  return { text: (bestAlternative?.transcript ?? "").trim(), confidence: bestAlternative?.confidence ?? 0 };
 }

@@ -19,10 +19,10 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
   for (const action of ["block", "unblock"] as const) {
     app.post<{ Params: { id: string } }>(`/api/auth/admin/accounts/:id/${action}`, async (req, reply) => {
       if (!(await requireAdmin(req, reply)) || !(await limitWrites(req, reply))) return reply;
-      if (!isUuid(req.params.id)) return badRequest(reply, "niepoprawny_identyfikator");
-      if (req.params.id === req.auth!.accountId) return badRequest(reply, "nie_mozna_zablokowac_siebie");
+      if (!isUuid(req.params.id)) return badRequest(reply, "invalid_id");
+      if (req.params.id === req.auth!.accountId) return badRequest(reply, "cannot_block_self");
       const ok = await store.adminSetBlocked(req.params.id, action === "block");
-      if (!ok) return reply.code(404).send({ blad: "nie_znaleziono" });
+      if (!ok) return reply.code(404).send({ error: "not_found" });
       await store.logEvent(req.auth!.accountId, `admin.account_${action}`, { target: req.params.id }, clientIp(req));
       return reply.send({ ok: true });
     });

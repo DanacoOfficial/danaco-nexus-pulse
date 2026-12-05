@@ -221,7 +221,7 @@ export async function request<T>(
     const retry = response.headers.get("retry-after");
     throw new ApiError(
       response.status,
-      typeof data.blad === "string" ? data.blad : "unknown_error",
+      typeof data.error === "string" ? data.error : "unknown_error",
       data,
       retry ? Number(retry) || null : null,
     );
@@ -233,10 +233,10 @@ export const api = {
   me: (signal?: AbortSignal) =>
     request<{ user: Profile; settings: UserSettings }>("GET", "/api/auth/me", signal ? { signal } : {}),
   login: (email: string, password: string) =>
-    request<{ uzytkownik: { id: string } }>("POST", "/api/auth/login", { body: { email, haslo: password } }),
+    request<{ user: { id: string } }>("POST", "/api/auth/login", { body: { email, password: password } }),
   register: (email: string, name: string, password: string) =>
-    request<{ uzytkownik: { id: string } }>("POST", "/api/auth/register", {
-      body: { email, nazwa: name, haslo: password },
+    request<{ user: { id: string } }>("POST", "/api/auth/register", {
+      body: { email, name: name, password: password },
     }),
   logout: () => request<{ ok: true }>("POST", "/api/auth/logout"),
   checkPassword: (password: string, email: string) =>

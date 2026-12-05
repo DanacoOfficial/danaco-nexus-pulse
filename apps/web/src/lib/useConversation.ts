@@ -3,20 +3,20 @@
 // Wizualizator czyta poziomy i pasma widma z obiektu `signals` co klatkę (bez renderowania Reacta).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
-  KomunikatKlienta,
-  KomunikatSerwera,
-  KonfiguracjaKlienta,
-  StanAsystenta,
-  UstawieniaRozmowy,
-  ZrodloInternetowe,
+  ClientMessage,
+  ServerMessage,
+  ClientConfig,
+  AssistantState,
+  ConversationSettings,
+  WebSource,
 } from "@nexus-pulse/contracts";
 import { CONTRACT_VERSION } from "@nexus-pulse/contracts";
-import { KlientGlosu } from "@nexus-pulse/voice";
+import { VoiceClient } from "@nexus-pulse/voice";
 
 export interface ConversationMessage {
   role: "user" | "assistant";
   text: string;
-  sources?: ZrodloInternetowe[];
+  sources?: WebSource[];
 }
 
 export interface VoiceSignals {
@@ -30,7 +30,7 @@ export interface VoiceSignals {
 
 export interface ConversationState {
   connected: boolean;
-  state: StanAsystenta;
+  state: AssistantState;
   listening: boolean;
   transcript: string;
   messages: ConversationMessage[];
@@ -51,7 +51,7 @@ export interface ConversationState {
 export interface ConversationOptions {
   /** czekaj z połączeniem do czasu wczytania ustawień konta */
   ready?: boolean;
-  settings?: UstawieniaRozmowy;
+  settings?: ConversationSettings;
   conversationId?: string | null;
   mode?: "voice" | "text";
 }
@@ -73,11 +73,7 @@ interface Turn {
 
 const newTurn = (): Turn => ({ audio: false, ended: false, reported: false });
 
-function mergeAnswer(
-  messages: ConversationMessage[],
-  text: string,
-  sources?: ZrodloInternetowe[],
-): ConversationMessage[] {
+function mergeAnswer(messages: ConversationMessage[], text: string, sources?: WebSource[]): ConversationMessage[] {
   const last = messages[messages.length - 1];
   const entry: ConversationMessage = { role: "assistant", text, ...(sources ? { sources } : {}) };
   if (last && last.role === "assistant") return [...messages.slice(0, -1), entry];
@@ -90,7 +86,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
   optionsRef.current = options;
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
-  const [state, setState] = useState<StanAsystenta>("bezczynny");
+  const [state, setState] = useState<AssistantState>("idle");
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
@@ -99,24 +95,24 @@ export function useConversation(options: ConversationOptions = {}): Conversation
 
   const socket = useRef<WebSocket | null>(null);
   const seq = useRef(0);
-  const voice = useRef<KlientGlosu | null>(null);
+  const voice = useRef<VoiceClient | null>(null);
   const answerBuffer = useRef("");
   const turn = useRef<Turn>(newTurn());
 
   const signals = useMemo<VoiceSignals>(
     () => ({
-      inputLevel: () => voice.current?.poziomUzytkownika ?? 0,
-      outputLevel: () => voice.current?.poziomMowy ?? 0,
-      bands: () => voice.current?.pasma(16) ?? [],
+      inputLevel: () => voice.current?.userLevel ?? 0,
+      outputLevel: () => voice.current?.speechLevel ?? 0,
+      bands: () => voice.current?.bands(16) ?? [],
     }),
     [],
   );
 
   const send = useCallback(
-    <T extends KomunikatKlienta["typ"]>(typ: T, dane: Extract<KomunikatKlienta, { typ: T }>["dane"]) => {
+    <T extends ClientMessage["type"]>(type: T, data: Extract<ClientMessage, { type: T }>["data"]) => {
       const ws = socket.current;
       if (!ws || ws.readyState !== WebSocket.OPEN) return;
-      ws.send(JSON.stringify({ typ, id: crypto.randomUUID(), seq: ++seq.current, ts: Date.now(), dane }));
+      ws.send(JSON.stringify({ type, id: crypto.randomUUID(), seq: ++seq.current, ts: Date.now(), data }));
     },
     [],
   );
@@ -124,9 +120,9 @@ export function useConversation(options: ConversationOptions = {}): Conversation
   /** Koniec mowy tury: dźwięk odegrany do końca — serwer może przejść do „bezczynny”. */
   const checkSpeechEnd = useCallback(() => {
     const t = turn.current;
-    if (t.audio && t.ended && !t.reported && !(voice.current?.mowi ?? false)) {
+    if (t.audio && t.ended && !t.reported && !(voice.current?.speaks ?? false)) {
       t.reported = true;
-      send("glos.odtworzono", {});
+      send("voice.played", {});
     }
   }, [send]);
 
@@ -136,24 +132,24 @@ export function useConversation(options: ConversationOptions = {}): Conversation
 
   useEffect(() => {
     if (!ready) return;
-    const client = new KlientGlosu();
+    const client = new VoiceClient();
     voice.current = client;
-    client.naKoniecOdtwarzania = () => checkSpeechEnd();
+    client.onPlaybackEnd = () => checkSpeechEnd();
     let closed = false;
 
     async function connect(): Promise<void> {
       try {
         const response = await fetch(`${API_BASE}/api/config`);
-        const config = (await response.json()) as KonfiguracjaKlienta;
-        setFeatures({ voice: config.funkcje.glos, text: config.funkcje.tekst, search: config.funkcje.wyszukiwanie });
+        const config = (await response.json()) as ClientConfig;
+        setFeatures({ voice: config.features.voice, text: config.features.text, search: config.features.search });
         const ws = new WebSocket(socketUrl(config.wsPath));
         socket.current = ws;
         ws.onopen = () => {
           setConnected(true);
           const o = optionsRef.current;
-          send("sesja.start", {
-            tryb: o.mode === "text" ? "tekst" : "glos",
-            jezyk: "pl-PL",
+          send("session.start", {
+            mode: o.mode === "text" ? "text" : "voice",
+            language: "pl-PL",
             ...(o.conversationId ? { conversationId: o.conversationId } : {}),
             ...(o.settings ? { settings: o.settings } : {}),
           });
@@ -162,55 +158,55 @@ export function useConversation(options: ConversationOptions = {}): Conversation
           setConnected(false);
           if (!closed) setTimeout(() => void connect(), 2000);
         };
-        ws.onmessage = (event) => handle(JSON.parse(event.data as string) as KomunikatSerwera);
+        ws.onmessage = (event) => handle(JSON.parse(event.data as string) as ServerMessage);
       } catch {
         if (!closed) setTimeout(() => void connect(), 2000);
       }
     }
 
-    function handle(m: KomunikatSerwera): void {
-      switch (m.typ) {
-        case "sesja.gotowa":
+    function handle(m: ServerMessage): void {
+      switch (m.type) {
+        case "session.ready":
           // niezgodna wersja major — klient i serwer rozjechane
-          if (m.dane.wersjaKontraktu.split(".")[0] !== CONTRACT_VERSION.split(".")[0]) setState("bezczynny");
+          if (m.data.contractVersion.split(".")[0] !== CONTRACT_VERSION.split(".")[0]) setState("idle");
           break;
-        case "stan":
-          setState(m.dane.stan);
+        case "state":
+          setState(m.data.state);
           break;
-        case "transkrypcja":
-          setTranscript(m.dane.tekst);
-          if (!m.dane.czesciowa) {
-            setMessages((list) => [...list, { role: "user", text: m.dane.tekst }]);
+        case "transcript":
+          setTranscript(m.data.text);
+          if (!m.data.partial) {
+            setMessages((list) => [...list, { role: "user", text: m.data.text }]);
             setTranscript("");
             startTurn();
           }
           break;
-        case "odpowiedz.fragment": {
-          answerBuffer.current += m.dane.tekst;
+        case "answer.fragment": {
+          answerBuffer.current += m.data.text;
           const text = answerBuffer.current;
           setMessages((list) => mergeAnswer(list, text));
           break;
         }
-        case "odpowiedz.koniec": {
+        case "answer.end": {
           const text = answerBuffer.current;
-          const sources = m.dane.zrodla;
+          const sources = m.data.sources;
           setMessages((list) => mergeAnswer(list, text, sources));
           answerBuffer.current = "";
           turn.current.ended = true;
           checkSpeechEnd();
           break;
         }
-        case "glos.fragment":
+        case "voice.fragment":
           turn.current.audio = true;
-          void client.odtworz(m.dane.audio).then(() => checkSpeechEnd());
+          void client.play(m.data.audio).then(() => checkSpeechEnd());
           break;
         case "conversation.saved":
-          setConversationId(m.dane.conversationId);
+          setConversationId(m.data.conversationId);
           break;
-        case "blad":
+        case "error":
           answerBuffer.current = "";
-          setState("bezczynny");
-          setNotice(m.dane.opis);
+          setState("idle");
+          setNotice(m.data.description);
           break;
       }
     }
@@ -219,22 +215,22 @@ export function useConversation(options: ConversationOptions = {}): Conversation
     return () => {
       closed = true;
       socket.current?.close();
-      client.zamknij();
+      client.close();
     };
   }, [ready, send, startTurn, checkSpeechEnd]);
 
   const startListening = useCallback(async () => {
     if (!voice.current) return;
     // mówienie w trakcie odpowiedzi przerywa mowę asystenta (barge-in)
-    voice.current.przerwijOdtwarzanie();
+    voice.current.interruptPlayback();
     startTurn();
     setListening(true);
     setNotice(null);
     try {
-      await voice.current.nagrywaj({
-        naFragment: (audio) => send("glos.fragment", { audio, ostatni: false }),
-        naKoniec: () => {
-          send("glos.koniec", {});
+      await voice.current.record({
+        onFragment: (audio) => send("voice.fragment", { audio, last: false }),
+        onEnd: () => {
+          send("voice.end", {});
           setListening(false);
         },
       });
@@ -252,7 +248,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
   }, [send, startTurn]);
 
   const stopListening = useCallback(() => {
-    voice.current?.zakonczNagrywanie();
+    voice.current?.finishRecording();
     setListening(false);
   }, []);
 
@@ -260,32 +256,32 @@ export function useConversation(options: ConversationOptions = {}): Conversation
     (text: string) => {
       if (!text.trim()) return;
       // gest użytkownika odblokowuje dźwięk przeglądarki (mowa asystenta zagra)
-      voice.current?.odblokuj();
-      voice.current?.przerwijOdtwarzanie();
+      voice.current?.unlock();
+      voice.current?.interruptPlayback();
       startTurn();
       setMessages((list) => [...list, { role: "user", text }]);
-      send("tekst.wiadomosc", { tresc: text });
+      send("text.message", { content: text });
     },
     [send, startTurn],
   );
 
   const interrupt = useCallback(() => {
-    voice.current?.przerwijOdtwarzanie();
+    voice.current?.interruptPlayback();
     startTurn();
-    send("sterowanie.przerwij", {});
+    send("control.interrupt", {});
     answerBuffer.current = "";
   }, [send, startTurn]);
 
   const newConversation = useCallback(() => {
-    voice.current?.przerwijOdtwarzanie();
+    voice.current?.interruptPlayback();
     startTurn();
     setMessages([]);
     setTranscript("");
     setConversationId(null);
     const o = optionsRef.current;
-    send("sesja.start", {
-      tryb: o.mode === "text" ? "tekst" : "glos",
-      jezyk: "pl-PL",
+    send("session.start", {
+      mode: o.mode === "text" ? "text" : "voice",
+      language: "pl-PL",
       ...(o.settings ? { settings: o.settings } : {}),
     });
   }, [send, startTurn]);

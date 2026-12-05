@@ -2,52 +2,52 @@
 // Protokół i adres bramy sterowane zmiennymi; gdy brama nieskonfigurowana, działa tryb zapasowy (bez wyłączania usługi).
 import { config } from "../config.js";
 
-export interface Wiadomosc {
-  rola: "system" | "uzytkownik" | "asystent";
-  tresc: string;
+export interface ModelMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
 }
 
-const PROTOKOL = process.env.NEXUS_PULSE_MODEL_PROTOCOL ?? "anthropic-messages";
+const PROTOCOL = process.env.NEXUS_PULSE_MODEL_PROTOCOL ?? "anthropic-messages";
 
-function naGatewayFormat(wiadomosci: Wiadomosc[]): unknown {
-  const mapaRol: Record<Wiadomosc["rola"], string> = {
+function toGatewayFormat(messages: ModelMessage[]): unknown {
+  const roleMap: Record<ModelMessage["role"], string> = {
     system: "system",
-    uzytkownik: "user",
-    asystent: "assistant",
+    user: "user",
+    assistant: "assistant",
   };
-  const konwersacja = wiadomosci
-    .filter((w) => w.rola !== "system")
-    .map((w) => ({ role: mapaRol[w.rola], content: w.tresc }));
-  const system = wiadomosci.find((w) => w.rola === "system")?.tresc ?? config.model.systemPrompt();
-  if (PROTOKOL === "openai-chat") {
+  const conversation = messages
+    .filter((w) => w.role !== "system")
+    .map((w) => ({ role: roleMap[w.role], content: w.content }));
+  const system = messages.find((w) => w.role === "system")?.content ?? config.model.systemPrompt();
+  if (PROTOCOL === "openai-chat") {
     return {
-      model: config.model.nazwa || undefined,
+      model: config.model.name || undefined,
       stream: true,
       max_tokens: config.model.maxTokens,
-      messages: [{ role: "system", content: system }, ...konwersacja],
+      messages: [{ role: "system", content: system }, ...conversation],
     };
   }
   // anthropic-messages (domyślny). Przedrostek systemowy (NEXUS_PULSE_MODEL_SYSTEM_PREFIX) to osobny blok przed
   // promptem produktu — brama Danaco przekazuje żądania w kształcie klienta Code CLI, a dostawca rozpoznaje ten kształt
   // po pierwszym bloku systemowym; pusty przedrostek = zwykły prompt tekstowy.
-  const przedrostek = process.env.NEXUS_PULSE_MODEL_SYSTEM_PREFIX ?? "";
+  const prefix = process.env.NEXUS_PULSE_MODEL_SYSTEM_PREFIX ?? "";
   return {
-    model: config.model.nazwa || undefined,
+    model: config.model.name || undefined,
     stream: true,
     max_tokens: config.model.maxTokens,
-    system: przedrostek
+    system: prefix
       ? [
-          { type: "text", text: przedrostek },
+          { type: "text", text: prefix },
           { type: "text", text: system },
         ]
       : system,
-    messages: konwersacja,
+    messages: conversation,
   };
 }
 
-function wyciagnijDelta(zdarzenie: unknown): string {
+function extractDelta(event: unknown): string {
   // Obsługuje kształty anthropic (content_block_delta.delta.text) i openai (choices[].delta.content).
-  const z = zdarzenie as Record<string, unknown>;
+  const z = event as Record<string, unknown>;
   const delta = z?.delta as Record<string, unknown> | undefined;
   if (delta && typeof delta.text === "string") return delta.text;
   const choices = z?.choices as Array<Record<string, unknown>> | undefined;
@@ -57,57 +57,54 @@ function wyciagnijDelta(zdarzenie: unknown): string {
 }
 
 /** Strumień fragmentów odpowiedzi modelu. Gdy brama nieskonfigurowana — tryb zapasowy. */
-export async function* strumienOdpowiedzi(wiadomosci: Wiadomosc[], sygnal: AbortSignal): AsyncGenerator<string> {
+export async function* streamAnswer(messages: ModelMessage[], signal: AbortSignal): AsyncGenerator<string> {
   const url = config.model.gatewayUrl;
   const token = config.model.token();
   if (!url) {
-    yield* trybZapasowy(wiadomosci);
+    yield* fallbackMode(messages);
     return;
   }
-  const naglowki: Record<string, string> = { "content-type": "application/json" };
-  if (token) naglowki.authorization = `Bearer ${token}`;
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (token) headers.authorization = `Bearer ${token}`;
   // Protokół anthropic-messages wymaga wersji API (zmienna NEXUS_PULSE_MODEL_API_VERSION; dostawca odrzuca żądanie bez niej).
-  if (PROTOKOL === "anthropic-messages") {
-    naglowki["anthropic-version"] = process.env.NEXUS_PULSE_MODEL_API_VERSION ?? "2023-06-01";
+  if (PROTOCOL === "anthropic-messages") {
+    headers["anthropic-version"] = process.env.NEXUS_PULSE_MODEL_API_VERSION ?? "2023-06-01";
   }
 
   // Odmowa limitu (429) i przeciążenie (529) ponawiane z odstępem (Retry-After albo wykładniczo), do
   // NEXUS_PULSE_MODEL_RETRIES prób; brama Danaco nie przełącza kont, więc to jedyne złagodzenie chwilowego limitu.
   const prob = Math.max(1, Number(process.env.NEXUS_PULSE_MODEL_RETRIES ?? "3") + 1);
-  const cialo = JSON.stringify(naGatewayFormat(wiadomosci));
-  let odpowiedz: Response | undefined;
-  for (let proba = 1; proba <= prob; proba++) {
-    odpowiedz = await fetch(url, { method: "POST", headers: naglowki, body: cialo, signal: sygnal });
-    if ((odpowiedz.status !== 429 && odpowiedz.status !== 529) || proba === prob) break;
-    const poczekaj = Math.min(
-      8000,
-      Number(odpowiedz.headers.get("retry-after") ?? "0") * 1000 || 1000 * 2 ** (proba - 1),
-    );
-    await odpowiedz.body?.cancel();
-    await new Promise<void>((gotowe, przerwij) => {
-      const t = setTimeout(gotowe, poczekaj);
-      sygnal.addEventListener("abort", () => (clearTimeout(t), przerwij(sygnal.reason)), { once: true });
+  const body = JSON.stringify(toGatewayFormat(messages));
+  let answer: Response | undefined;
+  for (let attempt = 1; attempt <= prob; attempt++) {
+    answer = await fetch(url, { method: "POST", headers: headers, body: body, signal: signal });
+    if ((answer.status !== 429 && answer.status !== 529) || attempt === prob) break;
+    const wait = Math.min(8000, Number(answer.headers.get("retry-after") ?? "0") * 1000 || 1000 * 2 ** (attempt - 1));
+    await answer.body?.cancel();
+    await new Promise<void>((ready, interrupt) => {
+      const t = setTimeout(ready, wait);
+      signal.addEventListener("abort", () => (clearTimeout(t), interrupt(signal.reason)), { once: true });
     });
   }
-  if (!odpowiedz || !odpowiedz.ok || !odpowiedz.body) {
-    throw Object.assign(new Error(`brama modelu: HTTP ${odpowiedz?.status ?? 0}`), { kod: odpowiedz?.status ?? 0 });
+  if (!answer || !answer.ok || !answer.body) {
+    throw Object.assign(new Error(`brama modelu: HTTP ${answer?.status ?? 0}`), { code: answer?.status ?? 0 });
   }
-  const czytnik = odpowiedz.body.getReader();
-  const dekoder = new TextDecoder();
-  let bufor = "";
+  const reader = answer.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
   for (;;) {
-    const { done, value } = await czytnik.read();
+    const { done, value } = await reader.read();
     if (done) break;
-    bufor += dekoder.decode(value, { stream: true });
-    const linie = bufor.split("\n");
-    bufor = linie.pop() ?? "";
-    for (const linia of linie) {
-      const t = linia.trim();
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      const t = line.trim();
       if (!t.startsWith("data:")) continue;
-      const ladunek = t.slice(5).trim();
-      if (ladunek === "[DONE]") return;
+      const payload = t.slice(5).trim();
+      if (payload === "[DONE]") return;
       try {
-        yield wyciagnijDelta(JSON.parse(ladunek));
+        yield extractDelta(JSON.parse(payload));
       } catch {
         // pomijamy niepełne/kontrolne zdarzenia SSE
       }
@@ -116,9 +113,9 @@ export async function* strumienOdpowiedzi(wiadomosci: Wiadomosc[], sygnal: Abort
 }
 
 /** Tryb zapasowy bez bramy: krótka, uczciwa odpowiedź (usługa działa w dev i przy awarii bramy). */
-async function* trybZapasowy(wiadomosci: Wiadomosc[]): AsyncGenerator<string> {
-  const ostatnie = [...wiadomosci].reverse().find((w) => w.rola === "uzytkownik")?.tresc ?? "";
+async function* fallbackMode(messages: ModelMessage[]): AsyncGenerator<string> {
+  const lastUserMessage = [...messages].reverse().find((w) => w.role === "user")?.content ?? "";
   yield "Jestem Nexus Pulse. ";
   yield "Brama modelu nie jest teraz skonfigurowana, więc odpowiadam w trybie ograniczonym. ";
-  if (ostatnie) yield `Zanotowałem Twoje pytanie: „${ostatnie.slice(0, 160)}".`;
+  if (lastUserMessage) yield `Zanotowałem Twoje pytanie: „${lastUserMessage.slice(0, 160)}".`;
 }

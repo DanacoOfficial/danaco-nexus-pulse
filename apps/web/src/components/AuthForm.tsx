@@ -14,14 +14,14 @@ export function authErrorKey(error: unknown): MessageKey {
     const key = `auth.error.${error.code}` as MessageKey;
     return ((): MessageKey => {
       const known: readonly string[] = [
-        "auth.error.zle_dane",
-        "auth.error.email_zajety",
-        "auth.error.slabe_haslo",
-        "auth.error.niepoprawny_email",
-        "auth.error.brak_danych",
-        "auth.error.za_duzo_prob",
-        "auth.error.za_duzo_zadan",
-        "auth.error.konto_zablokowane",
+        "auth.error.invalid_credentials",
+        "auth.error.email_taken",
+        "auth.error.weak_password",
+        "auth.error.invalid_email",
+        "auth.error.missing_data",
+        "auth.error.too_many_attempts",
+        "auth.error.too_many_requests",
+        "auth.error.account_blocked",
       ];
       return known.includes(key) ? key : error.status === 429 ? "common.rateLimited" : "common.error";
     })();

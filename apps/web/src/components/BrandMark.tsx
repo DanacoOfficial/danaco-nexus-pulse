@@ -1,7 +1,10 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import type * as React from "react";
 import { useId } from "react";
 
-// Znak Nexus Pulse jako SVG z osobno animowanymi kreskami (geometria identyczna z design/brand/znak/generuj.py).
+// Znak Nexus Pulse jako SVG z osobno animowanymi kreskami; geometria wynika ze stałych poniżej.
 const PEAKS: ReadonlyArray<readonly [number, number]> = [
   [24, 0.55],
   [78, 1.0],

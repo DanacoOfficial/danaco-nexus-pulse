@@ -3,7 +3,7 @@ import type { FastifyInstance } from "fastify";
 import * as conversations from "./conversations.js";
 import * as store from "./account-store.js";
 import { config } from "./config.js";
-import { zapytaj } from "./db.js";
+import { ask } from "./db.js";
 import { exportFileName, isExportFormat, renderExport } from "./exporters.js";
 import { badRequest, clientIp, limitWrites, requireUser } from "./request-context.js";
 import { cleanSearch, cleanTitle, isMessageRole, isUuid, parsePage } from "./validation.js";
@@ -27,7 +27,7 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
   app.post("/api/auth/conversations", async (req, reply) => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
     const count = await zapytar(req.auth!.accountId);
-    if (count >= config.limits.maxConversationsPerAccount) return reply.code(409).send({ blad: "limit_rozmow" });
+    if (count >= config.limits.maxConversationsPerAccount) return reply.code(409).send({ error: "conversation_limit" });
     const input = (req.body ?? {}) as { title?: unknown; mode?: unknown };
     const created = await conversations.createConversation(req.auth!.accountId, {
       title: typeof input.title === "string" ? cleanTitle(input.title) : undefined,
@@ -38,22 +38,22 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
 
   app.get<{ Params: IdParams }>("/api/auth/conversations/:id", async (req, reply) => {
     if (!(await requireUser(req, reply))) return reply;
-    if (!isUuid(req.params.id)) return badRequest(reply, "niepoprawny_identyfikator");
+    if (!isUuid(req.params.id)) return badRequest(reply, "invalid_id");
     const detail = await conversations.getConversation(req.auth!.accountId, req.params.id);
-    return detail ? reply.send({ conversation: detail }) : reply.code(404).send({ blad: "nie_znaleziono" });
+    return detail ? reply.send({ conversation: detail }) : reply.code(404).send({ error: "not_found" });
   });
 
   app.post<{ Params: IdParams }>("/api/auth/conversations/:id/messages", async (req, reply) => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
-    if (!isUuid(req.params.id)) return badRequest(reply, "niepoprawny_identyfikator");
+    if (!isUuid(req.params.id)) return badRequest(reply, "invalid_id");
     const input = (req.body ?? {}) as { role?: unknown; text?: unknown; sources?: unknown };
-    if (!isMessageRole(input.role) || typeof input.text !== "string") return badRequest(reply, "brak_danych");
+    if (!isMessageRole(input.role) || typeof input.text !== "string") return badRequest(reply, "missing_data");
     const message = await conversations.addMessage(req.auth!.accountId, req.params.id, {
       role: input.role,
       text: input.text,
       sources: input.sources,
     });
-    if (!message) return reply.code(404).send({ blad: "nie_znaleziono" });
+    if (!message) return reply.code(404).send({ error: "not_found" });
     const sourceCount = message.sources.length;
     await store.addUsage(req.auth!.accountId, { messages: 1, searches: sourceCount > 0 ? 1 : 0 });
     return reply.code(201).send({ message });
@@ -61,7 +61,7 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
 
   app.patch<{ Params: IdParams }>("/api/auth/conversations/:id", async (req, reply) => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
-    if (!isUuid(req.params.id)) return badRequest(reply, "niepoprawny_identyfikator");
+    if (!isUuid(req.params.id)) return badRequest(reply, "invalid_id");
     const input = (req.body ?? {}) as { title?: unknown; pinned?: unknown; archived?: unknown };
     const accountId = req.auth!.accountId;
     let touched = false;
@@ -71,22 +71,22 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
       touched = (await conversations.setPinned(accountId, req.params.id, input.pinned)) || touched;
     if (typeof input.archived === "boolean")
       touched = (await conversations.setArchived(accountId, req.params.id, input.archived)) || touched;
-    if (!touched) return reply.code(404).send({ blad: "nie_znaleziono" });
+    if (!touched) return reply.code(404).send({ error: "not_found" });
     const summary = await conversations.getConversationSummary(accountId, req.params.id);
     return reply.send({ conversation: summary });
   });
 
   app.delete<{ Params: IdParams }>("/api/auth/conversations/:id", async (req, reply) => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
-    if (!isUuid(req.params.id)) return badRequest(reply, "niepoprawny_identyfikator");
+    if (!isUuid(req.params.id)) return badRequest(reply, "invalid_id");
     const ok = await conversations.deleteConversation(req.auth!.accountId, req.params.id);
     if (ok) await store.logEvent(req.auth!.accountId, "conversation.deleted", {}, clientIp(req));
-    return ok ? reply.send({ ok: true }) : reply.code(404).send({ blad: "nie_znaleziono" });
+    return ok ? reply.send({ ok: true }) : reply.code(404).send({ error: "not_found" });
   });
 
   app.delete("/api/auth/conversations", async (req, reply) => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
-    if ((req.query as { confirm?: unknown }).confirm !== "yes") return badRequest(reply, "wymagane_potwierdzenie");
+    if ((req.query as { confirm?: unknown }).confirm !== "yes") return badRequest(reply, "confirmation_required");
     const removed = await conversations.deleteAllConversations(req.auth!.accountId);
     await store.logEvent(req.auth!.accountId, "conversations.deleted_all", { count: removed }, clientIp(req));
     return reply.send({ removed });
@@ -95,17 +95,17 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
   app.get("/api/auth/search", async (req, reply) => {
     if (!(await requireUser(req, reply))) return reply;
     const search = cleanSearch((req.query as { q?: unknown }).q);
-    if (search.length < 2) return badRequest(reply, "zbyt_krotkie_zapytanie");
+    if (search.length < 2) return badRequest(reply, "query_too_short");
     return reply.send({ hits: await conversations.searchMessages(req.auth!.accountId, search, parsePage(req.query)) });
   });
 
   app.get<{ Params: IdParams }>("/api/auth/conversations/:id/export", async (req, reply) => {
     if (!(await requireUser(req, reply))) return reply;
-    if (!isUuid(req.params.id)) return badRequest(reply, "niepoprawny_identyfikator");
+    if (!isUuid(req.params.id)) return badRequest(reply, "invalid_id");
     const format = (req.query as { format?: unknown }).format ?? "markdown";
-    if (!isExportFormat(format)) return badRequest(reply, "niepoprawny_format");
+    if (!isExportFormat(format)) return badRequest(reply, "invalid_format");
     const exported = await conversations.buildExport(req.auth!.accountId, req.params.id);
-    if (!exported) return reply.code(404).send({ blad: "nie_znaleziono" });
+    if (!exported) return reply.code(404).send({ error: "not_found" });
     const rendered = renderExport(exported, format);
     return reply
       .header("content-type", rendered.contentType)
@@ -121,7 +121,7 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
     await store.logEvent(req.auth!.accountId, "data.exported", { conversations: all.length }, clientIp(req));
     return reply
       .header("content-type", "application/json; charset=utf-8")
-      .header("content-disposition", 'attachment; filename="nexus-pulse-dane.json"')
+      .header("content-disposition", 'attachment; filename="nexus-pulse-data.json"')
       .send(
         JSON.stringify(
           {
@@ -140,6 +140,6 @@ export async function registerConversationRoutes(app: FastifyInstance): Promise<
 }
 
 async function zapytar(accountId: string): Promise<number> {
-  const result = await zapytaj<{ count: string }>("select count(*) from rozmowy where konto_id = $1", [accountId]);
+  const result = await ask<{ count: string }>("select count(*) from conversations where account_id = $1", [accountId]);
   return Number(result.rows[0]?.count ?? 0);
 }

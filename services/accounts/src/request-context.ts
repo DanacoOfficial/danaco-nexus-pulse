@@ -1,7 +1,7 @@
 // services/accounts — kontekst żądania: uwierzytelnienie sesją z ciasteczka, role, adres klienta, ograniczniki liczby żądań.
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { config } from "./config.js";
-import { zapytaj } from "./db.js";
+import { ask } from "./db.js";
 import { SlidingWindowLimiter } from "./security.js";
 
 export interface AuthContext {
@@ -33,41 +33,41 @@ export function clientIp(req: FastifyRequest): string {
 }
 
 export function sessionToken(req: FastifyRequest): string | undefined {
-  return req.cookies[config.sesja.nazwaCiasteczka];
+  return req.cookies[config.session.cookieName];
 }
 
 interface AuthRow {
   id: string;
   email: string;
-  nazwa: string;
-  rola: "user" | "admin";
-  zablokowane: boolean;
+  name: string;
+  role: "user" | "admin";
+  blocked: boolean;
 }
 
 /** Konto z ważnej sesji; zablokowane konto i wygasła sesja dają null. */
 export async function loadAuth(token: string | undefined): Promise<AuthContext | null> {
   if (!token) return null;
-  const result = await zapytaj<AuthRow>(
-    `select k.id, k.email, k.nazwa, k.rola, k.zablokowane
-     from sesje s join konta k on k.id = s.konto_id
-     where s.token = $1 and s.wygasa > now()`,
+  const result = await ask<AuthRow>(
+    `select k.id, k.email, k.name, k.role, k.blocked
+     from sessions s join accounts k on k.id = s.account_id
+     where s.token = $1 and s.expires_at > now()`,
     [token],
   );
   const row = result.rows[0];
-  if (!row || row.zablokowane) return null;
-  let role = row.rola;
+  if (!row || row.blocked) return null;
+  let role = row.role;
   if (role !== "admin" && config.admin.emails.includes(row.email)) {
-    await zapytaj("update konta set rola = 'admin' where id = $1", [row.id]);
+    await ask("update accounts set role = 'admin' where id = $1", [row.id]);
     role = "admin";
   }
-  return { token, accountId: row.id, email: row.email, name: row.nazwa, role };
+  return { token, accountId: row.id, email: row.email, name: row.name, role };
 }
 
 /** Guard trasy: wymaga zalogowania; ustawia `req.auth`. Zwraca false po wysłaniu odpowiedzi 401. */
 export async function requireUser(req: FastifyRequest, reply: FastifyReply): Promise<boolean> {
   const auth = await loadAuth(sessionToken(req));
   if (!auth) {
-    await reply.code(401).send({ blad: "niezalogowany" });
+    await reply.code(401).send({ error: "unauthenticated" });
     return false;
   }
   req.auth = auth;
@@ -77,7 +77,7 @@ export async function requireUser(req: FastifyRequest, reply: FastifyReply): Pro
 export async function requireAdmin(req: FastifyRequest, reply: FastifyReply): Promise<boolean> {
   if (!(await requireUser(req, reply))) return false;
   if (req.auth?.role !== "admin") {
-    await reply.code(403).send({ blad: "brak_uprawnien" });
+    await reply.code(403).send({ error: "forbidden" });
     return false;
   }
   return true;
@@ -91,11 +91,11 @@ export async function limitWrites(req: FastifyRequest, reply: FastifyReply): Pro
   await reply
     .code(429)
     .header("retry-after", String(Math.ceil(decision.retryAfterMs / 1000)))
-    .send({ blad: "za_duzo_zadan" });
+    .send({ error: "too_many_requests" });
   return false;
 }
 
 /** Odpowiedź z ujednoliconym błędem walidacji. */
 export function badRequest(reply: FastifyReply, code: string, extra: Record<string, unknown> = {}): FastifyReply {
-  return reply.code(400).send({ blad: code, ...extra });
+  return reply.code(400).send({ error: code, ...extra });
 }

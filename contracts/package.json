@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./schemas/index.ts",
+  "types": "./schemas/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./schemas/index.ts"
   },
   "scripts": {
     "lint": "eslint .",

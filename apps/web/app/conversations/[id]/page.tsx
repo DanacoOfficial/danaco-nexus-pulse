@@ -89,7 +89,7 @@ export default function ConversationPage(): React.JSX.Element {
         <EmptyState
           title={t("conversations.signIn")}
           action={
-            <LinkButton href="/konto" variant="primary">
+            <LinkButton href="/account" variant="primary">
               {t("nav.login")}
             </LinkButton>
           }

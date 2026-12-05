@@ -1,20 +1,20 @@
-// services/accounts — pula połączeń PostgreSQL. Dane kont i sesji; schemat w databases/postgresql.
+// Pula połączeń PostgreSQL usługi accounts przechowuje dane kont i sesji. Schemat tworzą migracje z katalogu databases/migrations.
 import pg from "pg";
 import { config } from "./config.js";
 
-export const pula = new pg.Pool({
+export const pool = new pg.Pool({
   host: config.db.host,
   port: config.db.port,
-  database: config.db.nazwa,
-  user: config.db.uzytkownik,
-  password: config.db.haslo() || undefined,
+  database: config.db.name,
+  user: config.db.user,
+  password: config.db.password() || undefined,
   max: 10,
   idleTimeoutMillis: 30_000,
 });
 
-export async function zapytaj<T extends pg.QueryResultRow = pg.QueryResultRow>(
-  tekst: string,
-  parametry: unknown[] = [],
+export async function ask<T extends pg.QueryResultRow = pg.QueryResultRow>(
+  text: string,
+  params: unknown[] = [],
 ): Promise<pg.QueryResult<T>> {
-  return pula.query<T>(tekst, parametry);
+  return pool.query<T>(text, params);
 }

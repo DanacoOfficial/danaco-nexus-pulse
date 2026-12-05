@@ -32,7 +32,7 @@ export default function HelpPage(): React.JSX.Element {
       <Card>
         <h2>{t("help.intro.title")}</h2>
         <p>{t("help.intro.text")}</p>
-        <LinkButton href="/?wprowadzenie">{t("help.intro.open")}</LinkButton>
+        <LinkButton href="/?intro">{t("help.intro.open")}</LinkButton>
       </Card>
       <Card>
         <h2>{t("help.shortcuts.title")}</h2>
