@@ -102,8 +102,8 @@ export function SecurityPanel(): React.JSX.Element | null {
       setNext("");
       setRepeat("");
     } catch (cause) {
-      if (cause instanceof ApiError && cause.code === "zle_haslo") setError(t("account.password.wrong"));
-      else if (cause instanceof ApiError && cause.code === "slabe_haslo") setError(t("auth.error.slabe_haslo"));
+      if (cause instanceof ApiError && cause.code === "wrong_password") setError(t("account.password.wrong"));
+      else if (cause instanceof ApiError && cause.code === "weak_password") setError(t("auth.error.weak_password"));
       else setError(t(cause instanceof ApiError && cause.status === 0 ? "common.networkError" : "common.error"));
     } finally {
       setBusy(false);
@@ -343,7 +343,9 @@ export function DangerPanel({ onDeleted }: { onDeleted: () => void }): React.JSX
             onDeleted();
           } catch (cause) {
             setError(
-              cause instanceof ApiError && cause.code === "zle_haslo" ? t("account.danger.wrong") : t("common.error"),
+              cause instanceof ApiError && cause.code === "wrong_password"
+                ? t("account.danger.wrong")
+                : t("common.error"),
             );
           }
         }}

@@ -6,7 +6,12 @@ const baseURL = process.env.NEXUS_PULSE_E2E_URL || "https://pulse.danaco-nexus.p
 // Wprowadzenie dla nowych użytkowników zakrywa stronę; testy startują z ustawieniem „wprowadzenie ukończone”.
 const storageState = {
   cookies: [],
-  origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: "nexus-pulse-settings", value: JSON.stringify({ onboardingDone: true }) }] }],
+  origins: [
+    {
+      origin: new URL(baseURL).origin,
+      localStorage: [{ name: "nexus-pulse-settings", value: JSON.stringify({ onboardingDone: true }) }],
+    },
+  ],
 };
 
 module.exports = defineConfig({
@@ -16,7 +21,7 @@ module.exports = defineConfig({
   expect: { timeout: 20_000 },
   workers: 2,
   retries: 1,
-  reporter: [["list"], ["json", { outputFile: process.env.NEXUS_PULSE_E2E_RAPORT || "/tmp/nexus-pulse-e2e.json" }]],
+  reporter: [["list"], ["json", { outputFile: process.env.NEXUS_PULSE_E2E_REPORT || "/tmp/nexus-pulse-e2e.json" }]],
   use: {
     baseURL,
     storageState,
@@ -26,6 +31,6 @@ module.exports = defineConfig({
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "telefon", use: { ...devices["Pixel 7"] } },
+    { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
 });

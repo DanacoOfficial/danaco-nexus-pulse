@@ -1,11 +1,11 @@
 // services/api — backend czasu rzeczywistego Nexus Pulse: HTTP (zdrowie, konfiguracja klienta) + WebSocket (rozmowa).
 import Fastify from "fastify";
 import { WebSocketServer, type WebSocket } from "ws";
-import { wersja } from "@nexus-pulse/core";
-import type { KomunikatKlienta, KonfiguracjaKlienta, OdpowiedzZdrowia } from "@nexus-pulse/contracts";
+import { version } from "@nexus-pulse/core";
+import type { ClientMessage, ClientConfig, HealthResponse } from "@nexus-pulse/contracts";
 import { CONTRACT_VERSION } from "@nexus-pulse/contracts";
 import { config } from "./config.js";
-import { NexusSesja } from "./session.js";
+import { NexusSession } from "./session.js";
 
 const app = Fastify({ logger: true });
 
@@ -19,27 +19,27 @@ app.addHook("onRequest", async (req, reply) => {
   }
 });
 
-app.get("/api/health", async (): Promise<OdpowiedzZdrowia> => ({
+app.get("/api/health", async (): Promise<HealthResponse> => ({
   status: "ok",
-  wersja: wersja(),
-  etap: config.stage,
+  version: version(),
+  stage: config.stage,
 }));
 
-app.get("/api/kontrakt", async () => ({ wersjaKontraktu: CONTRACT_VERSION }));
+app.get("/api/contract", async () => ({ contractVersion: CONTRACT_VERSION }));
 
 // Publiczna konfiguracja klienta (bez sekretów): adres WebSocket i włączone funkcje. `tts.dostepny` mówi klientowi,
 // czy czekać na dźwięk mowy, czy od razu poruszać ustami z tekstu odpowiedzi.
-app.get("/api/config", async (): Promise<KonfiguracjaKlienta> => ({
+app.get("/api/config", async (): Promise<ClientConfig> => ({
   wsPath: config.http.wsPath,
-  funkcje: {
-    glos: config.funkcje.glos,
-    tekst: config.funkcje.tekst,
-    wyszukiwanie: config.funkcje.wyszukiwanie,
+  features: {
+    voice: config.features.voice,
+    text: config.features.text,
+    search: config.features.search,
   },
   tts: {
     streaming: config.google.tts.streaming,
-    probkowanie: config.google.tts.probkowanie,
-    dostepny: config.funkcje.glos && Boolean(config.google.key()),
+    sampleRate: config.google.tts.sampleRate,
+    available: config.features.voice && Boolean(config.google.key()),
   },
 }));
 
@@ -47,20 +47,20 @@ async function start(): Promise<void> {
   await app.listen({ host: config.http.host, port: config.http.port });
 
   const wss = new WebSocketServer({ server: app.server, path: config.http.wsPath });
-  wss.on("connection", (gniazdo: WebSocket, zadanie) => {
-    const sesja = new NexusSesja(gniazdo, zadanie.headers.cookie);
-    gniazdo.on("error-log", (e: unknown) => app.log.error({ err: e }, "błąd sesji"));
-    sesja.rozpocznij();
-    gniazdo.on("message", (surowe) => {
-      let komunikat: KomunikatKlienta;
+  wss.on("connection", (socket: WebSocket, request) => {
+    const session = new NexusSession(socket, request.headers.cookie);
+    socket.on("error-log", (e: unknown) => app.log.error({ err: e }, "błąd sesji"));
+    session.start();
+    socket.on("message", (raw) => {
+      let message: ClientMessage;
       try {
-        komunikat = JSON.parse(surowe.toString()) as KomunikatKlienta;
+        message = JSON.parse(raw.toString()) as ClientMessage;
       } catch {
         return;
       }
-      void sesja.obsluz(komunikat).catch((e) => app.log.error({ err: e }, "obsługa komunikatu"));
+      void session.handle(message).catch((e) => app.log.error({ err: e }, "obsługa komunikatu"));
     });
-    gniazdo.on("close", () => sesja.zamknij());
+    socket.on("close", () => session.close());
   });
 
   app.log.info(`Nexus Pulse API: HTTP ${config.http.host}:${config.http.port}, WebSocket ${config.http.wsPath}`);

@@ -38,8 +38,8 @@ export function webglAvailable(): boolean {
   }
 }
 
-function compile(gl: WebGLRenderingContext, typ: number, source: string): WebGLShader {
-  const s = gl.createShader(typ);
+function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
+  const s = gl.createShader(type);
   if (!s) throw new Error("Brak shadera");
   gl.shaderSource(s, source);
   gl.compileShader(s);
@@ -96,15 +96,15 @@ export class VizRenderer {
     this.buffer = b;
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const poz = gl.getAttribLocation(p, "aPos");
-    gl.enableVertexAttribArray(poz);
-    gl.vertexAttribPointer(poz, 2, gl.FLOAT, false, 0, 0);
+    const positionLocation = gl.getAttribLocation(p, "aPos");
+    gl.enableVertexAttribArray(positionLocation);
+    gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
-    const tex = gl.createTexture();
-    if (!tex) throw new Error("Brak tekstury");
-    this.texture = tex;
+    const texture = gl.createTexture();
+    if (!texture) throw new Error("Brak tekstury");
+    this.texture = texture;
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, BAND_COUNT, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, this.bandBytes);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -135,14 +135,14 @@ export class VizRenderer {
     if (this.running) return;
     this.running = true;
     this.last = performance.now();
-    const krok = (ts: number): void => {
+    const step = (ts: number): void => {
       if (!this.running) return;
       const dt = Math.min(0.1, Math.max(0.001, (ts - this.last) / 1000));
       this.last = ts;
       this.draw(dt);
-      this.frame = requestAnimationFrame(krok);
+      this.frame = requestAnimationFrame(step);
     };
-    this.frame = requestAnimationFrame(krok);
+    this.frame = requestAnimationFrame(step);
   }
 
   stop(): void {

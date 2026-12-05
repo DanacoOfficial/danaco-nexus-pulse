@@ -3,25 +3,25 @@
 // każdy fragment wraca jako audio base64 gotowe do odtworzenia w kliencie.
 import { config } from "../config.js";
 
-export interface FragmentMowy {
+export interface SpeechFragment {
   audioBase64: string;
-  probkowanie: number;
-  tekst: string;
+  sampleRate: number;
+  text: string;
 }
 
-const ROZDZIELACZ_ZDAN = /(?<=[.!?…])\s+|\n+/;
+const SENTENCE_SEPARATOR = /(?<=[.!?…])\s+|\n+/;
 
 /** Dzieli tekst na krótkie jednostki mowy (zdania), żeby zacząć mówić, zanim model skończy odpowiedź. */
-export function naJednostkiMowy(tekst: string): string[] {
-  return tekst
-    .split(ROZDZIELACZ_ZDAN)
+export function toSpeechUnits(text: string): string[] {
+  return text
+    .split(SENTENCE_SEPARATOR)
     .map((z) => z.trim())
     .filter((z) => z.length > 0);
 }
 
 /** Tekst do przeczytania na głos: bez znaczników Markdown, emoji, adresów i wypunktowań (lektor czytałby je dosłownie). */
-export function doMowy(tekst: string): string {
-  return tekst
+export function forSpeech(text: string): string {
+  return text
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/https?:\/\/\S+/g, " ")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -33,34 +33,34 @@ export function doMowy(tekst: string): string {
 }
 
 /** Syntezuje pojedynczą jednostkę mowy. Pusty wynik, gdy klucz nieobecny (usługa działa, głos wyłączony miękko). */
-export async function syntezuj(
-  tekst: string,
-  sygnal: AbortSignal,
-  glos: string = config.google.tts.glos,
-): Promise<FragmentMowy | null> {
-  const klucz = config.google.key();
-  tekst = doMowy(tekst);
-  if (!klucz || !tekst) return null;
+export async function synthesize(
+  text: string,
+  signal: AbortSignal,
+  voice: string = config.google.tts.voice,
+): Promise<SpeechFragment | null> {
+  const key = config.google.key();
+  text = forSpeech(text);
+  if (!key || !text) return null;
 
   const url = new URL("https://texttospeech.googleapis.com/v1/text:synthesize");
-  url.searchParams.set("key", klucz);
-  const cialo = {
-    input: { text: tekst },
-    voice: { languageCode: config.google.stt.jezyk, name: glos },
+  url.searchParams.set("key", key);
+  const body = {
+    input: { text: text },
+    voice: { languageCode: config.google.stt.language, name: voice },
     audioConfig: {
       audioEncoding: "OGG_OPUS",
-      sampleRateHertz: config.google.tts.probkowanie,
+      sampleRateHertz: config.google.tts.sampleRate,
       speakingRate: config.google.tts.tempo,
     },
   };
-  const odp = await fetch(url, {
+  const response = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(cialo),
-    signal: sygnal,
+    body: JSON.stringify(body),
+    signal: signal,
   });
-  if (!odp.ok) throw new Error(`TTS: HTTP ${odp.status}`);
-  const dane = (await odp.json()) as { audioContent?: string };
-  if (!dane.audioContent) return null;
-  return { audioBase64: dane.audioContent, probkowanie: config.google.tts.probkowanie, tekst };
+  if (!response.ok) throw new Error(`TTS: HTTP ${response.status}`);
+  const data = (await response.json()) as { audioContent?: string };
+  if (!data.audioContent) return null;
+  return { audioBase64: data.audioContent, sampleRate: config.google.tts.sampleRate, text };
 }

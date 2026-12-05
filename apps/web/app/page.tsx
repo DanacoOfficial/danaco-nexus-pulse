@@ -1,9 +1,13 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 "use client";
 import type * as React from "react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { stanySwiatla } from "@nexus-pulse/ui";
-import type { StanAsystenta, UstawieniaRozmowy } from "@nexus-pulse/contracts";
+import { lightStates } from "@nexus-pulse/ui";
+import type { AssistantState, ConversationSettings } from "@nexus-pulse/contracts";
+import { BrandMark } from "@/components/BrandMark";
 import { EntryAnimation } from "@/components/EntryAnimation";
 import { ShortcutsDialog, UserMenu } from "@/components/AppShell";
 import { Markdown } from "@/components/Markdown";
@@ -17,11 +21,11 @@ import { useAuth } from "@/state/auth";
 import { useI18n } from "@/state/i18n";
 import { useToast } from "@/state/toast";
 
-const STATUS_LABEL: Record<StanAsystenta, MessageKey> = {
-  bezczynny: "status.ready",
-  nasluch: "status.listening",
-  myslenie: "status.thinking",
-  mowa: "status.speaking",
+const STATUS_LABEL: Record<AssistantState, MessageKey> = {
+  idle: "status.ready",
+  listening: "status.listening",
+  thinking: "status.thinking",
+  speaking: "status.speaking",
 };
 
 const INTRO_FLAG = process.env.NEXT_PUBLIC_NEXUS_PULSE_INTRO !== "false";
@@ -69,7 +73,7 @@ export default function HomePage(): React.JSX.Element {
   const [mode, setMode] = useState<"voice" | "text">("voice");
   const [text, setText] = useState("");
   const [introDone, setIntroDone] = useState(!INTRO_FLAG);
-  // wprowadzenie nie zasłania wizualizatora przy pierwszej wizycie; otwiera je Pomoc (adres z ?wprowadzenie)
+  // wprowadzenie nie zasłania wizualizatora przy pierwszej wizycie; otwiera je Pomoc (adres z ?intro)
   const [introRequested, setIntroRequested] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [rated, setRated] = useState<Record<number, 1 | -1>>({});
@@ -79,7 +83,7 @@ export default function HomePage(): React.JSX.Element {
   const modeInitialised = useRef(false);
 
   useEffect(() => {
-    setIntroRequested(new URLSearchParams(window.location.search).has("wprowadzenie"));
+    setIntroRequested(new URLSearchParams(window.location.search).has("intro"));
     setEntry(readEntry());
   }, []);
 
@@ -90,7 +94,7 @@ export default function HomePage(): React.JSX.Element {
     if (!settings.introAnimation) setIntroDone(true);
   }, [status, settings.defaultMode, settings.introAnimation]);
 
-  const conversationSettings = useMemo<UstawieniaRozmowy>(
+  const conversationSettings = useMemo<ConversationSettings>(
     () => ({
       customInstruction: settings.customInstruction,
       webSearch: settings.webSearch,
@@ -109,10 +113,10 @@ export default function HomePage(): React.JSX.Element {
 
   // sygnatura świetlna stanu dla całej strony (tło, obwódki, przyciski)
   useEffect(() => {
-    const s = stanySwiatla[c.state];
+    const s = lightStates[c.state];
     const root = document.documentElement;
-    root.style.setProperty("--nexus-state-color", s.kolor);
-    root.style.setProperty("--nexus-state-intensity", String(s.intensywnosc));
+    root.style.setProperty("--nexus-state-color", s.color);
+    root.style.setProperty("--nexus-state-intensity", String(s.intensity));
     root.dataset.pulseState = c.state;
   }, [c.state]);
 
@@ -154,22 +158,22 @@ export default function HomePage(): React.JSX.Element {
       else if (id === "open-history") router.push("/conversations");
       else if (id === "open-settings") router.push("/settings");
       else if (id === "show-help") setHelpOpen(true);
-      else if (id === "escape" && c.state === "mowa") c.interrupt();
+      else if (id === "escape" && c.state === "speaking") c.interrupt();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [matcher, settings.keyboardShortcuts, mode, c.state, c.listening]);
 
   const hint = useMemo(() => {
-    if (c.notice && !c.listening && c.state === "bezczynny") return c.notice;
+    if (c.notice && !c.listening && c.state === "idle") return c.notice;
     if (c.listening) return t("home.hint.listening");
-    if (c.state === "mowa") return t("home.hint.speaking");
-    if (c.state === "myslenie") return t("home.hint.thinking");
+    if (c.state === "speaking") return t("home.hint.speaking");
+    if (c.state === "thinking") return t("home.hint.thinking");
     return t("home.hint.default");
   }, [c.listening, c.state, c.notice, t]);
 
   function micClick(): void {
-    if (c.state === "mowa") {
+    if (c.state === "speaking") {
       c.interrupt();
       return;
     }
@@ -206,7 +210,7 @@ export default function HomePage(): React.JSX.Element {
   const saveState =
     status !== "authenticated" ? "anonymous" : c.conversationId ? "saved" : settings.saveHistory ? "pending" : "off";
   const showPanel = c.messages.length > 0 && (mode === "text" || settings.showTranscript);
-  const active = c.listening || c.state === "mowa";
+  const active = c.listening || c.state === "speaking";
 
   return (
     <>
@@ -216,7 +220,7 @@ export default function HomePage(): React.JSX.Element {
       <div className="pulse-shell">
         <header className="pulse-top">
           <a className="pulse-brand" href="/" aria-label={t("app.name")}>
-            <img src="/ikony/sygnet.svg" alt="" width={30} height={30} />
+            <BrandMark size={30} />
             <span className="pulse-brand-text">
               nexus <b>pulse</b>
             </span>
@@ -272,14 +276,14 @@ export default function HomePage(): React.JSX.Element {
                       {w.sources.map((z, j) => (
                         <span key={j}>
                           <a href={z.url} target="_blank" rel="noreferrer noopener">
-                            {z.tytul || z.url}
+                            {z.title || z.url}
                           </a>
                           {j < w.sources!.length - 1 ? ", " : ""}
                         </span>
                       ))}
                     </div>
                   )}
-                  {w.role === "assistant" && c.state === "bezczynny" && (
+                  {w.role === "assistant" && c.state === "idle" && (
                     <div className="pulse-rate" role="group" aria-label={t("home.feedback.up")}>
                       <button
                         type="button"
@@ -333,15 +337,19 @@ export default function HomePage(): React.JSX.Element {
             {mode === "voice" ? (
               <button
                 className="pulse-rec-button"
-                data-state={c.listening ? "recording" : c.state === "mowa" ? "speaking" : "idle"}
+                data-state={c.listening ? "recording" : c.state === "speaking" ? "speaking" : "idle"}
                 onClick={micClick}
                 aria-label={
-                  c.listening ? t("home.micStop") : c.state === "mowa" ? t("home.hint.speaking") : t("home.micStart")
+                  c.listening
+                    ? t("home.micStop")
+                    : c.state === "speaking"
+                      ? t("home.hint.speaking")
+                      : t("home.micStart")
                 }
               >
                 <span className="pulse-rec-ring" aria-hidden="true" />
                 <span className="pulse-rec-core" aria-hidden="true">
-                  {c.listening || c.state === "mowa" ? <StopIcon /> : <MicIcon />}
+                  {c.listening || c.state === "speaking" ? <StopIcon /> : <MicIcon />}
                 </span>
               </button>
             ) : (

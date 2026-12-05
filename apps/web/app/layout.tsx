@@ -13,16 +13,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--nexus-font-mono",
 export const metadata: Metadata = {
   title: "Nexus Pulse — Twój głos. Żywa odpowiedź.",
   description: "Rozmawiaj głosem z AI. Animacja reaguje na każde słowo.",
-  manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Nexus Pulse" },
-  icons: {
-    icon: [
-      { url: "/ikony/favicon.svg", type: "image/svg+xml" },
-      { url: "/ikony/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/ikony/favicon-16.png", sizes: "16x16", type: "image/png" },
-    ],
-    apple: [{ url: "/ikony/apple-touch-icon.png", sizes: "180x180" }],
-  },
 };
 
 export const viewport: Viewport = {

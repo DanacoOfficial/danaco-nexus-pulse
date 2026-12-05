@@ -1,9 +1,12 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // services/accounts — trasy konta: rejestracja, logowanie, profil, hasło, ustawienia, sesje, aktywność, zużycie, opinie.
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { utworzSesje, usunSesje, zaloguj, zarejestruj } from "./auth.js";
+import { createSession, deleteSession, login, register } from "./auth.js";
 import * as store from "./account-store.js";
 import { config } from "./config.js";
-import { zapytaj } from "./db.js";
+import { ask } from "./db.js";
 import {
   badRequest,
   clientIp,
@@ -22,16 +25,16 @@ function cookieOptions(): { httpOnly: true; sameSite: "lax"; secure: boolean; pa
   return {
     httpOnly: true,
     sameSite: "lax",
-    secure: config.sesja.bezpieczne,
+    secure: config.session.secure,
     path: "/",
-    maxAge: config.sesja.ttlGodziny * 3600,
+    maxAge: config.session.ttlHours * 3600,
   };
 }
 
 interface Credentials {
   email?: unknown;
-  nazwa?: unknown;
-  haslo?: unknown;
+  name?: unknown;
+  password?: unknown;
 }
 
 function body<T>(req: FastifyRequest): T {
@@ -39,45 +42,45 @@ function body<T>(req: FastifyRequest): T {
 }
 
 async function startSession(req: FastifyRequest, reply: FastifyReply, accountId: string): Promise<string> {
-  const token = await utworzSesje(accountId);
+  const token = await createSession(accountId);
   await store.annotateSession(token, req.headers["user-agent"], clientIp(req));
   await store.touchLogin(accountId);
-  void reply.setCookie(config.sesja.nazwaCiasteczka, token, cookieOptions());
+  void reply.setCookie(config.session.cookieName, token, cookieOptions());
   return token;
 }
 
 export async function registerAccountRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/auth/register", async (req, reply) => {
-    const { email, nazwa, haslo } = body<Credentials>(req);
-    if (typeof email !== "string" || typeof haslo !== "string" || !email || !haslo)
-      return badRequest(reply, "brak_danych");
+    const { email, name, password } = body<Credentials>(req);
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password)
+      return badRequest(reply, "missing_data");
     const ip = clientIp(req);
     const decision = registerLimiter.hit(ip);
     if (!decision.allowed) {
       return reply
         .code(429)
         .header("retry-after", String(Math.ceil(decision.retryAfterMs / 1000)))
-        .send({ blad: "za_duzo_zadan" });
+        .send({ error: "too_many_requests" });
     }
-    const report = checkPassword(haslo, email);
+    const report = checkPassword(password, email);
     if (!report.ok) {
-      const code = report.problems.includes("too_short") ? "slabe_haslo" : "slabe_haslo";
-      return badRequest(reply, code, { problemy: report.problems });
+      const code = report.problems.includes("too_short") ? "weak_password" : "weak_password";
+      return badRequest(reply, code, { problems: report.problems });
     }
     try {
-      const user = await zarejestruj(email, cleanName(nazwa), haslo);
+      const user = await register(email, cleanName(name), password);
       await startSession(req, reply, user.id);
       await store.logEvent(user.id, "account.registered", {}, ip);
-      return reply.send({ uzytkownik: user });
+      return reply.send({ user: user });
     } catch (e) {
       return badRequest(reply, (e as Error).message);
     }
   });
 
   app.post("/api/auth/login", async (req, reply) => {
-    const { email, haslo } = body<Credentials>(req);
-    if (typeof email !== "string" || typeof haslo !== "string" || !email || !haslo)
-      return badRequest(reply, "brak_danych");
+    const { email, password } = body<Credentials>(req);
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password)
+      return badRequest(reply, "missing_data");
     const ip = clientIp(req);
     const key = `${ip}|${email.trim().toLowerCase()}`;
     const decision = loginLimiter.hit(key);
@@ -86,56 +89,52 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
       return reply
         .code(429)
         .header("retry-after", String(Math.ceil(decision.retryAfterMs / 1000)))
-        .send({ blad: "za_duzo_prob" });
+        .send({ error: "too_many_attempts" });
     }
     try {
-      const user = await zaloguj(email, haslo);
-      const blocked = await zapytaj<{ zablokowane: boolean }>("select zablokowane from konta where id = $1", [user.id]);
-      if (blocked.rows[0]?.zablokowane) {
+      const user = await login(email, password);
+      const blocked = await ask<{ blocked: boolean }>("select blocked from accounts where id = $1", [user.id]);
+      if (blocked.rows[0]?.blocked) {
         await store.logEvent(user.id, "login.blocked", {}, ip);
-        return reply.code(403).send({ blad: "konto_zablokowane" });
+        return reply.code(403).send({ error: "account_blocked" });
       }
       loginLimiter.reset(key);
       await startSession(req, reply, user.id);
       await store.logEvent(user.id, "login.ok", {}, ip);
-      return reply.send({ uzytkownik: user });
+      return reply.send({ user: user });
     } catch {
       await store.logEvent(null, "login.failed", { email: maskEmail(email) }, ip);
-      return reply.code(401).send({ blad: "zle_dane" });
+      return reply.code(401).send({ error: "invalid_credentials" });
     }
   });
 
   app.post("/api/auth/logout", async (req, reply) => {
     const auth = await loadAuth(sessionToken(req));
-    await usunSesje(sessionToken(req));
+    await deleteSession(sessionToken(req));
     if (auth) await store.logEvent(auth.accountId, "logout", {}, clientIp(req));
-    return reply.clearCookie(config.sesja.nazwaCiasteczka, { path: "/" }).send({ ok: true });
+    return reply.clearCookie(config.session.cookieName, { path: "/" }).send({ ok: true });
   });
 
   app.get("/api/auth/me", async (req, reply) => {
     if (!(await requireUser(req, reply))) return reply;
     const profile = await store.getProfile(req.auth!.accountId);
-    if (!profile) return reply.code(401).send({ blad: "niezalogowany" });
+    if (!profile) return reply.code(401).send({ error: "unauthenticated" });
     const settings = await store.loadSettings(profile.id);
-    return reply.send({
-      uzytkownik: { id: profile.id, email: profile.email, nazwa: profile.name, utworzono: profile.createdAt },
-      user: profile,
-      settings,
-    });
+    return reply.send({ user: profile, settings });
   });
 
   app.post("/api/auth/password/check", async (req, reply) => {
     const decision = passwordCheckLimiter.hit(clientIp(req));
-    if (!decision.allowed) return reply.code(429).send({ blad: "za_duzo_zadan" });
+    if (!decision.allowed) return reply.code(429).send({ error: "too_many_requests" });
     const { password, email } = body<{ password?: unknown; email?: unknown }>(req);
-    if (typeof password !== "string") return badRequest(reply, "brak_danych");
+    if (typeof password !== "string") return badRequest(reply, "missing_data");
     return reply.send(checkPassword(password, typeof email === "string" ? email : ""));
   });
 
   app.patch("/api/auth/profile", async (req, reply) => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
     const name = await store.updateName(req.auth!.accountId, String(body<{ name?: unknown }>(req).name ?? ""));
-    if (!name) return badRequest(reply, "niepoprawna_nazwa");
+    if (!name) return badRequest(reply, "invalid_name");
     await store.logEvent(req.auth!.accountId, "profile.name_changed", {}, clientIp(req));
     return reply.send({ name });
   });
@@ -143,13 +142,13 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
   app.post("/api/auth/password", async (req, reply) => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
     const { current, next } = body<{ current?: unknown; next?: unknown }>(req);
-    if (typeof current !== "string" || typeof next !== "string") return badRequest(reply, "brak_danych");
+    if (typeof current !== "string" || typeof next !== "string") return badRequest(reply, "missing_data");
     const result = await store.changePassword(req.auth!.accountId, current, next, req.auth!.token);
     if (!result.ok) {
       await store.logEvent(req.auth!.accountId, "password.change_failed", { reason: result.error }, clientIp(req));
       return result.error === "wrong_password"
-        ? reply.code(403).send({ blad: "zle_haslo" })
-        : badRequest(reply, "slabe_haslo", { problemy: result.report?.problems ?? [] });
+        ? reply.code(403).send({ error: "wrong_password" })
+        : badRequest(reply, "weak_password", { problems: result.report?.problems ?? [] });
     }
     await store.logEvent(req.auth!.accountId, "password.changed", {}, clientIp(req));
     return reply.send({ ok: true });
@@ -158,10 +157,10 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
   app.delete("/api/auth/account", async (req, reply) => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
     const password = body<{ password?: unknown }>(req).password;
-    if (typeof password !== "string") return badRequest(reply, "brak_danych");
+    if (typeof password !== "string") return badRequest(reply, "missing_data");
     const ok = await store.deleteAccount(req.auth!.accountId, password);
-    if (!ok) return reply.code(403).send({ blad: "zle_haslo" });
-    return reply.clearCookie(config.sesja.nazwaCiasteczka, { path: "/" }).send({ ok: true });
+    if (!ok) return reply.code(403).send({ error: "wrong_password" });
+    return reply.clearCookie(config.session.cookieName, { path: "/" }).send({ ok: true });
   });
 
   app.get("/api/auth/settings", async (req, reply) => {
@@ -200,9 +199,9 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
 
   app.delete<{ Params: { id: string } }>("/api/auth/sessions/:id", async (req, reply) => {
     if (!(await requireUser(req, reply)) || !(await limitWrites(req, reply))) return reply;
-    if (!/^[0-9a-f]{12}$/.test(req.params.id)) return badRequest(reply, "niepoprawny_identyfikator");
+    if (!/^[0-9a-f]{12}$/.test(req.params.id)) return badRequest(reply, "invalid_id");
     const ok = await store.revokeSession(req.auth!.accountId, req.params.id, req.auth!.token);
-    return ok ? reply.send({ ok: true }) : reply.code(404).send({ blad: "nie_znaleziono" });
+    return ok ? reply.send({ ok: true }) : reply.code(404).send({ error: "not_found" });
   });
 
   app.get("/api/auth/activity", async (req, reply) => {
@@ -224,11 +223,9 @@ export async function registerAccountRoutes(app: FastifyInstance): Promise<void>
     if (auth) req.auth = auth;
     if (!(await limitWrites(req, reply))) return reply;
     const input = body<{ rating?: unknown; comment?: unknown; conversationId?: unknown; messageId?: unknown }>(req);
-    if (!isRating(input.rating)) return badRequest(reply, "niepoprawna_ocena");
-    if (input.conversationId !== undefined && !isUuid(input.conversationId))
-      return badRequest(reply, "niepoprawny_identyfikator");
-    if (input.messageId !== undefined && !isUuid(input.messageId))
-      return badRequest(reply, "niepoprawny_identyfikator");
+    if (!isRating(input.rating)) return badRequest(reply, "invalid_rating");
+    if (input.conversationId !== undefined && !isUuid(input.conversationId)) return badRequest(reply, "invalid_id");
+    if (input.messageId !== undefined && !isUuid(input.messageId)) return badRequest(reply, "invalid_id");
     const id = await store.addFeedback(auth?.accountId ?? null, {
       rating: input.rating,
       comment: input.comment,

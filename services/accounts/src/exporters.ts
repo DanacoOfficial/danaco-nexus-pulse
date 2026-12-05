@@ -109,7 +109,7 @@ export function exportFileName(title: string, extension: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
-  return `${base || "rozmowa"}.${extension}`;
+  return `${base || "conversation"}.${extension}`;
 }
 
 export function isExportFormat(value: unknown): value is ExportFormat {

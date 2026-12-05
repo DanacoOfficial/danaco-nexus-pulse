@@ -1,12 +1,12 @@
 import withSerwistInit from "@serwist/next";
 
 // PWA z automatyczną aktualizacją (Serwist). Sterowane flagą: przy wyłączonej funkcji service worker nie jest wpinany.
-const pwaWlaczone = process.env.DANACO_NEXUS_PULSE_FEATURE_PWA_AUTOUPDATE !== "false";
+const pwaEnabled = process.env.DANACO_NEXUS_PULSE_FEATURE_PWA_AUTOUPDATE !== "false";
 
 const withSerwist = withSerwistInit({
   swSrc: "app/sw.ts",
   swDest: "public/sw.js",
-  disable: !pwaWlaczone,
+  disable: !pwaEnabled,
   reloadOnOnline: true,
 });
 

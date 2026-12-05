@@ -3,15 +3,15 @@ import type * as React from "react";
 // Wizualizator głosu: pełnoekranowe płótno WebGL (rdzeń „nagrywania" i pierścienie fali reagujące na widmo głosu).
 // Bez WebGL pokazuje animację CSS o tym samym motywie. Dekoracyjny: stan rozmowy podaje tekst obok (aria-live).
 import { useEffect, useRef, useState } from "react";
-import type { StanAsystenta } from "@nexus-pulse/contracts";
+import type { AssistantState } from "@nexus-pulse/contracts";
 import { VizRenderer, webglAvailable, type VizState } from "@nexus-pulse/viz";
 import type { VoiceSignals } from "@/lib/useConversation";
 
-const STATE_MAP: Record<StanAsystenta, VizState> = {
-  bezczynny: "idle",
-  nasluch: "listening",
-  myslenie: "thinking",
-  mowa: "speaking",
+const STATE_MAP: Record<AssistantState, VizState> = {
+  idle: "idle",
+  listening: "listening",
+  thinking: "thinking",
+  speaking: "speaking",
 };
 
 function motionReduced(): boolean {
@@ -22,7 +22,7 @@ function motionReduced(): boolean {
   );
 }
 
-export function VoiceOrb({ state, signals }: { state: StanAsystenta; signals: VoiceSignals }): React.JSX.Element {
+export function VoiceOrb({ state, signals }: { state: AssistantState; signals: VoiceSignals }): React.JSX.Element {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef(state);
   stateRef.current = state;

@@ -265,7 +265,7 @@ export default function SettingsPage(): React.JSX.Element {
               <p className="nz-muted">{t("settings.exportAllHint")}</p>
               <div className="nz-actions">
                 <LinkButton href={api.exportAllUrl()}>{t("settings.exportAll")}</LinkButton>
-                <LinkButton href="/konto">{t("settings.openAccount")}</LinkButton>
+                <LinkButton href="/account">{t("settings.openAccount")}</LinkButton>
               </div>
             </Card>
           )}

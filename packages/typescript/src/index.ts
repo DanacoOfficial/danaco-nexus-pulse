@@ -5,58 +5,58 @@
 import { readFileSync } from "node:fs";
 
 /** Zmienna tekstowa z wartością domyślną. */
-export function env(nazwa: string, domyslna = ""): string {
-  const v = process.env[nazwa];
-  return v === undefined || v === "" ? domyslna : v;
+export function env(name: string, fallback = ""): string {
+  const v = process.env[name];
+  return v === undefined || v === "" ? fallback : v;
 }
 
 /** Zmienna wymagana; brak = wyjątek (zatrzymanie startu usługi zamiast cichego działania z wartością sztywną). */
-export function wymaganeEnv(nazwa: string): string {
-  const v = process.env[nazwa];
-  if (v === undefined || v === "") throw new Error(`brak wymaganej zmiennej środowiskowej: ${nazwa}`);
+export function requiredEnv(name: string): string {
+  const v = process.env[name];
+  if (v === undefined || v === "") throw new Error(`brak wymaganej zmiennej środowiskowej: ${name}`);
   return v;
 }
 
 /** Flaga funkcji (feature flag). */
-export function flaga(nazwa: string, domyslna = false): boolean {
-  const v = process.env[nazwa];
-  if (v === undefined || v === "") return domyslna;
+export function flag(name: string, fallback = false): boolean {
+  const v = process.env[name];
+  if (v === undefined || v === "") return fallback;
   return v === "1" || v.toLowerCase() === "true" || v.toLowerCase() === "tak";
 }
 
 /** Liczba całkowita ze zmiennej. */
-export function liczbaEnv(nazwa: string, domyslna: number): number {
-  const v = process.env[nazwa];
-  if (v === undefined || v === "") return domyslna;
+export function numberEnv(name: string, fallback: number): number {
+  const v = process.env[name];
+  if (v === undefined || v === "") return fallback;
   const n = Number.parseInt(v, 10);
-  return Number.isFinite(n) ? n : domyslna;
+  return Number.isFinite(n) ? n : fallback;
 }
 
 /** Odczyt sekretu z pliku wskazanego zmienną `<NAZWA>_FILE`; wartość nigdy nie trafia do logów. */
-export function sekretZPliku(nazwaFile: string): string {
-  const sciezka = process.env[nazwaFile];
-  if (!sciezka) throw new Error(`brak zmiennej wskazującej plik sekretu: ${nazwaFile}`);
-  return readFileSync(sciezka, "utf8").trim();
+export function secretFromFile(nazwaFile: string): string {
+  const path = process.env[nazwaFile];
+  if (!path) throw new Error(`brak zmiennej wskazującej plik sekretu: ${nazwaFile}`);
+  return readFileSync(path, "utf8").trim();
 }
 
 /** Flagi funkcji produktu — jeden punkt odczytu. */
-export const funkcje = {
-  glos: () => flaga("DANACO_NEXUS_PULSE_FEATURE_VOICE", true),
-  tekst: () => flaga("DANACO_NEXUS_PULSE_FEATURE_TEXT", true),
-  wyszukiwanie: () => flaga("DANACO_NEXUS_PULSE_FEATURE_WEB_SEARCH", true),
-  konta: () => flaga("DANACO_NEXUS_PULSE_FEATURE_ACCOUNTS", true),
-  pamiec: () => flaga("DANACO_NEXUS_PULSE_FEATURE_MEMORY", false),
-  pwaAutoupdate: () => flaga("DANACO_NEXUS_PULSE_FEATURE_PWA_AUTOUPDATE", true),
-  animacjaWejscia: () => flaga("DANACO_NEXUS_PULSE_FEATURE_INTRO_ANIMATION", true),
+export const features = {
+  voice: () => flag("DANACO_NEXUS_PULSE_FEATURE_VOICE", true),
+  text: () => flag("DANACO_NEXUS_PULSE_FEATURE_TEXT", true),
+  search: () => flag("DANACO_NEXUS_PULSE_FEATURE_WEB_SEARCH", true),
+  accounts: () => flag("DANACO_NEXUS_PULSE_FEATURE_ACCOUNTS", true),
+  memory: () => flag("DANACO_NEXUS_PULSE_FEATURE_MEMORY", false),
+  pwaAutoupdate: () => flag("DANACO_NEXUS_PULSE_FEATURE_PWA_AUTOUPDATE", true),
+  entryAnimation: () => flag("DANACO_NEXUS_PULSE_FEATURE_INTRO_ANIMATION", true),
 };
 
 /** Etap uruchomienia. */
-export function etap(): string {
+export function stage(): string {
   return env("NEXUS_PULSE_STAGE", "staging");
 }
 
 /** Wersja programu z pliku VERSION wydania (albo „dev"). */
-export function wersja(): string {
+export function version(): string {
   try {
     return readFileSync(new URL("../../../VERSION", import.meta.url), "utf8").trim();
   } catch {

@@ -6,14 +6,17 @@ const unique = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@examp
 const PASSWORD = "Zielony-Rower-2026!";
 
 async function register(page, email) {
-  await page.goto("/konto");
+  await page.goto("/account");
   await page.getByRole("radio", { name: "Rejestracja" }).click();
   await page.getByLabel("Imię").fill("Test E2E");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Utwórz konto" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("button", { name: "Pomiń" }).click({ timeout: 8000 }).catch(() => undefined);
+  await page
+    .getByRole("button", { name: "Pomiń" })
+    .click({ timeout: 8000 })
+    .catch(() => undefined);
 }
 
 test.describe("strony informacyjne", () => {
@@ -72,21 +75,21 @@ test.describe("ustawienia bez konta", () => {
 
 test.describe("konto i historia", () => {
   test("rejestracja pokazuje siłę hasła, loguje i pozwala się wylogować", async ({ page }) => {
-    await page.goto("/konto");
+    await page.goto("/account");
     await page.getByRole("radio", { name: "Rejestracja" }).click();
     await page.getByLabel("Hasło", { exact: true }).fill("abc");
     await expect(page.getByText("Hasło jest za krótkie")).toBeVisible();
     await register(page, unique());
-    await page.goto("/konto");
+    await page.goto("/account");
     await expect(page.getByRole("heading", { name: /Cześć, Test E2E/ })).toBeVisible();
     await page.getByRole("button", { name: /Test E2E/ }).click();
     await page.getByRole("menuitem", { name: "Wyloguj" }).click();
-    await page.goto("/konto");
+    await page.goto("/account");
     await expect(page.getByRole("heading", { name: "Zaloguj się" })).toBeVisible();
   });
 
   test("zła próba logowania pokazuje komunikat, a nie loguje", async ({ page }) => {
-    await page.goto("/konto");
+    await page.goto("/account");
     await page.getByLabel("E-mail").fill("nie-istnieje@example.test");
     await page.getByLabel("Hasło", { exact: true }).fill("jakies-haslo-123");
     await page.getByRole("button", { name: "Zaloguj" }).click();
@@ -106,7 +109,10 @@ test.describe("konto i historia", () => {
     await expect(page.getByLabel("Własna instrukcja dla asystenta")).toHaveValue("Odpowiadaj bardzo krótko.");
   });
 
-  test("rozmowa tekstowa zapisuje się w historii, da się ją otworzyć, wyeksportować i usunąć", async ({ page, request }) => {
+  test("rozmowa tekstowa zapisuje się w historii, da się ją otworzyć, wyeksportować i usunąć", async ({
+    page,
+    request,
+  }) => {
     await register(page, unique());
     await page.getByRole("tab", { name: "Tekst" }).click();
     const field = page.getByLabel("Wiadomość tekstowa");
@@ -139,7 +145,7 @@ test.describe("konto i historia", () => {
 
   test("zmiana hasła wymaga poprawnego obecnego hasła", async ({ page }) => {
     await register(page, unique());
-    await page.goto("/konto");
+    await page.goto("/account");
     await page.getByRole("tab", { name: "Bezpieczeństwo" }).click();
     await page.getByLabel("Obecne hasło").fill("zle-haslo-123");
     await page.getByLabel("Nowe hasło", { exact: true }).fill("Nowe-Haslo-2026!x");

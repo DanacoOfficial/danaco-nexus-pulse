@@ -11,15 +11,15 @@
 # Krok działa z konta wydającego (nie root); zmienne DANACO_PROJECT, DANACO_ELEMENT i DANACO_COMMIT ustawia danaco-release.
 set -euo pipefail
 
-zrodlo="${1:?brak katalogu źródła}"
-wyjscie="${2:?brak katalogu wyjścia}"
+source="${1:?brak katalogu źródła}"
+output="${2:?brak katalogu wyjścia}"
 
-export XDG_CACHE_HOME="$zrodlo/.cache" TURBO_CACHE_DIR="$zrodlo/.turbo" TURBO_TELEMETRY_DISABLED=1
+export XDG_CACHE_HOME="$source/.cache" TURBO_CACHE_DIR="$source/.turbo" TURBO_TELEMETRY_DISABLED=1
 
 command -v pnpm > /dev/null 2>&1 || corepack enable > /dev/null 2>&1 || true
 command -v pnpm > /dev/null 2>&1 || { echo "build-server: brak pnpm w PATH" >&2; exit 1; }
 
-cd "$zrodlo"
+cd "$source"
 pnpm install --frozen-lockfile
 pnpm exec turbo run build --filter='@nexus-pulse/api...' --filter='@nexus-pulse/accounts...'
 
@@ -27,17 +27,17 @@ pnpm exec turbo run build --filter='@nexus-pulse/api...' --filter='@nexus-pulse/
 # są wbudowane w dist przez tsup. Pliki zależności są kopiowane, a nie dowiązywane twardo z magazynu pnpm: wydanie
 # dostaje właściciela root i prawa tylko do odczytu, co przy wspólnym i-węźle zmieniłoby też pliki magazynu.
 export npm_config_package_import_method=copy
-for usluga in api accounts; do
-  [ -f "services/$usluga/dist/server.js" ] || { echo "build-server: brak services/$usluga/dist/server.js po budowie" >&2; exit 1; }
-  pnpm --filter "@nexus-pulse/$usluga" deploy --prod "$wyjscie/services/$usluga"
-  [ -f "$wyjscie/services/$usluga/dist/server.js" ] || { echo "build-server: brak dist/server.js usługi $usluga po pnpm deploy" >&2; exit 1; }
+for service in api accounts; do
+  [ -f "services/$service/dist/server.js" ] || { echo "build-server: brak services/$service/dist/server.js po budowie" >&2; exit 1; }
+  pnpm --filter "@nexus-pulse/$service" deploy --prod "$output/services/$service"
+  [ -f "$output/services/$service/dist/server.js" ] || { echo "build-server: brak dist/server.js usługi $service po pnpm deploy" >&2; exit 1; }
 done
 
 # Migracje, kontrakty i narzędzia potrzebne w czasie aktywacji; skrypt aktywacji leży w wydaniu.
-for katalog in databases contracts tools; do
-  [ -d "$katalog" ] && cp -a "$katalog" "$wyjscie/"
+for directory in databases contracts tools; do
+  [ -d "$directory" ] && cp -a "$directory" "$output/"
 done
-install -d "$wyjscie/deploy/steps"
-install -m 0755 deploy/steps/activate-server "$wyjscie/deploy/steps/activate-server"
+install -d "$output/deploy/steps"
+install -m 0755 deploy/steps/activate-server "$output/deploy/steps/activate-server"
 
-printf '%s\n' "${DANACO_COMMIT:?brak DANACO_COMMIT}" > "$wyjscie/VERSION"
+printf '%s\n' "${DANACO_COMMIT:?brak DANACO_COMMIT}" > "$output/VERSION"
