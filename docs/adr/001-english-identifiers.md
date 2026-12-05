@@ -6,7 +6,7 @@
 <!-- Responsibility:   Decision record: names and identifiers are English, with the reasons and consequences for the contract. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # 001. Nazwy i identyfikatory po angielsku

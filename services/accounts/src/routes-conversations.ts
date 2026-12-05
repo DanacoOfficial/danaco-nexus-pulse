@@ -6,7 +6,7 @@
 // Responsibility:   HTTP routes for conversations and feedback of the signed-in account: list, create, read, append, rename, delete, search and export.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/accounts — trasy rozmów: lista, szczegóły, zapis wiadomości, zmiana nazwy, przypięcie, archiwum, usuwanie, wyszukiwanie, eksport.

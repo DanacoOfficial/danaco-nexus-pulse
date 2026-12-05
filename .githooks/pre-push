@@ -7,7 +7,7 @@
 # Responsibility:   Pre-push hook: no push to main, no history rewrite, gitleaks, project standard (--full), format, lint, typecheck and tests.
 # Dependencies:     tools/standard/check-project-standard.py, pnpm, gitleaks
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 # Hook pre-push Nexus Pulse: kontrola przed wypchnięciem zmian na GitHub.

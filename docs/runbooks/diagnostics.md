@@ -6,7 +6,7 @@
 <!-- Responsibility:   Runbook for diagnosing units, database and secrets with the commands to run and what each result means. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Procedura: diagnostyka usług, bazy i sekretów
@@ -49,7 +49,7 @@ z katalogu wydania (`releases/server/<wydanie>`), po załadowaniu `service.env` 
 
 ## Sekrety etapu
 
-Pliki w `/etc/danaco/secrets/danaco-nexus-pulse/<stage>/` (właściciel root, grupa `danaco-nexus-pulse`, prawa 0640):
+Pliki w `/etc/danaco/secrets/danaco-nexus-pulse/<stage>/` (konto root, grupa `danaco-nexus-pulse`, prawa 0640):
 `service.env`, `accounts.env`, `web.env`, `session-secret`, `prompt-system.txt`. Zmiana pliku `session-secret`, `service.env`
 albo `accounts.env` wymaga restartu jednostek `api` i `auth` etapu; treść `prompt-system.txt` jest czytana przy każdej
 sesji rozmowy bez restartu. Zmiana `session-secret` unieważnia podpisane ciasteczka, więc użytkownicy logują się ponownie.

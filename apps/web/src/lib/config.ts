@@ -6,7 +6,7 @@
 // Responsibility:   Single configuration module of the web app: reads DANACO_NEXUS_PULSE_* values at build time, validates them and exposes typed settings.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // apps/web — jedyny moduł konfiguracji aplikacji: zmienne DANACO_NEXUS_PULSE_* (typ, wartość domyślna, walidacja).
@@ -115,14 +115,14 @@ export function describeConfiguration(env: EnvironmentReader) {
   return {
     /** Adres API czasu rzeczywistego dla przeglądarki; pusty = ten sam host (Caddy kieruje /ws i /api). */
     publicApiUrl: env.url("PUBLIC_API_URL", { default: "" }),
-    /** Adres usługi kont dla przeglądarki; pusty = ten sam host. */
+    /** Określa adres usługi kont dla przeglądarki; pusty adres oznacza ten sam host. */
     publicAccountsUrl: env.url("PUBLIC_ACCOUNTS_URL", { default: "" }),
-    /** Adres kontaktowy pokazywany na stronie pomocy. */
+    /** Określa adres kontaktowy pokazywany na stronie pomocy. */
     contactEmail: env.text("CONTACT_EMAIL", {
       default: "support@danaco-group.pl",
       pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     }),
-    /** Język rozpoznawania mowy wysyłany przy starcie sesji. */
+    /** Określa język rozpoznawania mowy wysyłany przy starcie sesji. */
     speechLanguage: env.text("SPEECH_LANGUAGE", { default: "pl-PL", pattern: /^[a-z]{2,3}-[A-Z]{2}$/ }),
     features: {
       introAnimation: env.flag("FEATURE_INTRO_ANIMATION", { default: true }),

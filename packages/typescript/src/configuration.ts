@@ -6,7 +6,7 @@
 // Responsibility:   Shared variables read through the environment reader: stage, version and service feature flags with defaults.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // @nexus-pulse/core — zmienne wspólne dla składników: etap, wersja i flagi funkcji (jedno miejsce wartości domyślnych).
@@ -24,7 +24,7 @@ export function readStage(reader: EnvironmentReader): Stage {
   return reader.text("STAGE", { default: DEFAULT_STAGE, allowed: STAGES }) as Stage;
 }
 
-/** Wersja programu: plik VERSION wydania, a bez niego DANACO_NEXUS_PULSE_VERSION (domyślnie „dev”). */
+/** Wersja programu pochodzi z pliku VERSION wydania, a bez niego z DANACO_NEXUS_PULSE_VERSION (domyślnie „dev”). */
 export function readVersion(reader: EnvironmentReader): string {
   const fromEnvironment = reader.text("VERSION", { default: "dev" });
   try {
@@ -34,7 +34,7 @@ export function readVersion(reader: EnvironmentReader): string {
   }
 }
 
-/** Flagi funkcji produktu czytane przez usługę api (tryb głosowy, tekstowy, wyszukiwanie w internecie, pamięć rozmów). */
+/** Flagi funkcji produktu czyta usługa api (tryb głosowy, tekstowy, wyszukiwanie w internecie, pamięć rozmów). */
 export function readServiceFeatures(reader: EnvironmentReader): {
   readonly voice: boolean;
   readonly text: boolean;

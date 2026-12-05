@@ -6,11 +6,11 @@
 // Responsibility:   Conversation hook: WebSocket session with the API, recording through the voice client, playback, answers and state machine for the screen.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
-// Hook rozmowy: połączenie WebSocket, maszyna stanów po stronie klienta, tryb głosowy i tekstowy oraz odtwarzanie mowy.
+// Hook rozmowy obsługuje połączenie WebSocket, maszynę stanów po stronie klienta, tryb głosowy i tekstowy oraz odtwarzanie mowy.
 // Wizualizator czyta poziomy i pasma widma z obiektu `signals` co klatkę (bez renderowania Reacta).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
@@ -32,11 +32,11 @@ export interface ConversationMessage {
 }
 
 export interface VoiceSignals {
-  /** poziom głosu użytkownika z mikrofonu (0..1) */
+  /** Zawiera poziom głosu użytkownika z mikrofonu (0..1). */
   inputLevel: () => number;
-  /** poziom mowy asystenta (0..1) */
+  /** Zawiera poziom mowy asystenta (0..1). */
   outputLevel: () => number;
-  /** pasma widma aktywnego źródła */
+  /** Zawiera pasma widma aktywnego źródła. */
   bands: () => ArrayLike<number>;
 }
 
@@ -47,23 +47,23 @@ export interface ConversationState {
   transcript: string;
   messages: ConversationMessage[];
   features: { voice: boolean; text: boolean; search: boolean };
-  /** limity z konfiguracji serwera (`/api/config`); null do czasu pobrania */
+  /** Zawiera limity z konfiguracji serwera (`/api/config`); wartość null obowiązuje do czasu pobrania. */
   limits: { maxTextLength: number | null };
   signals: VoiceSignals;
-  /** komunikat dla użytkownika (błąd serwera, brak mikrofonu); znika przy kolejnej próbie */
+  /** Zawiera komunikat dla użytkownika (błąd serwera, brak mikrofonu), który znika przy kolejnej próbie. */
   notice: string | null;
   startListening: () => Promise<void>;
   stopListening: () => void;
   sendText: (text: string) => void;
   interrupt: () => void;
-  /** identyfikator rozmowy zapisanej na koncie (po `conversation.saved`) */
+  /** Zawiera identyfikator rozmowy zapisanej na koncie (po `conversation.saved`). */
   conversationId: string | null;
-  /** zaczyna nową rozmowę (czyści widok i historię sesji po stronie serwera) */
+  /** Zaczyna nową rozmowę: czyści widok i historię sesji po stronie serwera. */
   newConversation: () => void;
 }
 
 export interface ConversationOptions {
-  /** czekaj z połączeniem do czasu wczytania ustawień konta */
+  /** Opóźnia połączenie do czasu wczytania ustawień konta. */
   ready?: boolean;
   settings?: ConversationSettings;
   conversationId?: string | null;
@@ -185,7 +185,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
     function handle(m: ServerMessage): void {
       switch (m.type) {
         case "session.ready":
-          // niezgodna wersja major — klient i serwer rozjechane
+          // Wersja major jest niezgodna, więc klient i serwer nie współpracują.
           if (m.data.contractVersion.split(".")[0] !== CONTRACT_VERSION.split(".")[0]) setState("idle");
           break;
         case "state":
@@ -244,7 +244,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
       setNotice("Brak połączenia z serwerem — spróbuj za chwilę.");
       return;
     }
-    // mówienie w trakcie odpowiedzi przerywa mowę asystenta (barge-in)
+    // Mówienie w trakcie odpowiedzi przerywa mowę asystenta (barge-in).
     voice.current.interruptPlayback();
     startTurn();
     setListening(true);
@@ -282,7 +282,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
   const sendText = useCallback(
     (text: string) => {
       if (!text.trim()) return;
-      // gest użytkownika odblokowuje dźwięk przeglądarki (mowa asystenta zagra)
+      // Gest użytkownika odblokowuje dźwięk przeglądarki, więc mowa asystenta zostanie odtworzona.
       voice.current?.unlock();
       voice.current?.interruptPlayback();
       startTurn();

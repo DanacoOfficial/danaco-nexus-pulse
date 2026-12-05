@@ -6,7 +6,7 @@
 # Responsibility:   Unit tests of the set-dns.py configuration: defaults, required variables, validation and argument override.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Testy konfiguracji tools/dns/set-dns.py: wymagane zmienne, wartości domyślne, walidacja, pierwszeństwo argumentów."""

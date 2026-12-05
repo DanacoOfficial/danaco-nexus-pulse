@@ -6,14 +6,14 @@
 <!-- Responsibility:   Describes the API service: purpose, WebSocket protocol, files and cleanup rules. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # services/api — backend czasu rzeczywistego Nexus Pulse
 
 ## Cel
 
-Fastify + WebSocket: tor głosowy (STT→brama modelu→TTS), narzędzia (wyszukiwanie w internecie), orkiestracja sesji rozmowy, przeciwciśnienie i wznowienie. Konfiguracja wyłącznie przez zmienne środowiskowe.
+Fastify + WebSocket: tor głosowy (STT, brama modelu, TTS), narzędzia (wyszukiwanie w internecie), orkiestracja sesji rozmowy, przeciwciśnienie i wznowienie. Konfiguracja wyłącznie przez zmienne środowiskowe.
 
 ## Kto korzysta
 

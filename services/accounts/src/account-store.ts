@@ -6,7 +6,7 @@
 // Responsibility:   Database access for account data: profile, password change, sessions, audit events, usage, feedback and administrator statistics.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // services/accounts — dane konta w bazie: ustawienia, profil, hasło, sesje, dziennik zdarzeń, zużycie, opinie, statystyki administratora.
 import { config } from "./config.js";
@@ -93,7 +93,7 @@ export async function changePassword(
   const report = checkPassword(next, account.email);
   if (!report.ok) return { ok: false, error: "weak_password", report };
   await ask("update accounts set password_hash = $2 where id = $1", [accountId, await hash(next)]);
-  // po zmianie hasła pozostałe sesje wygasają (bieżąca zostaje)
+  // Po zmianie hasła pozostałe sesje wygasają, a bieżąca zostaje.
   await ask("delete from sessions where account_id = $1 and token <> coalesce($2, '')", [accountId, keepToken ?? null]);
   return { ok: true };
 }
@@ -219,7 +219,7 @@ export async function logEvent(
       ip ?? null,
     ]);
   } catch {
-    // dziennik nie może przerywać obsługi żądania
+    // Dziennik nie może przerywać obsługi żądania.
   }
 }
 
@@ -465,7 +465,7 @@ export async function adminListFeedback(page: Page): Promise<AdminFeedbackRow[]>
   }));
 }
 
-/** Czyszczenie przeterminowanych danych: wygasłe sesje, stare próby logowania i wpisy dziennika (po 180 dniach). */
+/** Czyści przeterminowane dane: wygasłe sesje, stare próby logowania i wpisy dziennika (po 180 dniach). */
 export async function purgeExpired(): Promise<{ sessions: number; attempts: number; events: number }> {
   const sessions = await ask("delete from sessions where expires_at < now()");
   const attempts = await ask("delete from login_attempts where created_at < now() - interval '2 days'");

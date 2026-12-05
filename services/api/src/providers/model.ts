@@ -6,7 +6,7 @@
 // Responsibility:   Client of the model gateway: builds the request, retries on overload and streams answer fragments; falls back to a short reply without a gateway.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/api — klient bramy modelu Danaco. Rozumowanie asystenta (strumień tokenów).
@@ -36,7 +36,7 @@ function toGatewayFormat(messages: ModelMessage[]): unknown {
       messages: [{ role: "system", content: system }, ...conversation],
     };
   }
-  // anthropic-messages (domyślny). Przedrostek systemowy (DANACO_NEXUS_PULSE_MODEL_SYSTEM_PREFIX) to osobny blok przed
+  // Format anthropic-messages jest domyślny. Przedrostek systemowy (DANACO_NEXUS_PULSE_MODEL_SYSTEM_PREFIX) to osobny blok przed
   // promptem produktu — brama Danaco przekazuje żądania w kształcie klienta Code CLI, a dostawca rozpoznaje ten kształt
   // po pierwszym bloku systemowym; pusty przedrostek = zwykły prompt tekstowy.
   const prefix = config.model.systemPrefix;
@@ -65,7 +65,7 @@ function extractDelta(event: unknown): string {
   return "";
 }
 
-/** Strumień fragmentów odpowiedzi modelu. Gdy brama nieskonfigurowana — tryb zapasowy. */
+/** Zwraca strumień fragmentów odpowiedzi modelu. Gdy brama jest nieskonfigurowana, działa tryb zapasowy. */
 export async function* streamAnswer(messages: ModelMessage[], signal: AbortSignal): AsyncGenerator<string> {
   const url = config.model.gatewayUrl;
   const token = config.model.token();
@@ -118,7 +118,7 @@ export async function* streamAnswer(messages: ModelMessage[], signal: AbortSigna
       try {
         yield extractDelta(JSON.parse(payload));
       } catch {
-        // pomijamy niepełne/kontrolne zdarzenia SSE
+        // Pomijamy niepełne i kontrolne zdarzenia SSE.
       }
     }
   }

@@ -6,7 +6,7 @@
 <!-- Responsibility:   Project overview: purpose, architecture, setup, tests and release commands for Nexus Pulse. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 > **About.** Danaco Nexus Pulse: voice AI assistant with a live voice-reactive animation, real-time voice and text conversations, internet access. Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
@@ -21,12 +21,12 @@ pnpm workspaces + Turborepo).
 
 ## Metryka dokumentu
 
-| Pole         | Wartość                                                                                                                       |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Dokument     | README repozytorium `danaco-nexus-pulse`                                                                                      |
-| Właściciel   | Danaco Official                                                                                                               |
-| Zakres       | aplikacja webowa (Next.js), usługi `api` (WebSocket, tor głosowy) i `accounts` (konta), kontrakt, schemat bazy, przepis wydań |
-| Repozytorium | GitHub `DanacoOfficial/danaco-nexus-pulse` (prywatne), gałąź `main`                                                           |
+| Pole          | Wartość                                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Dokument      | README repozytorium `danaco-nexus-pulse`                                                                                      |
+| Prawa do kodu | Danaco Official                                                                                                               |
+| Zakres        | aplikacja webowa (Next.js), usługi `api` (WebSocket, tor głosowy) i `accounts` (konta), kontrakt, schemat bazy, przepis wydań |
+| Repozytorium  | GitHub `DanacoOfficial/danaco-nexus-pulse` (prywatne), gałąź `main`                                                           |
 
 Lokalizacja na serwerze danaco-nexus: `/danaco-nexus/danaco-projects/danaco-nexus-pulse/repository`.
 

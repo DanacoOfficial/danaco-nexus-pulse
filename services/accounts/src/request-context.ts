@@ -6,7 +6,7 @@
 // Responsibility:   Per-request helpers: session lookup, user and administrator guards, rate limiters, client address and error replies.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/accounts — kontekst żądania: uwierzytelnienie sesją z ciasteczka, role, adres klienta, ograniczniki liczby żądań.
@@ -106,7 +106,7 @@ export async function limitWrites(req: FastifyRequest, reply: FastifyReply): Pro
   return false;
 }
 
-/** Odpowiedź z ujednoliconym błędem walidacji. */
+/** Zwraca odpowiedź z ujednoliconym błędem walidacji. */
 export function badRequest(reply: FastifyReply, code: string, extra: Record<string, unknown> = {}): FastifyReply {
   return reply.code(400).send({ error: code, ...extra });
 }

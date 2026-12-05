@@ -6,7 +6,7 @@
 // Responsibility:   Process entry point: HTTP routes (health, contract, client config) and the WebSocket server that creates one session per connection.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/api — backend czasu rzeczywistego Nexus Pulse: HTTP (zdrowie, konfiguracja klienta) + WebSocket (rozmowa).
@@ -19,7 +19,7 @@ import { NexusSession } from "./session.js";
 
 const app = Fastify({ logger: true });
 
-// CORS tylko dla źródeł z DANACO_NEXUS_PULSE_CORS_ORIGINS (dev: aplikacja na innym porcie); w produkcji ten sam host przez Caddy.
+// CORS obejmuje tylko źródła z DANACO_NEXUS_PULSE_CORS_ORIGINS (dev: aplikacja na innym porcie); w produkcji obowiązuje ten sam host przez Caddy.
 app.addHook("onRequest", async (req, reply) => {
   const origin = req.headers.origin;
   if (origin && config.http.corsOrigins.includes(origin)) {
@@ -37,7 +37,7 @@ app.get("/api/health", async (): Promise<HealthResponse> => ({
 
 app.get("/api/contract", async () => ({ contractVersion: CONTRACT_VERSION }));
 
-// Publiczna konfiguracja klienta (bez sekretów): adres WebSocket i włączone funkcje. `tts.dostepny` mówi klientowi,
+// Publiczna konfiguracja klienta (bez sekretów) zawiera adres WebSocket i włączone funkcje. `tts.available` mówi klientowi,
 // czy czekać na dźwięk mowy, czy od razu poruszać ustami z tekstu odpowiedzi.
 app.get("/api/config", async (): Promise<ClientConfig> => ({
   wsPath: config.http.wsPath,

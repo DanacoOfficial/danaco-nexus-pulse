@@ -6,7 +6,7 @@
 // Responsibility:   Renders one saved conversation: messages with sources, rename, export and delete actions against the accounts API.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";

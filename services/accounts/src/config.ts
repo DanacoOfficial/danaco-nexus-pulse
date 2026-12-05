@@ -6,7 +6,7 @@
 // Responsibility:   Single configuration module of the accounts service: reads DANACO_NEXUS_PULSE_* values, validates them at startup and exposes typed settings.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/accounts — jedyny moduł konfiguracji: zmienne DANACO_NEXUS_PULSE_* (typ, wartość domyślna albo wymagana,
@@ -52,7 +52,7 @@ export function describeConfiguration(env: EnvironmentReader) {
     http: {
       host: env.text("ACCOUNTS_HOST", { default: "127.0.0.1" }),
       port: env.integer("ACCOUNTS_PORT", { required: true, min: 1, max: 65535 }),
-      /** Największy rozmiar treści żądania (bajty). */
+      /** Określa największy rozmiar treści żądania (bajty). */
       bodyLimitBytes: env.integer("BODY_LIMIT_BYTES", { default: 262144, min: 1024 }),
     },
     db: {

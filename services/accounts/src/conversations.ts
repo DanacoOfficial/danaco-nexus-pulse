@@ -6,7 +6,7 @@
 // Responsibility:   Database access for conversations and messages: create, list, search, append, rename, delete and export data.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/accounts — rozmowy i wiadomości zalogowanego użytkownika: zapis, lista, wyszukiwanie, edycja, eksport.

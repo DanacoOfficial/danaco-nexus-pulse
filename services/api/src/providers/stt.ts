@@ -6,7 +6,7 @@
 // Responsibility:   Sends recorded audio to Google speech recognition and returns the transcript with confidence.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/api — rozpoznawanie mowy (STT) przez Google Cloud Speech-to-Text (REST). Klient wysyła wypowiedź
@@ -20,10 +20,10 @@ export interface RecognitionResult {
 }
 
 /**
- * Rozpoznaje wypowiedź z audio (base64, kodowanie LINEAR16/OPUS). Pusty tekst, gdy klucz nieobecny albo brak mowy.
+ * Rozpoznaje wypowiedź z audio (base64, kodowanie LINEAR16/OPUS). Zwraca pusty tekst, gdy klucz jest nieobecny albo brak mowy.
  * @param audioBase64 zawartość audio zakodowana base64
- * @param kodowanie kodowanie zgodne z Google (np. "LINEAR16", "WEBM_OPUS", "OGG_OPUS")
- * @param probkowanie częstotliwość próbkowania audio
+ * @param encoding kodowanie zgodne z Google (na przykład "LINEAR16", "WEBM_OPUS", "OGG_OPUS")
+ * @param sampleRate częstotliwość próbkowania audio
  */
 export async function recognize(
   audioBase64: string,

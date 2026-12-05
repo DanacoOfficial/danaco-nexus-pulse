@@ -6,12 +6,12 @@
 // Responsibility:   Validation and cleaning of client input: identifiers, paging, titles, messages, names, search text, sources and comments.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { config } from "./config.js";
 
-// services/accounts — walidacja danych wejściowych HTTP: identyfikatory, stronicowanie, tytuły, wyszukiwanie, treść wiadomości.
+// Moduł services/accounts waliduje dane wejściowe HTTP: identyfikatory, stronicowanie, tytuły, wyszukiwanie, treść wiadomości.
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -33,7 +33,7 @@ function toInteger(value: unknown): number | null {
   return null;
 }
 
-/** Stronicowanie z zapytania HTTP: limit od 1 do PAGE_SIZE_MAX (domyślnie PAGE_SIZE_DEFAULT), offset ≥ 0. */
+/** Odczytuje stronicowanie z zapytania HTTP: limit od 1 do PAGE_SIZE_MAX (domyślnie PAGE_SIZE_DEFAULT), offset ≥ 0. */
 export function parsePage(query: unknown): Page {
   const source = (typeof query === "object" && query !== null ? query : {}) as Record<string, unknown>;
   const limit = toInteger(source.limit);
@@ -61,7 +61,7 @@ export function cleanTitle(value: unknown, fallback = "Nowa rozmowa"): string {
   return text || fallback;
 }
 
-/** Tytuł z pierwszej wiadomości użytkownika: pierwsze zdanie albo AUTO_TITLE_LENGTH znaków, bez końcowej interpunkcji. */
+/** Tworzy tytuł z pierwszej wiadomości użytkownika: pierwsze zdanie albo AUTO_TITLE_LENGTH znaków, bez końcowej interpunkcji. */
 export function titleFromMessage(text: string): string {
   const flat = text.replace(CONTROL_CHARS, "").replace(/\s+/g, " ").trim();
   if (!flat) return "Nowa rozmowa";
@@ -81,7 +81,7 @@ export function cleanSearch(value: unknown): string {
   return value.replace(CONTROL_CHARS, "").replace(/\s+/g, " ").trim().slice(0, MAX_SEARCH_LENGTH);
 }
 
-/** Wzorzec dla `ilike`: znaki specjalne LIKE (%, _, \) poprzedzone ukośnikiem. */
+/** Zwraca wzorzec dla `ilike`: znaki specjalne LIKE (%, _, \) są poprzedzone ukośnikiem. */
 export function likePattern(search: string): string {
   return `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
@@ -97,7 +97,7 @@ export interface SourceInput {
   snippet?: string;
 }
 
-/** Źródła wiadomości: tylko adresy http(s), do MAX_SOURCES pozycji, długości pól według konfiguracji. */
+/** Odczytuje źródła wiadomości: tylko adresy http(s), do MAX_SOURCES pozycji, długości pól według konfiguracji. */
 export function cleanSources(value: unknown): SourceInput[] {
   if (!Array.isArray(value)) return [];
   const result: SourceInput[] = [];

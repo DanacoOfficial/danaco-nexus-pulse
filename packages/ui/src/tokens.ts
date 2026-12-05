@@ -6,7 +6,7 @@
 // Responsibility:   Design tokens (colors, typography, state colors) as the single source of identity values.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // @nexus-pulse/ui — tokeny projektowe (jedno źródło wartości identyfikacji).
@@ -14,7 +14,7 @@
 // bursztyn–czerwień–iris tylko w znaku, ikonie i ekranie startowym (dyscyplina użycia jak w rodzinie).
 
 export const colors = {
-  // neutralne rodziny (granatowo-grafitowe)
+  // Poniższe kolory tworzą neutralne rodziny (granatowo-grafitowe).
   app: "#0D0F17",
   side: "#191B25",
   raised: "#191B25",
@@ -22,10 +22,10 @@ export const colors = {
   fg: "#F9FAFE",
   muted: "#C8CCD6",
   subtle: "#9A9EA9",
-  // akcent rodziny
+  // Poniższy kolor jest akcentem rodziny.
   iris: "#7B5CFF",
   irisFill: "#754DF7",
-  // paleta własna Pulse — sygnatura głosu i stanów
+  // Poniższa paleta należy do Pulse i tworzy sygnaturę głosu i stanów.
   rec: "#FF3D5A",
   lod: "#4DDCFF",
   amber: "#FFB14A",
@@ -36,14 +36,14 @@ export const colors = {
 
 export type ColorName = keyof typeof colors;
 
-/** Gradient znaku (135°), wyłącznie znak, ikona, ekran startowy. */
+/** Gradient znaku (135°) służy wyłącznie do znaku, ikony i ekranu startowego. */
 export const markGradient = [
   { position: 0, color: colors.amber },
   { position: 0.45, color: colors.rec },
   { position: 1, color: colors.iris },
 ] as const;
 
-/** Stany rozmowy i ich sygnatura świetlna (spójne z kontraktem StanAsystenta). */
+/** Stany rozmowy i ich sygnatura świetlna są spójne z kontraktem AssistantState. */
 export const lightStates = {
   idle: { color: colors.iris, intensity: 0.3, puls: 0.2 },
   listening: { color: colors.rec, intensity: 0.7, puls: 0.8 },
@@ -61,7 +61,7 @@ export const gaps = { xs: 4, sm: 8, md: 16, lg: 24, xl: 40, xxl: 64 } as const;
 export const radii = { sm: 6, md: 12, lg: 20, full: 9999 } as const;
 export const times = { fast: 150, average: 300, slow: 600 } as const;
 
-/** Slogan marki (zdanie pod logotypem i w ekranie wejścia). */
+/** Slogan marki to zdanie pod logotypem i na ekranie wejścia. */
 export const slogan = "Twój głos. Żywa odpowiedź." as const;
 
 export const tokens = { colors, markGradient, lightStates, typography, gaps, radii, times, slogan } as const;

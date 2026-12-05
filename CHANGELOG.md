@@ -6,7 +6,7 @@
 <!-- Responsibility:   User-visible change history in Keep a Changelog format, grouped by Added, Changed and Removed under the unreleased section. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- Version:          0.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Historia zmian
@@ -67,8 +67,8 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
 - Zasoby marki w aplikacji webowej (`apps/web/public/brand`, `apps/web/public/ikony`, manifest aplikacji), generator znaku
   i plansza znaku (`design/brand/znak`), księga marki oraz opisy katalogów `contracts`, `databases`, `docs`,
   `design/brand`, `packages/ui` i `tools/dns`; znak marki w interfejsie rysuje komponent `BrandMark`.
-- Atrapy baz `databases/qdrant` i `databases/valkey` oraz katalogi `tests/load`, `tests/unit` i `tests/wcag`.
-- Funkcja punktów przywracania produkcji (`tools/danaco-nexus-pulse-rollback-base`, retencja 90 dni): zastąpiona
+- Mocki baz `databases/qdrant` i `databases/valkey` oraz katalogi `tests/load`, `tests/unit` i `tests/wcag`.
+- Funkcja rollback produkcji (`tools/danaco-nexus-pulse-rollback-base`, retencja 90 dni): zastąpiona
   jednolitym cofnięciem `danaco-release rollback` i jedną retencją wydań dla wszystkich projektów.
 - Dotychczasowy przepis wydań `danaco-managed-deploy` (`deploy/steps/{build,activate,check,preview}`) oraz kopie
   jednostek i konfiguracji Caddy w `deploy/`.

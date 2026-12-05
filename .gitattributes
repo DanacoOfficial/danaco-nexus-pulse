@@ -6,7 +6,7 @@
 # Responsibility:   Declares line-ending normalization (LF) and marks generated files, which Git applies on check-in, check-out and diff.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          0.1.0, 2026-12-05
+# Version:          0.1.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 #
 # Atrybuty plików repozytorium Nexus Pulse: końce wierszy i pliki wygenerowane.

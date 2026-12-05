@@ -3,10 +3,10 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
 // Module:           apps/web/src/components/account-panels.tsx
-// Responsibility:   Account panels (profile, security, sessions, usage, danger zone) that read and change account data through the API client.
+// Responsibility:   Account panels (profile, security, sessions, usage, irreversible actions) that read and change account data through the API client.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";

@@ -6,13 +6,13 @@
 // Responsibility:   Vitest configuration of the accounts package: sets the required variables for tests.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-// Wartości zmiennych wymaganych przez config.ts na czas testów (adresy lokalne, plik sekretu z katalogu tests/fixtures).
+// Plik ustawia wartości zmiennych wymaganych przez config.ts na czas testów (adresy lokalne, plik sekretu z katalogu tests/fixtures).
 export default defineConfig({
   test: {
     env: {

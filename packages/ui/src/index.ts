@@ -6,7 +6,7 @@
 // Responsibility:   Entry point of the UI package exporting the design tokens.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // @nexus-pulse/ui — komponenty interfejsu i tokeny systemu projektowego.

@@ -6,7 +6,7 @@
 // Responsibility:   Compares SHA-256 sums of databases/migrations/*.sql with the manifest databases/migrations-checksums.tsv and fails on any changed, missing or unlisted migration.
 // Dependencies:     vitest, node:crypto, node:fs
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { createHash } from "node:crypto";

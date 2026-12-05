@@ -6,14 +6,14 @@
 // Responsibility:   Pure visualizer logic: state weights and frame-rate independent smoothing of levels and bands; no WebGL, unit tested.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Czysta logika wizualizatora: wagi stanów, wygładzanie poziomów i pasm (bez WebGL, testowalna).
 
 export type VizState = "idle" | "listening" | "thinking" | "speaking";
 
-/** Wagi stanów (suma 1) — płynne przejścia kolorów i kształtów między stanami. */
+/** Wagi stanów (suma 1) określają płynne przejścia kolorów i kształtów między stanami. */
 export interface StateWeights {
   idle: number;
   listening: number;
@@ -29,7 +29,7 @@ export function approach(current: number, target: number, dt: number, timeConsta
   return current + (target - current) * k;
 }
 
-/** Jeden krok wygładzania wag stanów w stronę stanu docelowego. */
+/** Wykonuje jeden krok wygładzania wag stanów w stronę stanu docelowego. */
 export function stepWeights(weights: StateWeights, target: VizState, dt: number, timeConstant = 0.18): StateWeights {
   return {
     idle: approach(weights.idle, target === "idle" ? 1 : 0, dt, timeConstant),
@@ -39,7 +39,7 @@ export function stepWeights(weights: StateWeights, target: VizState, dt: number,
   };
 }
 
-/** Poziom z szybkim narastaniem i wolniejszym opadaniem (odczucie „żywego” głosu). */
+/** Zwraca poziom z szybkim narastaniem i wolniejszym opadaniem (odczucie „żywego” głosu). */
 export function smoothLevel(current: number, target: number, dt: number): number {
   return approach(current, Math.max(0, Math.min(1, target)), dt, target > current ? 0.04 : 0.22);
 }

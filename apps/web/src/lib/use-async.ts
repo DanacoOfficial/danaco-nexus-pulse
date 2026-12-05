@@ -6,7 +6,7 @@
 // Responsibility:   React hooks for asynchronous loading with state (data, loading, error) and for debouncing a changing value.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
@@ -62,7 +62,7 @@ export function useAsync<T>(
   return { data, error, loading, reload, setData };
 }
 
-/** Debounce wartości (np. pole wyszukiwania). */
+/** Opóźnia zmianę wartości, na przykład pola wyszukiwania (debounce). */
 export function useDebounced<T>(value: T, delayMs = webConfig.ui.searchDebounceMs): T {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {

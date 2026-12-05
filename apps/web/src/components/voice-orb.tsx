@@ -6,12 +6,12 @@
 // Responsibility:   Voice visualizer canvas (WebGL with CSS fallback) driven by input level, output level and spectrum bands.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
 import type * as React from "react";
-// Wizualizator głosu: pełnoekranowe płótno WebGL (rdzeń „nagrywania" i pierścienie fali reagujące na widmo głosu).
+// Wizualizator głosu pokazuje pełnoekranowe płótno WebGL (rdzeń „nagrywania" i pierścienie fali reagujące na widmo głosu).
 // Bez WebGL pokazuje animację CSS o tym samym motywie. Dekoracyjny: stan rozmowy podaje tekst obok (aria-live).
 import { useEffect, useRef, useState } from "react";
 import type { AssistantState } from "@nexus-pulse/contracts";

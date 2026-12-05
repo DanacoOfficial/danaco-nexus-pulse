@@ -6,7 +6,7 @@
 // Responsibility:   Process entry point: starts the accounts HTTP server and the periodic cleanup of expired data and limiter counters.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // services/accounts — uruchomienie usługi kont: nasłuch HTTP i okresowe czyszczenie danych.

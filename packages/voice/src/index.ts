@@ -6,35 +6,35 @@
 // Responsibility:   Browser audio client: records the microphone as PCM chunks with silence detection, plays queued speech and exposes levels and spectrum bands.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // @nexus-pulse/voice — klient audio przeglądarki: nagrywanie mikrofonu z wykrywaniem aktywności głosu (VAD),
 // strumieniowanie wypowiedzi do backendu, odtwarzanie mowy (TTS) i analiza poziomu oraz widma dla wizualizatora.
 
 export interface RecordingOptions {
-  /** wywoływane z fragmentem audio (base64) w trakcie mówienia */
+  /** Funkcja jest wywoływana z fragmentem audio (base64) w trakcie mówienia. */
   onFragment: (audioBase64: string) => void;
-  /** wywoływane po wykryciu końca wypowiedzi (cisza) albo ręcznym zakończeniu */
+  /** Funkcja jest wywoływana po wykryciu końca wypowiedzi (cisza) albo ręcznym zakończeniu. */
   onEnd: () => void;
-  /** próg ciszy (RMS 0..1) i czas ciszy kończący wypowiedź w ms */
+  /** Określa próg ciszy (RMS 0..1) i czas ciszy kończący wypowiedź w ms. */
   silenceThreshold?: number;
   silenceMs?: number;
 }
 
 /** Parametry nagrywania, które aplikacja przekazuje z konfiguracji. */
 export interface CaptureOptions {
-  /** częstotliwość próbkowania wysyłanego PCM (Hz); wartość wymagana przez serwer rozpoznawania mowy */
+  /** Określa częstotliwość próbkowania wysyłanego PCM (Hz); serwer rozpoznawania mowy wymaga tej wartości. */
   sampleRate: number;
-  /** rozmiar bufora ScriptProcessorNode w próbkach (potęga dwójki od 256 do 16384); domyślnie 4096 */
+  /** Określa rozmiar bufora ScriptProcessorNode w próbkach (potęga dwójki od 256 do 16384); domyślnie 4096. */
   bufferSize?: number;
-  /** długość fragmentu wysyłanego do serwera w ms; domyślnie 250 */
+  /** Określa długość fragmentu wysyłanego do serwera w ms; domyślnie 250. */
   chunkMs?: number;
 }
 
-/** Parametry klienta audio przekazywane z konfiguracji aplikacji. */
+/** Parametry klienta audio są przekazywane z konfiguracji aplikacji. */
 export interface VoiceClientOptions {
-  /** jak długo czekać na wznowienie uśpionego AudioContext przed odtwarzaniem (ms); domyślnie 300 */
+  /** Określa, jak długo czekać na wznowienie uśpionego AudioContext przed odtwarzaniem (ms); domyślnie 300. */
   resumeTimeoutMs?: number;
 }
 
@@ -72,11 +72,11 @@ export function bandsFromSpectrum(
   return out;
 }
 
-/** Chwila startu odtwarzanego fragmentu mowy: zegar strony (performance.now) i długość dźwięku. */
+/** Chwila startu odtwarzanego fragmentu mowy zawiera zegar strony (performance.now) i długość dźwięku. */
 export interface FragmentStart {
-  /** performance.now() w ms, kiedy dźwięk fragmentu faktycznie zabrzmi (z opóźnieniem wyjścia) */
+  /** Zawiera wartość performance.now() w ms z chwili, w której dźwięk fragmentu faktycznie zabrzmi (z opóźnieniem wyjścia). */
   startMs: number;
-  /** długość dźwięku w ms */
+  /** Zawiera długość dźwięku w ms. */
   timeMs: number;
 }
 
@@ -93,12 +93,12 @@ export class VoiceClient {
   private hasSpoken = false;
   private played = new Set<AudioBufferSourceNode>();
   private queue: Promise<void> = Promise.resolve();
-  /** fragmenty przyjęte do odtworzenia, a jeszcze nieskończone (dekodowanie + kolejka + granie) */
+  /** Zawiera fragmenty przyjęte do odtworzenia, a jeszcze nieskończone (dekodowanie + kolejka + granie). */
   private pending = 0;
-  /** wywoływane, gdy kolejka mowy opróżni się po odtworzeniu co najmniej jednego fragmentu */
+  /** Funkcja jest wywoływana, gdy kolejka mowy opróżni się po odtworzeniu co najmniej jednego fragmentu. */
   onPlaybackEnd: (() => void) | null = null;
 
-  /** Bramka mowy po stronie klienta: true od przyjęcia fragmentu do końca jego odtwarzania (także w kolejce). */
+  /** Zwraca true od przyjęcia fragmentu do końca jego odtwarzania, także w kolejce (stan mowy po stronie klienta). */
   get speaks(): boolean {
     return this.pending > 0 || this.played.size > 0;
   }
@@ -114,7 +114,7 @@ export class VoiceClient {
     if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
   }
 
-  /** Poziom głosu użytkownika z mikrofonu (0..1, wygładzony) — reakcja wizualizatora w nasłuchu. */
+  /** Zawiera poziom głosu użytkownika z mikrofonu (0..1, wygładzony), czyli reakcję wizualizatora w nasłuchu. */
   get userLevel(): number {
     if (!this.inputAnalyser || !this.recording) {
       this.inputLevel *= 0.9;
@@ -132,7 +132,7 @@ export class VoiceClient {
     return this.inputLevel;
   }
 
-  /** Bieżący poziom mowy asystenta (0..1) — do sterowania wizualizatorem. */
+  /** Zawiera bieżący poziom mowy asystenta (0..1), który steruje wizualizatorem. */
   get speechLevel(): number {
     if (!this.outputAnalyser) return 0;
     const buffer = new Uint8Array(this.outputAnalyser.fftSize);
@@ -173,9 +173,9 @@ export class VoiceClient {
   }
 
   /**
-   * Nagrywa mikrofon jako surowe PCM 16-bit mono (LINEAR16) w częstotliwości `probkowanie` (domyślnie 16 kHz) —
+   * Nagrywa mikrofon jako surowe PCM 16-bit mono (LINEAR16) w częstotliwości `sampleRate` (domyślnie 16 kHz) —
    * format rozpoznawany przez Google STT i dostępny w każdej przeglądarce (także Safari/iOS, bez MediaRecorder/webm).
-   * Kawałki ok. 250 ms trafiają do `naFragment` jako base64.
+   * Kawałki o długości około `chunkMs` ms (domyślnie 250) trafiają do `onFragment` jako base64.
    */
   async record(options: RecordingOptions & CaptureOptions): Promise<void> {
     const ctx = this.ensureContext();
@@ -201,11 +201,11 @@ export class VoiceClient {
       collected = [];
       options.onFragment(arrayBufferToBase64(pcm.buffer));
     };
-    // ScriptProcessorNode działa wszędzie (AudioWorklet wymaga osobnego modułu i HTTPS z nagłówkami); mono, 4096 próbek
+    // ScriptProcessorNode działa wszędzie (AudioWorklet wymaga osobnego modułu i HTTPS z nagłówkami), więc używamy mono i 4096 próbek.
     const processor = ctx.createScriptProcessor(options.bufferSize ?? 4096, 1, 1);
     processor.onaudioprocess = (e) => {
       const input = e.inputBuffer.getChannelData(0);
-      // decymacja ze średnią z okna (prosty filtr przeciw aliasingowi)
+      // Decymacja ze średnią z okna działa jak prosty filtr przeciw aliasingowi.
       while (position < input.length) {
         const startIndex = Math.floor(position);
         const endIndex = Math.min(input.length, Math.floor(position + sampleStep));
@@ -279,7 +279,7 @@ export class VoiceClient {
     this.stream = null;
   }
 
-  /** numer „pokolenia” kolejki — przerwanie mowy unieważnia fragmenty czekające jeszcze w kolejce */
+  /** Zawiera numer „pokolenia” kolejki; przerwanie mowy unieważnia fragmenty czekające jeszcze w kolejce. */
   private generation = 0;
 
   /**
@@ -294,12 +294,12 @@ export class VoiceClient {
     this.pending += 1;
     try {
       if (ctx.state !== "running") {
-        // bez gestu użytkownika przeglądarka nie wznowi dźwięku — nie czekamy dłużej niż chwilę
+        // Bez gestu użytkownika przeglądarka nie wznowi dźwięku, więc nie czekamy dłużej niż chwilę.
         await Promise.race([
           ctx.resume().catch(() => undefined),
           new Promise((r) => setTimeout(r, this.options.resumeTimeoutMs ?? 300)),
         ]);
-        // stan zmienia się asynchronicznie (resume) — TypeScript zawęził go przed await
+        // Stan zmienia się asynchronicznie (resume), a TypeScript zawęził go przed await.
         if ((ctx.state as AudioContextState) !== "running") return false;
       }
       const binary = atob(audioBase64);
@@ -348,7 +348,7 @@ export class VoiceClient {
       try {
         z.stop();
       } catch {
-        /* źródło już zakończone */
+        /* Źródło jest już zakończone. */
       }
     }
     this.played.clear();

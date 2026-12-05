@@ -6,7 +6,7 @@
 // Responsibility:   Measures in-memory throughput of accounts routes and fails when a regression exceeds the set bound.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../../services/accounts/src/app.js";

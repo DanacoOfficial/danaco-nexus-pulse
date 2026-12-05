@@ -6,7 +6,7 @@
 // Responsibility:   Renders help: FAQ entries, keyboard shortcuts and the contact address from configuration.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          0.1.0, 2026-12-05
+// Version:          0.1.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 "use client";
