@@ -4,3 +4,4 @@
 # Zmiana schematu idzie nową migracją z kolejnym numerem; jej wiersz dopisuje się tutaj (test tests/integration/migrations.test.ts).
 001_initial_schema.sql	e640c6e29d342d3719869bde2cbbd00e34ae1c4bd48145a9636ae76b32dcd419
 002_import_legacy_tables.sql	c12f334a8b692a9b7c6f93d73f832575929682bfb9278d492ff4aa70f4599f01
+003_schema_migrations_checksum.sql	27188b181fa9a264b1a68a5a5a63509123ea8585b5d1584d10a62d9705bdfcf0

@@ -43,7 +43,7 @@ sudo env LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64
   -h /run/danaco-nexus-pulse-staging -d nexus_pulse
 ```
 
-Zastosowane migracje: `select name, applied_at from schema_migrations order by name;`. Ponowne zastosowanie oczekujących
+Zastosowane migracje i ich sumy: `select name, applied_at, checksum from schema_migrations order by name;`. Kod 3 runnera oznacza zmienioną zastosowaną migrację (przywróć plik poleceniem z komunikatu), kod 4 plik różny od wykazu `databases/migrations-checksums.tsv` albo brak jego wiersza. Ponowne zastosowanie oczekujących
 migracji: `sudo tools/danaco-nexus-pulse-db migrate <stage> --project-dir /danaco-nexus/danaco-projects/danaco-nexus-pulse`
 z katalogu wydania (`releases/server/<wydanie>`), po załadowaniu `service.env` etapu.
 

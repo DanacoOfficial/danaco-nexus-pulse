@@ -69,11 +69,55 @@ export LD_LIBRARY_PATH="$PG_LIB"
 DB_DIR="$PROJECT_DIR/data/$STAGE/server/databases/postgresql"
 PGDATA="$DB_DIR/data"
 MIGRATIONS_DIR=$(cd "$(dirname "$0")/.." && pwd)/databases/migrations
+MANIFEST_FILE=$(cd "$(dirname "$0")/.." && pwd)/databases/migrations-checksums.tsv
 
 run_as_db() {
 	if [ "$RUN_AS" = none ]; then "$@"; else runuser -u "$DB_ACCOUNT" -- "$@"; fi
 }
 sql() { run_as_db "$PG_BIN/psql" -h "$SOCKET_DIR" -U "$SUPERUSER" -X -q -v ON_ERROR_STOP=1 "$@"; }
+
+# --- Sumy kontrolne migracji: wykaz databases/migrations-checksums.tsv (nazwa, SHA-256) i porównanie z bazą ---
+declare -A MANIFEST_SUM=()
+file_sum() { sha256sum -- "$1" | cut -d' ' -f1; }
+has_checksum_column() {
+	[ "$(sql -d "$DB_NAME" -At -c "select 1 from information_schema.columns where table_schema = 'public' and table_name = 'schema_migrations' and column_name = 'checksum'")" = 1 ]
+}
+load_manifest() {
+	[ -r "$MANIFEST_FILE" ] || { echo "migrate: brak wykazu sum $MANIFEST_FILE" >&2; exit 4; }
+	local name sum
+	while IFS=$'\t' read -r name sum || [ -n "$name" ]; do
+		[ -n "$name" ] && [[ "$name" != '#'* ]] || continue
+		[[ "$sum" =~ ^[0-9a-f]{64}$ ]] || { echo "migrate: niepoprawny wiersz wykazu sum dla [$name] w $MANIFEST_FILE" >&2; exit 4; }
+		MANIFEST_SUM["$name"]=$sum
+	done <"$MANIFEST_FILE"
+}
+verify_manifest() {
+	local file name sum
+	for file in "$MIGRATIONS_DIR"/*.sql; do
+		name=$(basename "$file")
+		sum=$(file_sum "$file")
+		if [ -z "${MANIFEST_SUM[$name]:-}" ]; then
+			echo "migrate: migracja $name nie ma wiersza w databases/migrations-checksums.tsv; dopisz: $name<TAB>$sum" >&2
+			exit 4
+		fi
+		if [ "${MANIFEST_SUM[$name]}" != "$sum" ]; then
+			echo "migrate: plik $name ma sumę $sum, a wykaz databases/migrations-checksums.tsv ${MANIFEST_SUM[$name]}; przywróć plik do treści z wykazu (git checkout origin/main -- databases/migrations/$name)" >&2
+			exit 4
+		fi
+	done
+	for name in "${!MANIFEST_SUM[@]}"; do
+		[ -e "$MIGRATIONS_DIR/$name" ] || { echo "migrate: migracja $name z wykazu nie istnieje w databases/migrations" >&2; exit 4; }
+	done
+}
+fail_changed() {
+	{
+		echo "migrate: zmieniona zastosowana migracja $1"
+		echo "  suma w bazie:  $2"
+		echo "  suma pliku:    $3"
+		echo "  naprawa: przywróć plik do zastosowanej treści: git checkout origin/main -- databases/migrations/$1; zmianę schematu wprowadź nową migracją z kolejnym numerem i wierszem w databases/migrations-checksums.tsv; baza i wykaz nie zostały zmienione"
+	} >&2
+	exit 3
+}
 
 case "$COMMAND" in
 	init)
@@ -113,14 +157,39 @@ SQL
 			sql -d postgres -c "create database \"$DB_NAME\" owner \"$ROLE\""
 		fi
 		sql -d "$DB_NAME" -c "create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())"
+		load_manifest
+		# 1. sumy zapisane w bazie muszą zgadzać się z plikami (kolumna checksum powstaje w migracji 003)
+		if has_checksum_column; then
+			for file in "$MIGRATIONS_DIR"/*.sql; do
+				name=$(basename "$file")
+				stored=$(sql -d "$DB_NAME" -At -c "select coalesce(checksum, '-') from schema_migrations where name = '$name'")
+				[ -n "$stored" ] && [ "$stored" != - ] || continue
+				actual=$(file_sum "$file")
+				[ "$stored" = "$actual" ] || fail_changed "$name" "$stored" "$actual"
+			done
+		fi
+		# 2. pliki muszą zgadzać się z wykazem sum (także nowe migracje)
+		verify_manifest
+		# 3. zastosowanie nowych migracji z zapisem sumy, gdy kolumna już istnieje
 		for file in "$MIGRATIONS_DIR"/*.sql; do
 			name=$(basename "$file")
 			if [ "$(sql -d "$DB_NAME" -At -c "select 1 from schema_migrations where name = '$name'")" = 1 ]; then continue; fi
 			sql -d "$DB_NAME" -1 -f "$file"
-			sql -d "$DB_NAME" -c "insert into schema_migrations (name) values ('$name')"
+			if has_checksum_column; then
+				sql -d "$DB_NAME" -c "insert into schema_migrations (name, checksum) values ('$name', '${MANIFEST_SUM[$name]}')"
+			else
+				sql -d "$DB_NAME" -c "insert into schema_migrations (name) values ('$name')"
+			fi
 			sql -d "$DB_NAME" -c "grant all on all tables in schema public to \"$ROLE\"; grant all on all sequences in schema public to \"$ROLE\""
 			echo "migrate: zastosowano $name"
 		done
+		# 4. migracje bez sumy (zastosowane przed kolumną checksum) dostają sumę z wykazu, nie z bieżącego pliku
+		if has_checksum_column; then
+			for name in "${!MANIFEST_SUM[@]}"; do
+				updated=$(sql -d "$DB_NAME" -At -c "update schema_migrations set checksum = '${MANIFEST_SUM[$name]}' where name = '$name' and checksum is null returning 1")
+				[ "$updated" != 1 ] || echo "migrate: uzupełniono sumę $name z wykazu"
+			done
+		fi
 		echo "migrate: baza $DB_NAME aktualna"
 		;;
 	*)

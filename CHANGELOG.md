@@ -30,6 +30,10 @@ nazwą wydania (`<RRRRMMDD-GGMMSS>-<commit>`, `danaco-release status`).
 
 ### Zmienione
 
+- Runner `tools/danaco-nexus-pulse-db migrate` zapisuje w `schema_migrations` sumę SHA-256 każdej migracji (kolumna `checksum`, migracja
+  `003_schema_migrations_checksum.sql`) i przy każdym uruchomieniu porównuje ją z plikiem: zmieniona zastosowana migracja kończy się kodem 3 z nazwą,
+  sumami i poleceniem naprawy. Migracje zastosowane wcześniej dostają sumę z wykazu `databases/migrations-checksums.tsv`; rozbieżność pliku z wykazem
+  (kod 4) jest błędem. Test na prawdziwej bazie: `tests/tools/test-migrate.sh`.
 - Migracje `databases/migrations/*` wróciły bajt w bajt do treści z `main` i są wyłączone z nagłówków (`header_exempt`, wyjątki `headers.required`
   i `host.paths` z uzasadnieniem). Wykaz `databases/migrations-checksums.tsv` i test `tests/integration/migrations.test.ts` pilnują, żeby zastosowanej
   migracji nie zmieniać, a nowa migracja miała wiersz w wykazie.

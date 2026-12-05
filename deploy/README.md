@@ -55,7 +55,7 @@ Sekrety etapu leżą poza projektem, w `/etc/danaco/secrets/danaco-nexus-pulse/<
 
 Migracje leżą w `databases/migrations/` jako pliki `NNN_<description>.sql` (numer trzycyfrowy, opis po angielsku,
 SQL idempotentny) i są stosowane w kolejności numerów przez `tools/danaco-nexus-pulse-db migrate STAGE --project-dir DIR`.
-Rejestr zastosowanych migracji to tabela `schema_migrations` (`name`, `applied_at`) w bazie `nexus_pulse`; rola aplikacyjna to
+Rejestr zastosowanych migracji to tabela `schema_migrations` (`name`, `applied_at`, `checksum`) w bazie `nexus_pulse`; `checksum` to SHA-256 treści pliku zapisany przy zastosowaniu (kolumnę dodaje migracja `003_schema_migrations_checksum.sql`). Przy każdym `migrate` runner porównuje sumy z bazy z plikami: zmieniona zastosowana migracja kończy się kodem 3 (komunikat podaje nazwę, sumę z bazy, sumę pliku i polecenie naprawy), a plik różny od wykazu `databases/migrations-checksums.tsv`, nowa migracja bez wiersza w wykazie albo brak wykazu kończą się kodem 4. Migracje zastosowane przed kolumną `checksum` dostają sumę z wykazu, nie z bieżącego pliku. Rola aplikacyjna to
 `danaco_nexus_pulse`, dostęp wyłącznie przez gniazdo uniksowe klastra etapu (grupa projektu). Nowa migracja to nowy plik z
 kolejnym numerem; zastosowanego pliku nie zmienia się. Migracja musi być zgodna wstecz z poprzednim wydaniem, bo
 `danaco-release rollback` przestawia wskaźnik bez uruchamiania aktywacji. Polecenie `init STAGE --project-dir DIR` zakłada

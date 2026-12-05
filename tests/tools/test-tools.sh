@@ -43,6 +43,9 @@ expect_failure "activate-server: katalog sekretów nie jest bezwzględny" "nie j
 expect_failure "activate-server: limit czasu startu bazy" "nie jest liczbą całkowitą od 1 do 600" \
   env DANACO_PROJECT_DIR=/nie/ma DANACO_NEXUS_PULSE_DB_START_TIMEOUT_S=0 bash deploy/steps/activate-server staging /nie/ma
 
+# test na prawdziwej bazie PostgreSQL w katalogu tymczasowym (pomijany bez programów PostgreSQL albo jako root)
+bash tests/tools/test-migrate.sh
+
 [ "$failures" -eq 0 ]
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
