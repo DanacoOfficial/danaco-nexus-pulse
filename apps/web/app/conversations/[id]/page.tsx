@@ -1,4 +1,16 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/web/app/conversations/[id]/page.tsx
+// Responsibility:   Renders one saved conversation: messages with sources, rename, export and delete actions against the accounts API.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 "use client";
+import { webConfig } from "@/lib/config";
 import type * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -200,7 +212,7 @@ export default function ConversationPage(): React.JSX.Element {
           <TextInput
             id="title-input"
             value={title}
-            maxLength={120}
+            maxLength={webConfig.limits.maxTitleLength}
             autoFocus
             onChange={(event) => setTitle(event.target.value)}
           />
@@ -227,3 +239,7 @@ export default function ConversationPage(): React.JSX.Element {
     </AppShell>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -14,9 +14,10 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck && pnpm run typecheck:tests",
     "typecheck:tests": "tsc -p tests/tsconfig.json",
-    "test": "turbo run test && pnpm run test:integration",
-    "test:integration": "vitest run --config tests/vitest.config.mts integration security",
-    "test:performance": "vitest run --config tests/vitest.config.mts performance",
+    "test": "NODE_DISABLE_COMPILE_CACHE=1 turbo run test && pnpm run test:integration && pnpm run test:tools",
+    "test:tools": "bash tests/tools/test-tools.sh",
+    "test:integration": "NODE_DISABLE_COMPILE_CACHE=1 vitest run --config tests/vitest.config.mts integration security",
+    "test:performance": "NODE_DISABLE_COMPILE_CACHE=1 vitest run --config tests/vitest.config.mts performance",
     "test:e2e": "turbo run test:e2e",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\""

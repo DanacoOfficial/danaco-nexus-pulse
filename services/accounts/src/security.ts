@@ -1,3 +1,16 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/src/security.ts
+// Responsibility:   Password strength rules, address masking and the sliding-window rate limiter; pure logic returning verdicts and counters.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
+import { config } from "./config.js";
+
 // services/accounts — bezpieczeństwo: ocena siły hasła, ograniczanie liczby prób (okno przesuwne w pamięci), maskowanie adresów e-mail i IP.
 
 export interface PasswordReport {
@@ -8,8 +21,8 @@ export interface PasswordReport {
 
 export type PasswordProblem = "too_short" | "too_common" | "no_variety" | "contains_email" | "too_long";
 
-export const MIN_PASSWORD_LENGTH = 8;
-export const MAX_PASSWORD_LENGTH = 200;
+export const MIN_PASSWORD_LENGTH = config.limits.passwordMinLength;
+export const MAX_PASSWORD_LENGTH = config.limits.passwordMaxLength;
 
 const COMMON_PASSWORDS = new Set([
   "12345678",
@@ -124,3 +137,7 @@ export class SlidingWindowLimiter {
     return this.events.size;
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

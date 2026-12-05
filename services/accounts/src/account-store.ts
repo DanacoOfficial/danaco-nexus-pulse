@@ -1,7 +1,15 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/src/account-store.ts
+// Responsibility:   Database access for account data: profile, password change, sessions, audit events, usage, feedback and administrator statistics.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // services/accounts — dane konta w bazie: ustawienia, profil, hasło, sesje, dziennik zdarzeń, zużycie, opinie, statystyki administratora.
+import { config } from "./config.js";
 import { randomUUID } from "node:crypto";
 import { hash, verifyPassword } from "./auth.js";
 import { ask } from "./db.js";
@@ -270,7 +278,7 @@ export async function usageForDays(accountId: string, days: number): Promise<Usa
   const result = await ask<{ day: string; messages: number; voice_seconds: number; searches: number }>(
     `select to_char(day, 'YYYY-MM-DD') as day, messages, voice_seconds, searches
      from daily_usage where account_id = $1 and day > (now() at time zone 'UTC')::date - $2::int order by day`,
-    [accountId, Math.min(365, Math.max(1, days))],
+    [accountId, Math.min(config.limits.usageMaxDays, Math.max(1, days))],
   );
   return result.rows.map((row) => ({
     day: row.day,
@@ -464,3 +472,7 @@ export async function purgeExpired(): Promise<{ sessions: number; attempts: numb
   const events = await ask("delete from audit_log where created_at < now() - interval '180 days'");
   return { sessions: sessions.rowCount ?? 0, attempts: attempts.rowCount ?? 0, events: events.rowCount ?? 0 };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

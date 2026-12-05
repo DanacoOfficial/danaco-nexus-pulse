@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/web/app/page.tsx
+// Responsibility:   Conversation screen: connects to the API, records or accepts text, shows the visualizer, answers, sources and controls.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 "use client";
 import type * as React from "react";
 import { useRouter } from "next/navigation";
@@ -15,6 +22,7 @@ import { Onboarding } from "@/components/onboarding";
 import { VoiceOrb } from "@/components/voice-orb";
 import { api } from "@/lib/api";
 import type { MessageKey } from "@/lib/i18n/core";
+import { webConfig } from "@/lib/config";
 import { ShortcutMatcher } from "@/lib/shortcuts";
 import { useConversation } from "@/lib/use-conversation";
 import { useAuth } from "@/state/auth";
@@ -28,7 +36,7 @@ const STATUS_LABEL: Record<AssistantState, MessageKey> = {
   speaking: "status.speaking",
 };
 
-const INTRO_FLAG = process.env.NEXT_PUBLIC_NEXUS_PULSE_INTRO !== "false";
+const INTRO_FLAG = webConfig.features.introAnimation;
 
 interface Entry {
   conversationId: string | null;
@@ -361,7 +369,7 @@ export default function HomePage(): React.JSX.Element {
                   onKeyDown={(event) => event.key === "Enter" && send()}
                   placeholder={t("home.textPlaceholder")}
                   aria-label={t("home.textLabel")}
-                  maxLength={4000}
+                  maxLength={c.limits.maxTextLength ?? undefined}
                 />
                 <button onClick={send}>{t("home.send")}</button>
               </div>
@@ -382,3 +390,7 @@ export default function HomePage(): React.JSX.Element {
     </>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

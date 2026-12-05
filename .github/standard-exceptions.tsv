@@ -2,3 +2,5 @@
 # Reguła to identyfikator (na przykład naming.case), grupa z gwiazdką (naming.*) albo gwiazdka. Wzorzec to glob; `katalog/**` obejmuje drzewo.
 # Wiersz bez uzasadnienia jest błędem konfiguracji. Wyjątek wpisuje się tylko dla pliku, którego nie da się zmienić (wymóg narzędzia, kod zewnętrzny).
 layout.root-entries	turbo.json	Turborepo wczytuje konfigurację zadań wyłącznie z pliku turbo.json w korzeniu obszaru roboczego; przeniesienie wyłączyłoby budowę, lint, typecheck i testy.
+host.paths	databases/migrations/001_initial_schema.sql	Migracja jest już zastosowana w bazach etapów; jej komentarz ze ścieżką hosta zostaje bajt w bajt, bo zmiana treści zmienia sumę kontrolną (databases/migrations-checksums.tsv). Poprawka idzie nową migracją.
+headers.required	databases/migrations/**	Zastosowane migracje nie mogą dostać nagłówka ani stopki: dopisany tekst zmienia sumę kontrolną i rozjeżdża pliki z bazami, w których migracje już się wykonały (wykaz sum: databases/migrations-checksums.tsv).

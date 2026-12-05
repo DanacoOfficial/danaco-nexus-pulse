@@ -1,4 +1,16 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/src/conversations.ts
+// Responsibility:   Database access for conversations and messages: create, list, search, append, rename, delete and export data.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // services/accounts — rozmowy i wiadomości zalogowanego użytkownika: zapis, lista, wyszukiwanie, edycja, eksport.
+import { config } from "./config.js";
 import { randomUUID } from "node:crypto";
 import { ask } from "./db.js";
 import type { ExportConversation } from "./exporters.js";
@@ -206,11 +218,18 @@ export async function addMessage(
   await ask(
     `update conversations
      set message_count = message_count + 1,
-         preview = left($3, 200),
+         preview = left($3, $6::int),
          updated_at = now(),
          title = case when $4::boolean then $5 else title end
      where id = $1 and account_id = $2`,
-    [conversationId, accountId, text.replace(/\s+/g, " "), firstUserMessage, titleFromMessage(text)],
+    [
+      conversationId,
+      accountId,
+      text.replace(/\s+/g, " "),
+      firstUserMessage,
+      titleFromMessage(text),
+      config.limits.previewLength,
+    ],
   );
   return toMessage(inserted.rows[0]!);
 }
@@ -268,13 +287,13 @@ export async function searchMessages(accountId: string, search: string, page: Pa
     content: string;
     created_at: string;
   }>(
-    `select w.conversation_id, r.title, w.id, w.role, left(w.content, 300) as content,
+    `select w.conversation_id, r.title, w.id, w.role, left(w.content, $5::int) as content,
             to_char(w.created_at at time zone 'UTC', '${ISO}') as created_at
      from messages w join conversations r on r.id = w.conversation_id
      where r.account_id = $1 and w.content ilike $2 escape '\\'
      order by w.created_at desc
      limit $3 offset $4`,
-    [accountId, likePattern(search), page.limit, page.offset],
+    [accountId, likePattern(search), page.limit, page.offset, config.limits.searchExcerptLength],
   );
   return result.rows.map((row) => ({
     conversationId: row.conversation_id,
@@ -316,3 +335,7 @@ export async function exportAllConversations(accountId: string): Promise<ExportC
   }
   return result;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/viz/src/shader.ts
+// Responsibility:   GLSL vertex and fragment shader sources of the visualizer: recording dot with sound-wave rings driven by spectrum bands.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Shadery wizualizatora głosu (WebGL 1, GLSL ES 1.00): pełnoekranowy czworokąt i jeden shader fragmentów.
 // Motyw: „kropka nagrywania” otoczona pierścieniami fali dźwiękowej. Pierścienie falują według widma głosu
 // (tekstura 16×1), rdzeń oddycha, a kolory i kształty płynnie zmieniają się z stanem rozmowy.
@@ -146,3 +157,7 @@ void main() {
   gl_FragColor = vec4(outc, 1.0);
 }
 `;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

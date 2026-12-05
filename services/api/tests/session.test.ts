@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/api/tests/session.test.ts
+// Responsibility:   Tests session message handling with fake providers.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as TtsModule from "../src/providers/tts.js";
 import type { ClientMessage, ServerMessage } from "@nexus-pulse/contracts";
@@ -83,3 +94,7 @@ describe("sesja: stan mowy do końca odtwarzania", () => {
     expect(states(sent).at(-1)).toBe("idle");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

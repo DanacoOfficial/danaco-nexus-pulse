@@ -1,3 +1,14 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/web/app/globals.css */
+/* Responsibility:   Styles for the conversation screen: voice visualizer stage, state colors, controls and transcript. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          0.1.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
 /* Nexus Pulse — ekran rozmowy. Kierunek: wizualizator głosu jako jedyny bohater na kinowej czerni, jedna sygnatura
    barwna sterowana stanem rozmowy (nagrywanie = czerwień, myślenie = fiolet, mowa = lód), szkło zamiast kart.
    Tokeny i baza w @nexus-pulse/ui/tokens.css. */
@@ -601,3 +612,7 @@ body {
     display: none;
   }
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

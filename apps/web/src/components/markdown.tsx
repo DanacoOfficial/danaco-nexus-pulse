@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/web/src/components/markdown.tsx
+// Responsibility:   Renders parsed Markdown blocks and inline nodes of assistant answers as safe React elements.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import type * as React from "react";
 import { parseMarkdown, type Block, type Inline } from "@/lib/markdown";
 
@@ -56,3 +67,7 @@ function renderBlock(block: Block, index: number): React.ReactNode {
 export function Markdown({ text, className = "" }: { text: string; className?: string }): React.JSX.Element {
   return <div className={`nz-markdown ${className}`}>{parseMarkdown(text).map(renderBlock)}</div>;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

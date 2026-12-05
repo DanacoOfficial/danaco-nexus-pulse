@@ -1,4 +1,16 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/web/app/settings/page.tsx
+// Responsibility:   Renders user settings (language, theme, voice, silence time, custom instruction) and saves changes through the auth state.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 "use client";
+import { webConfig } from "@/lib/config";
 import type * as React from "react";
 import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -114,8 +126,8 @@ export default function SettingsPage(): React.JSX.Element {
               <div className="nz-range">
                 <input
                   type="range"
-                  min={400}
-                  max={3000}
+                  min={webConfig.silence.minMs}
+                  max={webConfig.silence.maxMs}
                   step={100}
                   value={settings.silenceMs}
                   aria-label={t("settings.silence")}
@@ -293,3 +305,7 @@ export default function SettingsPage(): React.JSX.Element {
     </AppShell>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

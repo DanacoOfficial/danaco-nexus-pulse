@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/src/auth.ts
+// Responsibility:   Password hashing and verification, registration, login and session creation and lookup against the accounts database.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // services/accounts — logika kont: rejestracja, logowanie, sesje. Hasła haszowane scrypt (node:crypto, bez zależności).
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -31,7 +42,7 @@ export async function verifyPassword(password: string, saved: string): Promise<b
 export async function register(email: string, name: string, password: string): Promise<AuthUser> {
   const emailN = email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailN)) throw new Error("invalid_email");
-  if (password.length < 8) throw new Error("weak_password");
+  if (password.length < config.limits.passwordMinLength) throw new Error("weak_password");
   const passwordHash = await hash(password);
   try {
     const result = await ask<AuthUser & { password_hash: string }>(
@@ -86,3 +97,7 @@ export async function deleteSession(token: string | undefined): Promise<void> {
   if (!token) return;
   await ask("delete from sessions where token = $1", [token]);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

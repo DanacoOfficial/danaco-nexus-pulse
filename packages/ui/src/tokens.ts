@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/ui/src/tokens.ts
+// Responsibility:   Design tokens (colors, typography, state colors) as the single source of identity values.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // @nexus-pulse/ui — tokeny projektowe (jedno źródło wartości identyfikacji).
 // Pulse jest produktem w rodzinie Danaco Nexus: neutralne i akcent Iris wspólne z rodziną, gradient własny
 // bursztyn–czerwień–iris tylko w znaku, ikonie i ekranie startowym (dyscyplina użycia jak w rodzinie).
@@ -54,3 +65,7 @@ export const times = { fast: 150, average: 300, slow: 600 } as const;
 export const slogan = "Twój głos. Żywa odpowiedź." as const;
 
 export const tokens = { colors, markGradient, lightStates, typography, gaps, radii, times, slogan } as const;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/overview.md -->
+<!-- Responsibility:   Architecture overview: components, data flow between web, API, accounts and database, and external services. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          0.1.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Architektura Nexus Pulse
 
@@ -28,7 +35,7 @@ importuje usług.
 3. Klient wysyła fragmenty mikrofonu jako `voice.fragment` (audio zakodowane w base64) i kończy turę komunikatem
    `voice.end`.
 4. Usługa `api` rozpoznaje mowę (Google Speech-to-Text), wysyła `transcript` i przekazuje tekst do modelu przez bramę API
-   Danaco (`NEXUS_PULSE_API_GATEWAY_URL`).
+   Danaco (`DANACO_NEXUS_PULSE_API_GATEWAY_URL`).
 5. Odpowiedź modelu płynie strumieniem komunikatów `answer.fragment`; po jej zakończeniu serwer wysyła `answer.end` z
    listą źródeł internetowych (wyszukiwanie Google Custom Search, gdy włączone).
 6. Synteza mowy (Google Text-to-Speech) powstaje zdanie po zdaniu; każde zdanie wraca do klienta jako `voice.fragment`
@@ -70,3 +77,7 @@ Schemat bazy `nexus_pulse` tworzy migracja `databases/migrations/001_initial_sch
 ## Wdrożenie
 
 Wydania, etapy i polecenia opisuje `deploy/README.md`; procedury operacyjne leżą w `docs/runbooks/`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

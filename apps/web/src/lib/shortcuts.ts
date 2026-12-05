@@ -1,3 +1,15 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/web/src/lib/shortcuts.ts
+// Responsibility:   Keyboard shortcut definitions and matcher for single keys and two-key sequences within the configured time window.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
+import { webConfig } from "./config";
 import type { MessageKey } from "./i18n/core";
 
 export interface ShortcutDefinition {
@@ -40,7 +52,7 @@ export class ShortcutMatcher {
 
   constructor(
     private readonly now: () => number = Date.now,
-    private readonly sequenceMs = 900,
+    private readonly sequenceMs = webConfig.ui.shortcutSequenceMs,
   ) {}
 
   match(event: KeyEventLike): ShortcutId | null {
@@ -72,3 +84,7 @@ export class ShortcutMatcher {
     }
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

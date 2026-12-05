@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/api/src/providers/tts.ts
+// Responsibility:   Splits answer text into speech units and synthesizes each through Google text-to-speech, returning base64 audio.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // services/api — synteza mowy (TTS) przez Google Cloud Text-to-Speech, głosy Chirp 3 HD (męski i żeński, z konfiguracji).
 // Dla niskiej latencji odpowiedź modelu jest dzielona na zdania i syntezowana przyrostowo (pseudo-strumień);
 // każdy fragment wraca jako audio base64 gotowe do odtworzenia w kliencie.
@@ -42,11 +53,11 @@ export async function synthesize(
   text = forSpeech(text);
   if (!key || !text) return null;
 
-  const url = new URL("https://texttospeech.googleapis.com/v1/text:synthesize");
+  const url = new URL(config.google.tts.url);
   url.searchParams.set("key", key);
   const body = {
     input: { text: text },
-    voice: { languageCode: config.google.stt.language, name: voice },
+    voice: { languageCode: config.google.tts.language, name: voice },
     audioConfig: {
       audioEncoding: "OGG_OPUS",
       sampleRateHertz: config.google.tts.sampleRate,
@@ -64,3 +75,7 @@ export async function synthesize(
   if (!data.audioContent) return null;
   return { audioBase64: data.audioContent, sampleRate: config.google.tts.sampleRate, text };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

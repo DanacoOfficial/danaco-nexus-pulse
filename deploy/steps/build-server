@@ -3,6 +3,13 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
+# Module:           deploy/steps/build-server
+# Responsibility:   Builds the server release element (api and accounts services).
+# Dependencies:     pnpm, node
+# Author:           Danaco Official
+# Version:          0.1.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 # Budowa elementu server (API czasu rzeczywistego, konta, migracje bazy) dla danaco-release.
 # Użycie: deploy/steps/build-server ŹRÓDŁO WYJŚCIE
 #   ŹRÓDŁO  drzewo commita (git archive)
@@ -41,3 +48,7 @@ install -d "$output/deploy/steps"
 install -m 0755 deploy/steps/activate-server "$output/deploy/steps/activate-server"
 
 printf '%s\n' "${DANACO_COMMIT:?brak DANACO_COMMIT}" > "$output/VERSION"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

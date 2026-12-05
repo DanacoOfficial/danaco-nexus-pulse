@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/api/src/providers/model.ts
+// Responsibility:   Client of the model gateway: builds the request, retries on overload and streams answer fragments; falls back to a short reply without a gateway.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // services/api — klient bramy modelu Danaco. Rozumowanie asystenta (strumień tokenów).
 // Protokół i adres bramy sterowane zmiennymi; gdy brama nieskonfigurowana, działa tryb zapasowy (bez wyłączania usługi).
 import { config } from "../config.js";
@@ -6,8 +17,6 @@ export interface ModelMessage {
   role: "system" | "user" | "assistant";
   content: string;
 }
-
-const PROTOCOL = process.env.NEXUS_PULSE_MODEL_PROTOCOL ?? "anthropic-messages";
 
 function toGatewayFormat(messages: ModelMessage[]): unknown {
   const roleMap: Record<ModelMessage["role"], string> = {
@@ -19,7 +28,7 @@ function toGatewayFormat(messages: ModelMessage[]): unknown {
     .filter((w) => w.role !== "system")
     .map((w) => ({ role: roleMap[w.role], content: w.content }));
   const system = messages.find((w) => w.role === "system")?.content ?? config.model.systemPrompt();
-  if (PROTOCOL === "openai-chat") {
+  if (config.model.protocol === "openai-chat") {
     return {
       model: config.model.name || undefined,
       stream: true,
@@ -27,10 +36,10 @@ function toGatewayFormat(messages: ModelMessage[]): unknown {
       messages: [{ role: "system", content: system }, ...conversation],
     };
   }
-  // anthropic-messages (domyślny). Przedrostek systemowy (NEXUS_PULSE_MODEL_SYSTEM_PREFIX) to osobny blok przed
+  // anthropic-messages (domyślny). Przedrostek systemowy (DANACO_NEXUS_PULSE_MODEL_SYSTEM_PREFIX) to osobny blok przed
   // promptem produktu — brama Danaco przekazuje żądania w kształcie klienta Code CLI, a dostawca rozpoznaje ten kształt
   // po pierwszym bloku systemowym; pusty przedrostek = zwykły prompt tekstowy.
-  const prefix = process.env.NEXUS_PULSE_MODEL_SYSTEM_PREFIX ?? "";
+  const prefix = config.model.systemPrefix;
   return {
     model: config.model.name || undefined,
     stream: true,
@@ -66,20 +75,23 @@ export async function* streamAnswer(messages: ModelMessage[], signal: AbortSigna
   }
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (token) headers.authorization = `Bearer ${token}`;
-  // Protokół anthropic-messages wymaga wersji API (zmienna NEXUS_PULSE_MODEL_API_VERSION; dostawca odrzuca żądanie bez niej).
-  if (PROTOCOL === "anthropic-messages") {
-    headers["anthropic-version"] = process.env.NEXUS_PULSE_MODEL_API_VERSION ?? "2023-06-01";
+  // Protokół anthropic-messages wymaga wersji API (zmienna DANACO_NEXUS_PULSE_MODEL_API_VERSION; dostawca odrzuca żądanie bez niej).
+  if (config.model.protocol === "anthropic-messages") {
+    headers["anthropic-version"] = config.model.apiVersion;
   }
 
   // Odmowa limitu (429) i przeciążenie (529) ponawiane z odstępem (Retry-After albo wykładniczo), do
-  // NEXUS_PULSE_MODEL_RETRIES prób; brama Danaco nie przełącza kont, więc to jedyne złagodzenie chwilowego limitu.
-  const prob = Math.max(1, Number(process.env.NEXUS_PULSE_MODEL_RETRIES ?? "3") + 1);
+  // DANACO_NEXUS_PULSE_MODEL_RETRIES ponowień; brama Danaco nie przełącza kont, więc to jedyne złagodzenie chwilowego limitu.
+  const prob = config.model.retries + 1;
   const body = JSON.stringify(toGatewayFormat(messages));
   let answer: Response | undefined;
   for (let attempt = 1; attempt <= prob; attempt++) {
     answer = await fetch(url, { method: "POST", headers: headers, body: body, signal: signal });
     if ((answer.status !== 429 && answer.status !== 529) || attempt === prob) break;
-    const wait = Math.min(8000, Number(answer.headers.get("retry-after") ?? "0") * 1000 || 1000 * 2 ** (attempt - 1));
+    const wait = Math.min(
+      config.model.retryMaxWaitMs,
+      Number(answer.headers.get("retry-after") ?? "0") * 1000 || config.model.retryBaseMs * 2 ** (attempt - 1),
+    );
     await answer.body?.cancel();
     await new Promise<void>((ready, interrupt) => {
       const t = setTimeout(ready, wait);
@@ -119,3 +131,7 @@ async function* fallbackMode(messages: ModelMessage[]): AsyncGenerator<string> {
   yield "Brama modelu nie jest teraz skonfigurowana, więc odpowiadam w trybie ograniczonym. ";
   if (lastUserMessage) yield `Zanotowałem Twoje pytanie: „${lastUserMessage.slice(0, 160)}".`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

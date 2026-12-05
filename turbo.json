@@ -1,11 +1,12 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "stream",
-  "globalEnv": ["NODE_ENV", "NEXUS_PULSE_STAGE", "NEXUS_PULSE_DOMAIN_PRIMARY", "NEXUS_PULSE_DOMAIN_REDIRECT"],
+  "globalEnv": ["NODE_ENV", "DANACO_NEXUS_PULSE_STAGE"],
+  "globalPassThroughEnv": ["NODE_DISABLE_COMPILE_CACHE"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["NEXUS_PULSE_*", "DANACO_NEXUS_PULSE_*", "NEXT_PUBLIC_*"],
+      "env": ["DANACO_NEXUS_PULSE_*"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "dev": {

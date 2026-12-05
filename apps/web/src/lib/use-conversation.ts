@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/web/src/lib/use-conversation.ts
+// Responsibility:   Conversation hook: WebSocket session with the API, recording through the voice client, playback, answers and state machine for the screen.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 "use client";
 // Hook rozmowy: połączenie WebSocket, maszyna stanów po stronie klienta, tryb głosowy i tekstowy oraz odtwarzanie mowy.
 // Wizualizator czyta poziomy i pasma widma z obiektu `signals` co klatkę (bez renderowania Reacta).
@@ -12,6 +23,7 @@ import type {
 } from "@nexus-pulse/contracts";
 import { CONTRACT_VERSION } from "@nexus-pulse/contracts";
 import { VoiceClient } from "@nexus-pulse/voice";
+import { webConfig } from "./config";
 
 export interface ConversationMessage {
   role: "user" | "assistant";
@@ -35,6 +47,8 @@ export interface ConversationState {
   transcript: string;
   messages: ConversationMessage[];
   features: { voice: boolean; text: boolean; search: boolean };
+  /** limity z konfiguracji serwera (`/api/config`); null do czasu pobrania */
+  limits: { maxTextLength: number | null };
   signals: VoiceSignals;
   /** komunikat dla użytkownika (błąd serwera, brak mikrofonu); znika przy kolejnej próbie */
   notice: string | null;
@@ -56,7 +70,7 @@ export interface ConversationOptions {
   mode?: "voice" | "text";
 }
 
-const API_BASE = process.env.NEXUS_PULSE_PUBLIC_API_URL ?? "";
+const API_BASE = webConfig.publicApiUrl;
 
 function socketUrl(wsPath: string): string {
   if (API_BASE) return API_BASE.replace(/^http/, "ws").replace(/\/$/, "") + wsPath;
@@ -91,6 +105,8 @@ export function useConversation(options: ConversationOptions = {}): Conversation
   const [transcript, setTranscript] = useState("");
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
   const [features, setFeatures] = useState({ voice: true, text: true, search: true });
+  const [limits, setLimits] = useState<{ maxTextLength: number | null }>({ maxTextLength: null });
+  const sttSampleRate = useRef<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const socket = useRef<WebSocket | null>(null);
@@ -132,7 +148,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
 
   useEffect(() => {
     if (!ready) return;
-    const client = new VoiceClient();
+    const client = new VoiceClient({ resumeTimeoutMs: webConfig.audio.resumeTimeoutMs });
     voice.current = client;
     client.onPlaybackEnd = () => checkSpeechEnd();
     let closed = false;
@@ -142,6 +158,8 @@ export function useConversation(options: ConversationOptions = {}): Conversation
         const response = await fetch(`${API_BASE}/api/config`);
         const config = (await response.json()) as ClientConfig;
         setFeatures({ voice: config.features.voice, text: config.features.text, search: config.features.search });
+        setLimits({ maxTextLength: config.limits.maxTextLength });
+        sttSampleRate.current = config.stt.sampleRate;
         const ws = new WebSocket(socketUrl(config.wsPath));
         socket.current = ws;
         ws.onopen = () => {
@@ -149,18 +167,18 @@ export function useConversation(options: ConversationOptions = {}): Conversation
           const o = optionsRef.current;
           send("session.start", {
             mode: o.mode === "text" ? "text" : "voice",
-            language: "pl-PL",
+            language: webConfig.speechLanguage,
             ...(o.conversationId ? { conversationId: o.conversationId } : {}),
             ...(o.settings ? { settings: o.settings } : {}),
           });
         };
         ws.onclose = () => {
           setConnected(false);
-          if (!closed) setTimeout(() => void connect(), 2000);
+          if (!closed) setTimeout(() => void connect(), webConfig.ui.reconnectDelayMs);
         };
         ws.onmessage = (event) => handle(JSON.parse(event.data as string) as ServerMessage);
       } catch {
-        if (!closed) setTimeout(() => void connect(), 2000);
+        if (!closed) setTimeout(() => void connect(), webConfig.ui.reconnectDelayMs);
       }
     }
 
@@ -221,6 +239,11 @@ export function useConversation(options: ConversationOptions = {}): Conversation
 
   const startListening = useCallback(async () => {
     if (!voice.current) return;
+    const sampleRate = sttSampleRate.current;
+    if (sampleRate === null) {
+      setNotice("Brak połączenia z serwerem — spróbuj za chwilę.");
+      return;
+    }
     // mówienie w trakcie odpowiedzi przerywa mowę asystenta (barge-in)
     voice.current.interruptPlayback();
     startTurn();
@@ -228,6 +251,10 @@ export function useConversation(options: ConversationOptions = {}): Conversation
     setNotice(null);
     try {
       await voice.current.record({
+        sampleRate,
+        bufferSize: webConfig.audio.bufferSize,
+        chunkMs: webConfig.audio.chunkMs,
+        silenceThreshold: webConfig.audio.silenceThreshold,
         onFragment: (audio) => send("voice.fragment", { audio, last: false }),
         onEnd: () => {
           send("voice.end", {});
@@ -281,7 +308,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
     const o = optionsRef.current;
     send("session.start", {
       mode: o.mode === "text" ? "text" : "voice",
-      language: "pl-PL",
+      language: webConfig.speechLanguage,
       ...(o.settings ? { settings: o.settings } : {}),
     });
   }, [send, startTurn]);
@@ -294,6 +321,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
       transcript,
       messages,
       features,
+      limits,
       signals,
       notice,
       startListening,
@@ -310,6 +338,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
       transcript,
       messages,
       features,
+      limits,
       signals,
       notice,
       startListening,
@@ -321,3 +350,7 @@ export function useConversation(options: ConversationOptions = {}): Conversation
     ],
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

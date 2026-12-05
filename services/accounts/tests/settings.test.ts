@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/accounts/tests/settings.test.ts
+// Responsibility:   Tests settings defaults, normalization and patch application.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SETTINGS,
@@ -104,3 +115,7 @@ describe("changedSettingKeys", () => {
     expect(changedSettingKeys(DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS })).toEqual([]);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

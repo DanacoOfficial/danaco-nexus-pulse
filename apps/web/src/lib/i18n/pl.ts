@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/web/src/lib/i18n/pl.ts
+// Responsibility:   Polish message dictionary; defines the message keys used by all screens.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          0.1.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 export const pl = {
   "app.name": "Nexus Pulse",
   "app.tagline": "Twój głos. Żywa odpowiedź.",
@@ -295,7 +306,7 @@ export const pl = {
   "help.intro.open": "Pokaż wprowadzenie",
   "help.shortcuts.title": "Skróty klawiszowe",
   "help.contact": "Kontakt",
-  "help.contactText": "Masz pytanie albo uwagę? Napisz do nas: kontakt@nexus-pulse.com",
+  "help.contactText": "Masz pytanie albo uwagę? Napisz do nas: {email}",
   "shortcut.focusInput": "Przejdź do pola wiadomości",
   "shortcut.toggleMic": "Włącz lub wyłącz mikrofon",
   "shortcut.newConversation": "Nowa rozmowa",
@@ -380,3 +391,7 @@ export const pl = {
 } as const;
 
 export type MessageKey = keyof typeof pl;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl
