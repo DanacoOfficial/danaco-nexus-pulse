@@ -1,4 +1,4 @@
-# Nexus Pulse: Przegląd architektury
+# Nexus Ziko: Przegląd architektury
 
 Schemat pokazuje główne części produktu i kierunek żądań. Pomija hosty, adresy i szczegóły realizacji. Opis części zawiera [wersja angielska](architecture.md).
 

@@ -1,4 +1,4 @@
-# Nexus Pulse: Product description
+# Nexus Ziko: Product description
 
 A voice AI assistant whose interface is a live animation that reacts to the voice.
 

@@ -1,4 +1,4 @@
-# Nexus Pulse: Architecture overview
+# Nexus Ziko: Architecture overview
 
 The diagram shows the main parts of the product and the direction of requests. It omits hosts, addresses and implementation details.
 
