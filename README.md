@@ -1,4 +1,4 @@
-# Nexus Pulse
+# Nexus Ziko
 
 A voice AI assistant whose interface is a live animation that reacts to the voice.
 
@@ -28,12 +28,12 @@ In development (version 0.1).
 ## Availability
 
 Hosted service operated by Danaco Holding Group. Source code and data are not published.
-Website: https://pulse.danaco-nexus.pl
+Website: https://ziko.danaco-nexus.pl
 
 ## Contact
 
 Questions, demonstrations, licences and purchase of the project: support@danaco-group.pl.
-Public questions and ideas: [Discussions](https://github.com/DanacoOfficial/danaco-nexus-pulse/discussions).
+Public questions and ideas: [Discussions](https://github.com/DanacoOfficial/danaco-nexus-ziko/discussions).
 Security: see [SECURITY.md](SECURITY.md).
 
 ## License

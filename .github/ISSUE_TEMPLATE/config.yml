@@ -1,8 +1,23 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           .github/ISSUE_TEMPLATE/config.yml
+# Responsibility:   Configures config.yml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          0.1.0, 2026-12-23
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 blank_issues_enabled: false
 contact_links:
   - name: Questions and ideas / Pytania i pomysły
-    url: https://github.com/DanacoOfficial/danaco-nexus-pulse/discussions
-    about: Discussions of Nexus Pulse / Dyskusje o Nexus Pulse
+    url: https://github.com/DanacoOfficial/danaco-nexus-ziko/discussions
+    about: Discussions of Nexus Ziko / Dyskusje o Nexus Ziko
   - name: Sales, licences, purchase / Sprzedaż, licencje, zakup
     url: mailto:support@danaco-group.pl
     about: Commercial contact of Danaco Holding Group / Kontakt handlowy Danaco Holding Group
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

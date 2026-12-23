@@ -1,4 +1,4 @@
-# Nexus Pulse: Opis produktu
+# Nexus Ziko: Opis produktu
 
 Głosowy asystent AI, którego interfejsem jest żywa animacja reagująca na głos.
 

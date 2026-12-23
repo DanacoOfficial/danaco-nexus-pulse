@@ -1,4 +1,4 @@
-# Nexus Pulse
+# Nexus Ziko
 
 Głosowy asystent AI, którego interfejsem jest żywa animacja reagująca na głos.
 
@@ -28,12 +28,12 @@ W budowie (wersja 0.1).
 ## Dostępność
 
 Usługa prowadzona przez Danaco Holding Group. Kod źródłowy i dane nie są publikowane.
-Strona: https://pulse.danaco-nexus.pl
+Strona: https://ziko.danaco-nexus.pl
 
 ## Kontakt
 
 Pytania, prezentacje, licencje i zakup projektu: support@danaco-group.pl.
-Publiczne pytania i pomysły: [Dyskusje](https://github.com/DanacoOfficial/danaco-nexus-pulse/discussions).
+Publiczne pytania i pomysły: [Dyskusje](https://github.com/DanacoOfficial/danaco-nexus-ziko/discussions).
 Bezpieczeństwo: [SECURITY.md](SECURITY.md).
 
 ## Licencja
